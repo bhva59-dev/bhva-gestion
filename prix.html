@@ -758,6 +758,117 @@ body.pave-ouvert .overlay{padding-right:416px}
 .mode-pill.horsligne{background:#ffd60a;color:#111;animation:none}
 @media (prefers-reduced-motion:reduce){.mode-pill.nosync,.alarm,.alarm-ico svg,.voice-btn.rec{animation:none}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chiffre.alerte{background:#3c2a10;border-color:#b8860b}:root:not([data-theme="light"]) .appareil.demande{background:#3c2a10}:root:not([data-theme="light"]) .bon::before{background:radial-gradient(circle at 9px 0,var(--bg) 6px,transparent 6.5px) 0 0/18px 9px repeat-x}}
+
+/* ===================== FLUIDITÉ ET FINITIONS (version 3) =====================
+   Règles suivies : mêmes durées partout, on ralentit en arrivant et on accélère en partant, chaque chose qu'on
+   touche réagit tout de suite, un ou deux mouvements par écran au plus, rien de clinquant, et tout s'éteint si
+   l'appareil demande moins d'animations (ou si on décoche « Animations » dans Réglages). */
+:root{--t-rapide:110ms;--t-base:200ms;--t-lent:280ms;--e-entree:cubic-bezier(.2,.8,.2,1);--e-sortie:cubic-bezier(.4,0,1,1);--e-std:cubic-bezier(.3,0,.2,1)}
+html.sans-anim{--t-rapide:0ms;--t-base:0ms;--t-lent:0ms}
+@media (prefers-reduced-motion:reduce){:root{--t-rapide:0ms;--t-base:0ms;--t-lent:0ms}}
+
+/* ---------- tout ce qui se touche réagit sous le doigt ---------- */
+.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod-card,.chiffre,.mode-pill,.pave button,.temp-ctl button,.check{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+.btn,.icon-btn,.chip,.nav a,.home-btn,.bell,.seg button,.tabs button,.tile,.pave button{user-select:none;-webkit-user-select:none}
+.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod-card,.chiffre,.pave button{transition:transform var(--t-rapide) var(--e-std),background-color var(--t-base) var(--e-std),border-color var(--t-base) var(--e-std),color var(--t-base) var(--e-std),box-shadow var(--t-base) var(--e-std),opacity var(--t-base) var(--e-std)}
+.btn:active,.chip:active,.seg button:active,.tabs button:active,.home-btn:active,.pave button:active{transform:scale(.96)}
+.icon-btn:active,.bell:active{transform:scale(.9)}
+.tile:active,.prod-card:active,.chiffre:active,.nav a:active{transform:scale(.975)}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+/* action en cours (enregistrement, impression) : le bouton le montre et ne se déclenche pas deux fois */
+[data-occupe]{opacity:.6;pointer-events:none;cursor:progress}
+@media (hover:hover){
+  .tile:hover,.chiffre:hover,.prod-card:hover{border-color:var(--accent)}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .table tbody tr:hover{background:var(--surface-2)}
+  body.poste .nav a:not(.active):hover{background:rgba(255,255,255,.12);color:#fff}
+}
+.input,select,textarea{transition:border-color var(--t-base) var(--e-std),box-shadow var(--t-base) var(--e-std)}
+.temp-row,.bon,.tache,.order,.card{transition:border-color var(--t-lent) var(--e-std),background-color var(--t-lent) var(--e-std)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+body.poste .nav a:focus-visible,.masthead :focus-visible{outline-color:#ffd60a}
+
+/* ---------- passage d'un écran à l'autre ---------- */
+@keyframes page-entre{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes page-sort{to{opacity:0}}
+@keyframes fondu-entre{from{opacity:0}to{opacity:1}}
+@keyframes fondu-sort{to{opacity:0}}
+/* navigateurs sans transitions de vue : l'écran qui arrive monte en fondu */
+#view.arrive{animation:page-entre var(--t-lent) var(--e-entree) both}
+/* transitions de vue : la barre et les rubriques ne bougent pas, la case active glisse, la page change en fondu */
+.masthead{view-transition-name:barre}
+body.poste .nav{view-transition-name:rail}
+body.poste .nav a.active{view-transition-name:actif}
+html.vt-route #view{view-transition-name:page}
+::view-transition{pointer-events:none}
+::view-transition-old(root){display:none}
+::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-group(*){animation-duration:260ms;animation-timing-function:var(--e-std)}
+::view-transition-group(page),::view-transition-group(barre),::view-transition-group(rail){animation-duration:0s}
+::view-transition-old(barre),::view-transition-old(rail){display:none}
+::view-transition-new(barre),::view-transition-new(rail){animation:none;mix-blend-mode:normal}
+::view-transition-old(page),::view-transition-new(page){object-fit:none;object-position:top left;width:100%;height:100%;overflow:clip}
+::view-transition-old(page){animation:page-sort var(--t-rapide) var(--e-sortie) both}
+::view-transition-new(page){animation:page-entre 240ms var(--e-entree) both}
+::view-transition-group(actif),::view-transition-group(onglet){animation-duration:220ms;animation-timing-function:var(--e-entree)}
+html.sans-anim::view-transition-group(*),html.sans-anim::view-transition-old(*),html.sans-anim::view-transition-new(*){animation:none!important}
+
+/* ---------- fenêtres : elles montent en arrivant, partent plus vite ---------- */
+@keyframes fenetre-entre{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes fenetre-sort{to{opacity:0;transform:translateY(10px) scale(.985)}}
+.overlay{animation:fondu-entre var(--t-base) var(--e-std) both;overscroll-behavior:contain}
+.overlay .modal{animation:fenetre-entre 240ms var(--e-entree) both;will-change:transform}
+.overlay.closing{animation:fondu-sort 150ms var(--e-sortie) both;pointer-events:none}
+.overlay.closing .modal{animation:fenetre-sort 150ms var(--e-sortie) both}
+.modal-body{overscroll-behavior:contain;scrollbar-gutter:stable}
+html.sans-anim .overlay,html.sans-anim .overlay .modal,html.sans-anim .toast,html.sans-anim #view.arrive{animation:none}
+
+/* ---------- messages en bas d'écran ---------- */
+@keyframes toast-entre{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.toast{animation:toast-entre var(--t-base) var(--e-entree) both;transition:opacity 160ms var(--e-sortie),transform 160ms var(--e-sortie)}
+.toast.sort{opacity:0;transform:translateY(8px)}
+
+/* ---------- ouverture de l'appli : un écran d'attente au lieu d'une page vide ---------- */
+@keyframes barre-attente{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.demarrage{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--fg-2)}
+.demarrage-logo{width:92px;height:92px;border-radius:22px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--font-display);font-size:1.7rem;letter-spacing:.02em}
+.demarrage-nom{font-size:1.25rem;font-weight:700;color:var(--fg)}
+.demarrage-barre{width:180px;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.demarrage-barre::after{content:"";display:block;width:40%;height:100%;border-radius:99px;background:var(--accent);animation:barre-attente 1.1s var(--e-std) infinite}
+@media (prefers-reduced-motion:reduce){.demarrage-barre::after{animation:none;width:100%;opacity:.5}}
+
+/* ---------- finitions générales ---------- */
+html{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.page-head h1,.jour h2,.tringle-col>h2{text-wrap:balance}
+.lead,.help,.tache .quoi span{text-wrap:pretty}
+.card{box-shadow:none}
+.num,.table td.num,.chiffre b,.tache .quand,.bon .heure{font-variant-numeric:tabular-nums}
+
+/* ---------- poste de travail : disposition ---------- */
+/* le titre de la page et ses boutons restent en haut quand on fait défiler une longue liste */
+body.poste .page-head{position:sticky;top:var(--barre);z-index:20;margin:-26px -34px 20px;padding:18px 34px 14px;background:var(--bg);border-bottom:1px solid var(--line);align-items:center}
+body.poste .page-head .lead{margin-top:2px}
+/* rubriques : même hauteur pour toutes, Réglages rangé tout en bas */
+body.poste .nav a{flex:0 1 80px;max-height:none}
+body.poste .nav a:first-child{margin-bottom:8px}
+body.poste .nav a:first-child::after{content:"";position:absolute;left:14px;right:14px;bottom:-5px;height:1px;background:rgba(255,255,255,.16)}
+body.poste .nav a:last-child{margin-top:auto}
+/* quand le pavé tactile s'ouvre, la page se pousse pour lui laisser la place : il ne cache jamais la case qu'on remplit */
+body.poste .page{transition:padding-right var(--t-base) var(--e-std)}
+body.poste.pave-ouvert .page{padding-right:430px}
+@keyframes pave-entre{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.pave{animation:pave-entre var(--t-base) var(--e-entree) both}
+html.sans-anim .pave{animation:none}
+/* températures : deux colonnes d'équipements au lieu d'une longue liste */
+body.poste .temp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:none}
+body.poste .temp-row{min-height:92px;padding:14px 20px}
+/* tableaux et listes : lignes plus hautes, plus lisibles debout derrière le comptoir */
+body.poste .table th{font-size:.82rem;letter-spacing:.04em}
+body.poste .card-pad{padding:20px 22px}
+body.poste .tache{transition:border-color var(--t-lent) var(--e-std)}
+body.poste .bon{box-shadow:0 1px 0 rgba(20,18,16,.05),0 6px 14px -10px rgba(20,18,16,.35)}
+body.poste .afaire,body.poste .tringle-col{contain:layout}
 </style>
 
 </head>
@@ -779,7 +890,7 @@ body.pave-ouvert .overlay{padding-right:416px}
   <nav class="nav" id="nav" aria-label="Rubriques"></nav>
 </header>
 
-<main class="page" id="view" aria-live="polite"></main>
+<main class="page" id="view" aria-live="polite"><div class="demarrage"><div class="demarrage-logo">BHVA</div><div class="demarrage-nom">Ouverture de BHVA Gestion</div><div class="demarrage-barre" role="progressbar" aria-label="Chargement"></div></div></main>
 
 <div id="overlay-root"></div>
 <div class="toast-wrap" id="toast-root" aria-live="assertive"></div>
@@ -1099,6 +1210,7 @@ function render() {
   if (_renderQueued) return; _renderQueued = true;
   requestAnimationFrame(() => {
     _renderQueued = false;
+    Fluide.jouer(() => {
     const r = currentRoute(); UI.route = r; Poste.appliquer(r);
     const active = document.activeElement; const fid = active && active.id && $('#view').contains(active) ? active.id : null;
     let selStart = null; try { selStart = fid && 'selectionStart' in active ? active.selectionStart : null; } catch (e) { }
@@ -1117,6 +1229,8 @@ function render() {
     $('#brand-name').textContent = g ? 'Prix BHVA' : (s.nom || 'BHVA'); $('#brand').href = g ? '#gestion' : '#accueil'; $('#brand-mark').textContent = (s.initiales || 'BHVA').slice(0, 4); $('#brand-mark').style.fontSize = (s.initiales || 'BHVA').length > 2 ? '.78rem' : '1.3rem';
     document.title = g ? 'Prix BHVA' : 'BHVA';
     const ti = $('#touch-icon'); const want = g ? ICON_PRIX : ICON_BHVA; if (ti && ti.dataset.k !== (g ? 'p' : 'b')) { ti.href = want; ti.dataset.k = g ? 'p' : 'b'; const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = g ? 'Prix BHVA' : 'BHVA'; const ml = $('#manifest-link'); if (ml) ml.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({ name: g ? 'Prix BHVA' : 'BHVA Comptoir', short_name: g ? 'Prix BHVA' : 'BHVA', start_url: g ? './#gestion' : '.', display: 'standalone', background_color: g ? '#111111' : '#163bdc', theme_color: g ? '#111111' : '#163bdc', icons: [{ src: want, sizes: '180x180', type: 'image/png' }] })); }
+    Fluide.apres();
+    });
   });
 }
 
@@ -1124,7 +1238,7 @@ function render() {
 function toast(msg, type = '', ms = 3200) {
   const root = $('#toast-root'); while (root.children.length >= 2) root.firstElementChild.remove();
   const el = document.createElement('div'); el.className = 'toast ' + type; el.innerHTML = `<span>${esc(msg)}</span>`;
-  root.appendChild(el); setTimeout(() => { el.remove(); }, ms);
+  root.appendChild(el); setTimeout(() => { el.classList.add('sort'); }, Math.max(0, ms - 180)); setTimeout(() => { el.remove(); }, ms);
 }
 let _modal = null;
 function openModal({ title, body, footer = '', narrow = false, onClose = null }) {
@@ -1134,13 +1248,24 @@ function openModal({ title, body, footer = '', narrow = false, onClose = null })
     <div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" data-close="1" aria-label="Fermer">${I.x}</button></div>
     <div class="modal-body" id="modal-body">${body}</div>
     ${footer ? `<div class="modal-foot" id="modal-foot">${footer}</div>` : ''}</div></div>`;
-  _modal = { onClose };
+  _modal = { onClose, retour: document.activeElement };
   root.querySelector('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay' || e.target.closest('[data-close]')) closeModal(); });
   document.body.style.overflow = 'hidden';
   const f = root.querySelector('input,select,textarea,button:not([data-close])'); if (f) setTimeout(() => f.focus(), 30);
   return root.querySelector('.modal');
 }
-function closeModal() { const root = $('#overlay-root'); if (_modal && _modal.onClose) { try { _modal.onClose(); } catch (e) { } } _modal = null; root.innerHTML = ''; document.body.style.overflow = ''; }
+function closeModal() {
+  const root = $('#overlay-root'); if (_modal && _modal.onClose) { try { _modal.onClose(); } catch (e) { } }
+  const retour = _modal && _modal.retour; _modal = null; document.body.style.overflow = '';
+  const ov = root.querySelector('#overlay');
+  if (ov && !Fluide.reduit()) {
+    /* la fenêtre sort en douceur ; l'appli, elle, est déjà à jour (rien n'attend la fin de l'animation) */
+    ov.removeAttribute('id'); ov.classList.add('closing'); ov.inert = true; ov.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    setTimeout(() => ov.remove(), 170);
+  } else root.innerHTML = '';
+  /* le clavier revient sur le bouton qui avait ouvert la fenêtre, s'il existe encore */
+  if (retour && retour.isConnected && retour.matches && retour.matches('button,a') && !root.querySelector('#overlay')) { try { retour.focus({ preventScroll: true }); } catch (e) { } }
+}
 function confirmDialog(msg, { danger = false, ok = 'Confirmer', title = 'Confirmer' } = {}) {
   return new Promise(res => {
     openModal({ title, narrow: true, body: `<p>${esc(msg)}</p>`, footer: `<button class="btn" data-close="1">Annuler</button><button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="confirm-ok">${esc(ok)}</button>`, onClose: () => res(false) });
@@ -2561,6 +2686,7 @@ document.addEventListener('click', e => {
   const fn = Actions[el.dataset.act]; if (!fn) return;
   if (el.tagName === 'A') e.preventDefault();
   if (el.dataset.occupe) return;
+  Fluide.marquer();
   try { const r = fn(el, e); if (r && r.then) { el.dataset.occupe = '1'; const fin = () => { delete el.dataset.occupe; }; r.then(fin, err => { fin(); console.error(err); toast('Erreur : ' + (err && err.message || err), 'err'); }); } } catch (err) { console.error(err); toast('Erreur : ' + err.message, 'err'); }
 });
 let _inputTimer = 0;
@@ -3906,7 +4032,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '0329c9bba3';
+const APP_VERSION = 'd3539c1d63';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4392,25 +4518,25 @@ function accueilPoste() {
   const nbEq = equipList().length;
   [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {
     if (m !== momentAuto() || H < debut || Store.get('temperatures', releveId(t, m))) return;   // seulement le relevé du moment (matin avant 14 h, soir ensuite)
-    taches.push({ cls: H >= tard ? 'urgent' : 'bientot', quand: m === 'matin' ? 'Matin' : 'Soir', sous: 'relevé à faire', titre: `Températures du ${m}`, detail: nbEq ? `${pl(nbEq, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: `<a class="btn btn-primary" href="#temperatures">Faire le relevé</a>` });
+    taches.push({ cle: 'temp-' + m, cls: H >= tard ? 'urgent' : 'bientot', quand: m === 'matin' ? 'Matin' : 'Soir', sous: 'relevé à faire', titre: `Températures du ${m}`, detail: nbEq ? `${pl(nbEq, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: `<a class="btn btn-primary" href="#temperatures">Faire le relevé</a>` });
   });
   /* 2. commandes du jour (et en retard) */
   Store.all('commandes').filter(c => c.statut !== 'retiree' && c.statut !== 'annulee' && c.date <= t).sort((a, x) => a.date.localeCompare(x.date) || (a.heure || '').localeCompare(x.heure || '')).forEach(c => {
     const prete = c.statut === 'prete'; const retard = cmdLate(c);
-    taches.push({ cls: retard ? 'urgent' : prete ? 'info' : 'bientot', quand: c.heure || '—', sous: c.date < t ? 'du ' + fmtDate(c.date).slice(0, 5) : retard ? 'en retard' : prete ? 'prête, à remettre' : 'à préparer', titre: c.client, detail: c.texte,
+    taches.push({ cle: 'cmd-' + c.id, cls: retard ? 'urgent' : prete ? 'info' : 'bientot', quand: c.heure || '—', sous: c.date < t ? 'du ' + fmtDate(c.date).slice(0, 5) : retard ? 'en retard' : prete ? 'prête, à remettre' : 'à préparer', titre: c.client, detail: c.texte,
       action: `<button class="btn btn-dark" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${prete ? 'retiree' : 'prete'}">${I.check} ${prete ? 'Retirée' : 'Prête'}</button>` });
   });
   /* 3. dates limites à traiter */
   const dl = dlcItems().filter(x => !x.traite && x.jours <= 1);
-  dl.slice(0, 6).forEach(x => taches.push({ cls: x.jours <= 0 ? 'urgent' : 'bientot', quand: fmtDate(x.dlc).slice(0, 5), sous: x.jours < 0 ? 'date dépassée' : x.jours === 0 ? 'aujourd\'hui' : 'demain', titre: x.produit, detail: [x.type || 'DLC', x.source, x.lot ? 'lot ' + x.lot : '', x.qte, x.detail].filter(Boolean).join(', '),
+  dl.slice(0, 6).forEach(x => taches.push({ cle: 'dlc-' + x.coll + '-' + x.id, cls: x.jours <= 0 ? 'urgent' : 'bientot', quand: fmtDate(x.dlc).slice(0, 5), sous: x.jours < 0 ? 'date dépassée' : x.jours === 0 ? 'aujourd\'hui' : 'demain', titre: x.produit, detail: [x.type || 'DLC', x.source, x.lot ? 'lot ' + x.lot : '', x.qte, x.detail].filter(Boolean).join(', '),
     action: `<button class="btn btn-dark" data-act="dlctoggle" data-coll="${esc(x.coll)}" data-id="${esc(x.id)}">${I.check} Traité</button>` }));
-  if (dl.length > 6) taches.push({ cls: 'bientot', quand: '+' + (dl.length - 6), sous: 'autres dates', titre: 'D\'autres dates limites à traiter', detail: 'Toutes les dates sont dans le calendrier.', action: `<a class="btn" href="#dlc">Voir le calendrier</a>` });
+  if (dl.length > 6) taches.push({ cle: 'dlc-plus', cls: 'bientot', quand: '+' + (dl.length - 6), sous: 'autres dates', titre: 'D\'autres dates limites à traiter', detail: 'Toutes les dates sont dans le calendrier.', action: `<a class="btn" href="#dlc">Voir le calendrier</a>` });
   /* 4. factures, stock, étiquettes */
-  if (b.factures) { const due = Store.all('factures').filter(f => !f.ecarte && f.type === 'facture' && f.statut !== 'payee' && f.echeance && f.echeance <= t); taches.push({ cls: 'urgent', quand: String(b.factures), sous: b.factures > 1 ? 'factures échues' : 'facture échue', titre: 'Paiement en retard', detail: Array.from(new Set(due.map(f => f.fournisseur).filter(Boolean))).slice(0, 4).join(', ') + ' · ' + fmtMoney(due.reduce((a, f) => a + (num(f.ttc) || 0), 0)), action: `<a class="btn" href="#factures">Voir les factures</a>` }); }
+  if (b.factures) { const due = Store.all('factures').filter(f => !f.ecarte && f.type === 'facture' && f.statut !== 'payee' && f.echeance && f.echeance <= t); taches.push({ cle: 'factures', cls: 'urgent', quand: String(b.factures), sous: b.factures > 1 ? 'factures échues' : 'facture échue', titre: 'Paiement en retard', detail: Array.from(new Set(due.map(f => f.fournisseur).filter(Boolean))).slice(0, 4).join(', ') + ' · ' + fmtMoney(due.reduce((a, f) => a + (num(f.ttc) || 0), 0)), action: `<a class="btn" href="#factures">Voir les factures</a>` }); }
   const aRel = Store.all('factures').reduce((a, f) => a + aRelier(f), 0);
-  if (aRel) taches.push({ cls: 'info', quand: String(aRel), sous: aRel > 1 ? 'références' : 'référence', titre: 'Produits de factures à relier', detail: 'Reliez chaque référence fournisseur à un de vos produits : le stock se met ensuite à jour tout seul.', action: `<a class="btn" href="#factures">Relier</a>` });
-  Store.all('stock').filter(s => s.min != null && s.qte != null && s.qte <= s.min).slice(0, 4).forEach(s => { const p = Store.get('produits', s.id); taches.push({ cls: 'bientot', quand: fmtQty(s.qte), sous: (UNIT_NAME[s.unite] || s.unite || '') + ' en stock', titre: (p && p.name) || s.nom || 'Produit', detail: `Sous le seuil de ${fmtQty(s.min)} ${UNIT_NAME[s.unite] || s.unite || ''} : à recommander.`, action: `<a class="btn" href="#stocks">Voir le stock</a>` }); });
-  if (b.prix) taches.push({ cls: 'info', quand: String(b.prix), sous: b.prix > 1 ? 'étiquettes' : 'étiquette', titre: 'Étiquettes prix à imprimer', detail: 'Elles attendent dans la file d\'impression.', action: `<a class="btn" href="#prix">Imprimer</a>` });
+  if (aRel) taches.push({ cle: 'relier', cls: 'info', quand: String(aRel), sous: aRel > 1 ? 'références' : 'référence', titre: 'Produits de factures à relier', detail: 'Reliez chaque référence fournisseur à un de vos produits : le stock se met ensuite à jour tout seul.', action: `<a class="btn" href="#factures">Relier</a>` });
+  Store.all('stock').filter(s => s.min != null && s.qte != null && s.qte <= s.min).slice(0, 4).forEach(s => { const p = Store.get('produits', s.id); taches.push({ cle: 'stock-' + s.id, cls: 'bientot', quand: fmtQty(s.qte), sous: (UNIT_NAME[s.unite] || s.unite || '') + ' en stock', titre: (p && p.name) || s.nom || 'Produit', detail: `Sous le seuil de ${fmtQty(s.min)} ${UNIT_NAME[s.unite] || s.unite || ''} : à recommander.`, action: `<a class="btn" href="#stocks">Voir le stock</a>` }); });
+  if (b.prix) taches.push({ cle: 'etiquettes', cls: 'info', quand: String(b.prix), sous: b.prix > 1 ? 'étiquettes' : 'étiquette', titre: 'Étiquettes prix à imprimer', detail: 'Elles attendent dans la file d\'impression.', action: `<a class="btn" href="#prix">Imprimer</a>` });
 
   /* chiffres */
   const v7 = Store.all('ventes').filter(v => (v.date || '') >= addDays(t, -6)); const ca7 = v7.reduce((a, v) => a + (num(v.caTTC) || 0), 0); const marge7 = v7.reduce((a, v) => a + (num(v.margeHT) || 0), 0);
@@ -4426,7 +4552,7 @@ function accueilPoste() {
   <div class="jour">
     <section>
       <h2 class="${taches.length ? '' : 'calme'}"><span class="num">${taches.length}</span> ${taches.length > 1 ? 'choses à faire' : 'chose à faire'} maintenant</h2>
-      <div class="afaire">${taches.length ? taches.map(x => `<div class="tache ${x.cls}"><div class="quand num">${esc(x.quand)}<small>${esc(x.sous)}</small></div><div class="quoi"><strong>${esc(x.titre)}</strong><span>${esc(x.detail || '')}</span></div>${x.action}</div>`).join('') : `<div class="calme-box"><strong>Tout est à jour</strong>Aucune commande, date limite ni relevé en attente.</div>`}</div>
+      <div class="afaire">${taches.length ? taches.map(x => `<div class="tache ${x.cls}" data-vt="t-${esc(x.cle)}"><div class="quand num">${esc(x.quand)}<small>${esc(x.sous)}</small></div><div class="quoi"><strong>${esc(x.titre)}</strong><span>${esc(x.detail || '')}</span></div>${x.action}</div>`).join('') : `<div class="calme-box"><strong>Tout est à jour</strong>Aucune commande, date limite ni relevé en attente.</div>`}</div>
       ${vide ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les produits et les recettes de départ</button></div>` : ''}
     </section>
     <aside>
@@ -4461,7 +4587,7 @@ function commandesPoste() {
     const infos = [retard ? '<span class="pill pill-crit">En retard</span>' : '', c.statut === 'en_cours' ? '<span class="pill pill-info">En cours</span>' : '', c.statut === 'annulee' ? '<span class="pill pill-neutral">Annulée</span>' : '',
       c.montant != null ? `<span>${esc(fmtMoney(c.montant))}${c.acompte ? ' (acompte ' + esc(fmtMoney(c.acompte)) + ')' : ''}</span>` : '', c.rappel && !faite ? `<span>rappel ${esc((RAPPELS.find(r => r[0] === String(c.rappel)) || [])[1] || c.rappel)}</span>` : ''].filter(Boolean).join('');
     const suite = c.statut === 'prete' ? ['retiree', 'Retirée'] : faite ? null : ['prete', 'Prête'];
-    return `<div class="bon ${retard ? 'retard' : ''} ${faite ? 'faite' : ''}"><div class="haut"><span class="heure num">${esc(c.heure || '—')}</span><span class="client">${esc(c.client)}</span>${c.tel ? `<span class="tel">${esc(c.tel)}</span>` : ''}</div><div class="texte">${esc(c.texte)}</div>${infos ? `<div class="bas">${infos}</div>` : ''}<div class="actions">${suite ? `<button class="btn btn-dark" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${suite[0]}">${I.check} ${suite[1]}</button>` : ''}<button class="btn petit" data-act="editcmd" data-id="${esc(c.id)}">${I.pencil} Modifier</button></div></div>`;
+    return `<div class="bon ${retard ? 'retard' : ''} ${faite ? 'faite' : ''}" data-vt="b-${esc(c.id)}"><div class="haut"><span class="heure num">${esc(c.heure || '—')}</span><span class="client">${esc(c.client)}</span>${c.tel ? `<span class="tel">${esc(c.tel)}</span>` : ''}</div><div class="texte">${esc(c.texte)}</div>${infos ? `<div class="bas">${infos}</div>` : ''}<div class="actions">${suite ? `<button class="btn btn-dark" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${suite[0]}">${I.check} ${suite[1]}</button>` : ''}<button class="btn petit" data-act="editcmd" data-id="${esc(c.id)}">${I.pencil} Modifier</button></div></div>`;
   };
   const col = (cls, titre, liste, vide) => {
     let jour = null; const corps = liste.map(c => { const tete = c.date !== jour ? `<div class="tringle-jour">${c.date === t ? 'Aujourd\'hui' : esc(fmtDate(c.date, 'day')) + ' · ' + esc(relDay(c.date))}</div>` : ''; jour = c.date; return tete + bon(c); }).join('');
@@ -4593,6 +4719,7 @@ function carteEcran() {
   return `<div class="card card-pad stack"><h2>Cet écran</h2>
     <label class="check"><input type="checkbox" data-on="optposte" ${LS.get('poste', true) !== false ? 'checked' : ''}> Affichage « poste de travail » sur grand écran (rubriques à gauche, heure en haut)</label>
     <label class="check"><input type="checkbox" data-on="optpave" ${LS.get('pave', null) !== false ? 'checked' : ''}> Pavé numérique à l'écran pour les poids, les prix et les températures</label>
+    <label class="check"><input type="checkbox" data-on="optanim" ${LS.get('animations', true) !== false ? 'checked' : ''}> Animations (passages d'un écran à l'autre, fenêtres) : à décocher si l'appareil est lent</label>
     <p class="help">${grand ? 'Cet écran est assez grand : l\'affichage poste de travail est disponible.' : 'L\'affichage poste de travail s\'active tout seul sur un écran d\'au moins 1500 points de large (l\'écran tactile 27 pouces).'} Ces deux choix ne concernent que cet appareil.</p></div>`;
 }
 
@@ -4609,7 +4736,8 @@ Object.assign(Actions, {
 });
 Object.assign(Inputs, {
   optposte: el => { LS.set('poste', el.checked); render(); },
-  optpave: el => { LS.set('pave', el.checked ? null : false); if (!el.checked) Pave.fermer(); }
+  optpave: el => { LS.set('pave', el.checked ? null : false); if (!el.checked) Pave.fermer(); },
+  optanim: el => { LS.set('animations', el.checked); Fluide.reglage(); }
 });
 
 /* un formulaire ne recharge jamais la page (c'était le cas de « Enregistrer les réglages ») */
@@ -4626,11 +4754,63 @@ setInterval(battement, 20000);
 
 /* appelé une fois l'appli démarrée */
 function apresDemarrage() {
-  majPastille(); Poste.horloge();
+  majPastille(); Poste.horloge(); Fluide.reglage();
   Acces.ecouter(); setTimeout(() => Acces.declarer(), 4000);
   Sauvegardes.lister(); setTimeout(() => Sauvegardes.quotidienne(), 60000); setInterval(() => Sauvegardes.quotidienne(), 3600000);
   setTimeout(battement, 3000);
 }
+
+/* ====================================================================================================
+   VERSION 3 — fluidité : passages d'un écran à l'autre, éléments qui glissent à leur nouvelle place,
+   fenêtres qui s'ouvrent et se ferment en douceur. L'état de l'appli ne dépend jamais de la fin d'une
+   animation : tout est déjà à jour, le mouvement ne fait qu'accompagner.
+   ==================================================================================================== */
+const Fluide = {
+  mode: null, vt: null, routePrec: null, premier: true, _arrive: false, _t: 0,
+  reduit() { return LS.get('animations', true) === false || window.matchMedia('(prefers-reduced-motion: reduce)').matches; },
+  reglage() { document.documentElement.classList.toggle('sans-anim', LS.get('animations', true) === false); },
+  /* un appui vient d'avoir lieu : le prochain affichage (s'il arrive tout de suite) sera animé */
+  marquer() { this.mode = 'action'; clearTimeout(this._t); this._t = setTimeout(() => { this.mode = null; }, 500); },
+  /* joue l'affichage ; s'il fait suite à un appui ou à un changement d'écran, le navigateur anime la différence */
+  jouer(peindre) {
+    const mode = this.mode; this.mode = null;
+    const route = currentRoute(); const change = this.routePrec !== null && route !== this.routePrec; this.routePrec = route;
+    const m = change ? 'route' : mode;
+    const html = document.documentElement;
+    if (this.premier || (change && !document.startViewTransition)) this._arrive = true;
+    this.premier = false;
+    if (!m || this.reduit() || !document.startViewTransition || document.hidden || _modal || document.querySelector('#overlay-root .closing')) { peindre(); return; }
+    try { if (this.vt) this.vt.skipTransition(); } catch (e) { }
+    html.classList.toggle('vt-route', m === 'route');
+    let fait = false; const une = () => { if (!fait) { fait = true; peindre(); } };
+    try {
+      const vt = document.startViewTransition(une); this.vt = vt;
+      const fin = () => { if (this.vt === vt) { this.vt = null; html.classList.remove('vt-route'); } };
+      vt.finished.then(fin, fin); vt.ready.catch(() => { }); if (vt.updateCallbackDone) vt.updateCallbackDone.catch(() => { });
+    } catch (e) { une(); html.classList.remove('vt-route'); }
+  },
+  /* après l'affichage : chaque tâche et chaque bon reçoit un nom unique, pour glisser à sa nouvelle place au prochain changement */
+  apres() {
+    const v = $('#view'); if (!v) return;
+    if (!this.reduit() && document.startViewTransition) {
+      const vus = new Set(); let n = 0;
+      $$('[data-vt]', v).forEach(el => { const nom = 'v-' + String(el.dataset.vt).replace(/[^a-zA-Z0-9_-]/g, '_'); if (vus.has(nom) || n >= 60) return; vus.add(nom); n++; el.style.viewTransitionName = nom; });
+      const on = $$('.tabs button.on', v); if (on.length === 1) on[0].style.viewTransitionName = 'onglet';
+    }
+    if (this._arrive) { this._arrive = false; if (!this.reduit()) v.classList.add('arrive'); }
+  }
+};
+
+/* dans une fenêtre, la touche Tab reste dans la fenêtre */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || !_modal) return;
+  const m = document.querySelector('#overlay .modal'); if (!m) return;
+  const f = $$('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])', m).filter(x => !x.disabled && x.offsetParent !== null); if (!f.length) return;
+  const premier = f[0], dernier = f[f.length - 1], a = document.activeElement;
+  if (!m.contains(a)) { e.preventDefault(); premier.focus(); }
+  else if (e.shiftKey && a === premier) { e.preventDefault(); dernier.focus(); }
+  else if (!e.shiftKey && a === dernier) { e.preventDefault(); premier.focus(); }
+});
 </script>
 </body>
 </html>
