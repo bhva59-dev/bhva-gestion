@@ -1,0 +1,47 @@
+// Règles de sécurité de la base BHVA Gestion (Firestore) — à coller dans la console Firebase :
+// console.firebase.google.com → bhva-gestion → Firestore Database → Règles → Publier.
+//
+// Principe : aucun mot de passe. Chaque appareil a sa propre identité (connexion anonyme).
+// La base ne laisse lire et écrire QUE les appareils inscrits dans la liste « acces »
+// (dans l'appli : Réglages → Appareils autorisés). Un appareil inconnu peut seulement déposer une
+// demande d'accès, qu'un appareil déjà autorisé accepte ou refuse.
+//
+// Avant de publier : chaque appareil de la boucherie (iPad, téléphones, PC) doit avoir ouvert une fois
+// la version 2 de l'appli, et le robot des factures doit avoir tourné une fois avec son nouveau script.
+// Ils apparaissent alors dans Réglages → Appareils autorisés.
+// Pour revenir en arrière : remettre « allow read, write: if request.auth != null; » et publier.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() {
+      return request.auth != null;
+    }
+    function autorise() {
+      return connecte() && exists(/databases/$(database)/documents/acces/$(request.auth.uid));
+    }
+
+    // Un appareil peut lire sa propre ligne, pour savoir s'il vient d'être accepté.
+    match /acces/{appareil} {
+      allow get: if connecte() && request.auth.uid == appareil;
+    }
+
+    // Un appareil inconnu ne peut écrire que SA demande d'accès, petite et sans rien d'autre.
+    match /demandes/{appareil} {
+      allow get, delete: if connecte() && request.auth.uid == appareil;
+      allow create, update: if connecte() && request.auth.uid == appareil
+        && request.resource.data.keys().hasOnly(['code', 'nom', 'ua', 'appli', 't'])
+        && request.resource.data.code is string && request.resource.data.code.size() <= 8
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 60
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 200
+        && request.resource.data.get('appli', '') is string && request.resource.data.get('appli', '').size() <= 20
+        && request.resource.data.get('t', '') is string && request.resource.data.get('t', '').size() <= 40;
+    }
+
+    // Tout le reste (produits, factures, commandes, stocks, liste des appareils…) : appareils autorisés seulement.
+    match /{document=**} {
+      allow read, write: if autorise();
+    }
+  }
+}

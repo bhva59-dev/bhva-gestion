@@ -108,6 +108,7 @@ function installer() {
 /* Toutes les 5 minutes : les factures reçues par mail, puis les documents scannés. Rapide quand il n'y a rien de nouveau
    (une recherche Gmail sur les mails pas encore rangés), donc largement dans les quotas gratuits de Google. */
 function toutesLes5Minutes() {
+  try { inscrire_(); } catch (e) { Logger.log('Inscription du robot : ' + e); }
   try { importer_(); } catch (e) { Logger.log('Factures par mail : ' + e); }
   try { scansSeuls_(); } catch (e) { Logger.log('Scans par mail : ' + e); }
   try { scansDrive_(); } catch (e) { Logger.log('Scans Drive : ' + e); }
@@ -293,14 +294,16 @@ function notifier_(liste) {
   envoyer_(titre, message, tag, 4);
 }
 function envoyer_(titre, message, tag, priorite) {
-  if (!CONFIG.NTFY_SUJET) return;
+  /* le sujet ntfy peut être remplacé sans toucher au code : Paramètres du projet → Propriétés du script → NTFY_SUJET */
+  const sujet = PropertiesService.getScriptProperties().getProperty('NTFY_SUJET') || CONFIG.NTFY_SUJET;
+  if (!sujet) return;
   const heure = Number(Utilities.formatDate(new Date(), 'Europe/Paris', 'H'));
   const nuit = heure >= 21 || heure < 7;
   try {
     UrlFetchApp.fetch('https://ntfy.sh', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       payload: JSON.stringify({
-        topic: CONFIG.NTFY_SUJET, title: titre, message: message, priority: nuit ? 2 : priorite, tags: [tag], click: CONFIG.LIEN_CLAUDE,
+        topic: sujet, title: titre, message: message, priority: nuit ? 2 : priorite, tags: [tag], click: CONFIG.LIEN_CLAUDE,
         actions: [{ action: 'view', label: 'Ouvrir Claude', url: CONFIG.LIEN_CLAUDE }, { action: 'view', label: 'Voir dans l\'appli', url: CONFIG.LIEN_APPLI }]
       })
     });
@@ -396,6 +399,40 @@ function jeton_() {
   }
   p.setProperties({ jeton: jeton, fin: String(fin), rafraichir: rafraichir });
   return jeton;
+}
+/* ============ Appareils autorisés ============
+   La base de l'appli n'accepte que les appareils inscrits dans sa liste « acces » (Réglages → Appareils autorisés).
+   Le robot s'y inscrit tout seul tant que le verrou n'est pas posé. Une fois le verrou posé, s'il n'est pas (ou plus)
+   dans la liste, il envoie une demande : dans l'appli, Réglages → Appareils autorisés → « Robot des factures » → Autoriser. */
+function uid_(jeton) {
+  try {
+    let p = String(jeton).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '=';
+    return JSON.parse(Utilities.newBlob(Utilities.base64Decode(p)).getDataAsString()).user_id || '';
+  } catch (e) { return ''; }
+}
+function inscrire_() {
+  const p = PropertiesService.getScriptProperties(); const jeton = jeton_(); const uid = uid_(jeton);
+  if (!uid || p.getProperty('inscrit') === uid) return;
+  const maintenant = new Date().toISOString();
+  const poster = (collection, fiche) => UrlFetchApp.fetch(url_(collection) + '?documentId=' + encodeURIComponent(uid), {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + jeton }, payload: JSON.stringify({ fields: champs_(fiche) })
+  }).getResponseCode();
+  const c = poster('acces', { nom: 'Robot des factures (Google)', appli: 'robot', ua: 'Google Apps Script', cree: maintenant, vu: maintenant });
+  if (c === 200 || c === 409) { p.setProperty('inscrit', uid); return; }
+  if (c === 403 && p.getProperty('demande') !== uid) {
+    const d = poster('demandes', { code: 'ROBO', nom: 'Robot des factures (Google)', ua: 'Google Apps Script', appli: 'robot', t: maintenant });
+    if (d === 200 || d === 409) {
+      p.setProperty('demande', uid);
+      envoyer_('Robot des factures : accès à autoriser', 'Dans l\'appli : Réglages → Appareils autorisés → « Robot des factures » → Autoriser (code ROBO).', 'lock', 4);
+    }
+  }
+}
+/* Pour vérifier l'inscription du robot (bouton ▶ sur cette fonction). */
+function verifierInscription() {
+  PropertiesService.getScriptProperties().deleteProperty('inscrit');
+  inscrire_();
+  Logger.log('Robot inscrit : ' + (PropertiesService.getScriptProperties().getProperty('inscrit') ? 'oui' : 'non (verrou posé : autorisez-le dans l\'appli)'));
 }
 function hex_(octets) {
   return octets.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
 <style>html{color-scheme:light}img{max-width:100%}[hidden]{display:none!important}body{margin:0}</style>
 <title>Prix BHVA</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,9 +16,7 @@
 <link rel="apple-touch-icon" id="touch-icon" href="icons/prix-180.png">
 <link rel="icon" type="image/png" href="icons/prix-180.png">
 <link rel="manifest" id="manifest-link" href="manifest-prix.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;700&family=Barlow+Semi+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="lib/fonts/fonts.css">
 <style>
 /* Layout concept: a shop-counter app. A fixed red masthead with the module strip, a wide working area,
    and a print queue that sits beside the catalogue on desktop and below it on a phone. */
@@ -611,6 +611,153 @@ textarea.input{min-height:90px}
 .releve-prev{padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:1rem;line-height:1.5}
 .gest-actions .wide{grid-column:1/-1}
 @media(max-width:900px){.stats.kpi{grid-template-columns:repeat(2,1fr)}.stat.hero{grid-column:1/-1}}@media(max-width:600px){.stat.hero .v{font-size:2.4rem!important}.stats.kpi .v{font-size:1.35rem}}
+
+/* ===================== POSTE DE TRAVAIL : grand écran tactile (27 pouces, 1920 × 1080) =====================
+   Sur un grand écran posé au comptoir, l'appli devient un vrai poste : toutes les rubriques restent à gauche
+   (un seul appui depuis n'importe où), l'heure en haut, et la page prend toute la largeur.
+   En dessous de 1500 px de large (iPad, téléphone), rien ne change. */
+.horloge{display:none}
+body.poste{--rail:136px;--barre:76px}
+body.poste .masthead{position:fixed;left:0;right:0;top:0;height:var(--barre);box-shadow:none;z-index:40}
+body.poste .masthead-inner{height:var(--barre);padding-left:22px;padding-right:22px;gap:18px}
+body.poste .brand{width:calc(var(--rail) + 150px);flex:none}
+body.poste .brand-mark{width:46px;height:46px;border-radius:11px}
+body.poste .brand-name{font-size:1.2rem}
+body.poste .brand-sub{display:none}
+body.poste .home-btn{display:none}
+body.poste .horloge{display:flex;align-items:baseline;gap:16px;color:#fff;white-space:nowrap}
+body.poste .horloge .h{font-family:var(--font-display);font-size:2.5rem;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+body.poste .horloge .j{font-size:1.05rem;font-weight:600;opacity:.9}
+body.poste .horloge .j::first-letter{text-transform:uppercase}
+body.poste .mode-pill{font-size:.85rem;padding:9px 16px;letter-spacing:.04em}
+body.poste .bell{width:54px;height:54px}
+body.poste .bell svg{width:26px;height:26px}
+body.poste .bell .bell-n{font-size:.85rem;padding:2px 8px;min-width:24px}
+
+/* la colonne des rubriques : une case par rubrique, icône + nom, pastille quand il y a quelque chose à faire */
+body.poste .nav{display:flex!important;position:fixed;left:0;top:var(--barre);bottom:0;width:var(--rail);flex-direction:column;gap:0;padding:8px 8px 10px;margin:0;overflow:hidden;background:#0d1b4c;z-index:39}
+body.poste .nav a{flex:1 1 0;min-height:0;max-height:92px;position:relative;flex-direction:column;justify-content:center;gap:5px;padding:4px 4px;border-radius:14px;color:rgba(255,255,255,.78);font-size:.8rem;font-weight:600;line-height:1.12;text-align:center;white-space:normal}
+body.poste .nav a svg{width:27px;height:27px}
+body.poste .nav a span{display:block;max-width:100%}
+body.poste .nav a.active{background:#fff;color:var(--accent)}
+body.poste .nav a:active{background:rgba(255,255,255,.22)}
+body.poste .nav .badge{position:absolute;top:5px;right:9px;background:#ffd60a;color:#111;font-size:.82rem;font-weight:800;min-width:24px;padding:1px 6px;border-radius:999px}
+body.poste .nav a.active .badge{background:#ffd60a;color:#111}
+body.poste .page{max-width:none;margin:0 0 0 var(--rail);padding:calc(var(--barre) + 26px) 34px 70px}
+html:has(body.poste){font-size:18px}
+
+/* tout ce qui se touche est plus grand */
+body.poste .btn{min-height:54px;padding:0 20px;font-size:1.02rem;border-radius:12px}
+body.poste .btn-sm{min-height:46px;padding:0 14px;font-size:.95rem}
+body.poste .btn-lg{min-height:62px}
+body.poste .btn-xl{min-height:76px;font-size:1.22rem}
+body.poste .icon-btn{width:54px;height:54px}
+body.poste .chip{min-height:52px;padding:0 20px;font-size:1.02rem}
+body.poste .seg button{min-height:52px;padding:8px 20px}
+body.poste .input,body.poste select{min-height:56px;font-size:1.08rem}
+body.poste .tabs button{min-height:70px;font-size:1.14rem}
+body.poste .table td{padding:16px 14px}
+body.poste .page-head h1{font-size:2.2rem}
+body.poste .page-head .lead{font-size:1rem;max-width:70ch}
+body.poste .grid-2{grid-template-columns:minmax(0,1fr) 470px;gap:24px}
+body.poste .prod-grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
+body.poste .modal{max-width:min(1180px,calc(100vw - 80px))}
+body.poste .modal.narrow{max-width:720px}
+body.poste .modal .btn{min-height:60px}
+body.poste .toast{font-size:1.1rem;padding:16px 22px}
+body.poste .sound-hint{left:calc(50% + var(--rail) / 2);font-size:1.05rem;padding:16px 22px}
+body.poste #horloge-faussee{left:var(--rail)}
+body.poste .stats.kpi .v{font-size:2rem}
+
+/* ---------- Ma journée (poste) : ce qu'il y a à faire à gauche, les raccourcis et les chiffres à droite ---------- */
+.jour{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(420px,1fr);gap:28px;align-items:start}
+.jour h2{font-size:1.5rem;margin:0 0 14px;display:flex;align-items:baseline;gap:12px}
+.jour h2 .num{font-family:var(--font-display);font-weight:400;font-size:2.2rem;line-height:1;color:var(--accent)}
+.jour h2.calme .num{color:var(--ok)}
+.afaire{display:flex;flex-direction:column;gap:10px}
+.tache{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:86px;padding:12px 14px 12px 0;background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--line-strong);border-radius:6px 14px 14px 6px;color:inherit;text-decoration:none}
+.tache.urgent{border-left-color:var(--crit)}
+.tache.bientot{border-left-color:#f3c200}
+.tache.info{border-left-color:var(--accent)}
+.tache .quand{font-family:var(--font-display);font-size:1.9rem;line-height:1;text-align:center;font-variant-numeric:tabular-nums;padding-left:10px}
+.tache .quand small{display:block;font-family:var(--font-ui);font-size:.74rem;font-weight:600;color:var(--fg-2);margin-top:5px;line-height:1.1}
+.tache.urgent .quand{color:var(--crit)}
+.tache .quoi{min-width:0}
+.tache .quoi strong{display:block;font-size:1.16rem;line-height:1.2}
+.tache .quoi span{display:block;color:var(--fg-2);font-size:.98rem;line-height:1.3;margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tache .btn{min-width:148px}
+.calme-box{padding:46px 24px;text-align:center;background:var(--surface);border:1px dashed var(--line-strong);border-radius:14px;color:var(--fg-2);font-size:1.1rem}
+.calme-box strong{display:block;color:var(--fg);font-size:1.35rem;margin-bottom:6px}
+.raccourcis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+body.poste .raccourcis .btn{min-height:92px;font-size:1.14rem;justify-content:flex-start;padding:0 22px;gap:14px;text-align:left;line-height:1.2}
+body.poste .raccourcis .btn svg{width:30px;height:30px;flex:none}
+body.poste .toolbar .btn{white-space:nowrap;flex:0 0 auto}
+body.poste .temp-list,body.poste .temp-card{max-width:1180px}
+.chiffres{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chiffre{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;min-height:112px}
+.chiffre b{font-family:var(--font-display);font-weight:400;font-size:2.1rem;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chiffre span{font-weight:700;font-size:1rem}
+.chiffre small{color:var(--fg-2);font-size:.9rem;line-height:1.25}
+.chiffre.alerte{border-color:#f3c200;background:#fffbe6}
+.chiffre.alerte b{color:#b42318}
+
+/* ---------- Commandes (poste) : la tringle à bons — une colonne par étape, un bon par commande ---------- */
+.tringle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+.tringle-col>h2{display:flex;align-items:baseline;gap:10px;font-size:1.3rem;margin:0;padding:0 4px 12px;border-bottom:6px solid var(--fg)}
+.tringle-col>h2 .num{font-family:var(--font-display);font-weight:400;font-size:1.9rem;line-height:1}
+.tringle-col.prep>h2{border-bottom-color:#f3c200}
+.tringle-col.pretes>h2{border-bottom-color:var(--ok)}
+.tringle-col.faites>h2{border-bottom-color:var(--line-strong)}
+.tringle-jour{font-size:.95rem;font-weight:700;color:var(--fg-2);margin:16px 4px 2px}
+.bon{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:20px 18px 16px;background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 3px 0 rgba(20,18,16,.06)}
+.bon::before{content:"";position:absolute;left:0;right:0;top:-1px;height:9px;background:radial-gradient(circle at 9px 0,var(--bg) 6px,transparent 6.5px) 0 0/18px 9px repeat-x}
+.bon .haut{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bon .heure{font-family:var(--font-display);font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.bon .client{font-size:1.2rem;font-weight:800;line-height:1.15}
+.bon .tel{color:var(--fg-2);font-size:.95rem}
+.bon .texte{font-size:1.08rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.bon .bas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--fg-2);font-size:.92rem}
+.bon .actions{display:flex;gap:8px;margin-top:4px}
+.bon .actions .btn{flex:1}
+.bon .actions .btn.petit{flex:none}
+.bon.retard{border-color:var(--crit)}
+.bon.retard .heure{color:var(--crit)}
+.bon.faite{opacity:.62}
+.bon.faite .texte{-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.tringle .vide{margin-top:12px;padding:26px 14px;text-align:center;color:var(--fg-3);border:1px dashed var(--line-strong);border-radius:12px}
+
+/* ---------- pavé numérique tactile : pour saisir un poids, un prix ou une température avec des gants ---------- */
+.pave{position:fixed;right:22px;bottom:22px;z-index:700;width:372px;padding:14px;background:#0d1b4c;color:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(8,14,40,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body.pave-ouvert .overlay{padding-right:416px}
+.pave .ecran{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:82px;padding:8px 14px 10px;margin-bottom:12px;background:#fff;color:#111;border-radius:14px}
+.pave .ecran small{font-size:.86rem;font-weight:600;color:#5f5b55;max-width:46%;line-height:1.15;align-self:flex-start;padding-top:4px}
+.pave .ecran b{font-family:var(--font-display);font-weight:400;font-size:2.9rem;line-height:1;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+.pave .touches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pave button{height:78px;border:0;border-radius:14px;background:rgba(255,255,255,.13);color:#fff;font:600 1.9rem var(--font-ui);display:grid;place-items:center;cursor:pointer}
+.pave button:active{background:rgba(255,255,255,.34)}
+.pave button.outil{font-size:1.15rem;background:rgba(255,255,255,.06)}
+.pave button.ok{grid-column:span 2;background:#ffd60a;color:#111;font-size:1.3rem;font-weight:800}
+.pave button.ok:active{background:#ffe55c}
+
+/* ---------- appareil pas encore autorisé (verrou de la base, sans mot de passe) ---------- */
+.porte{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px;background:#0d1b4c;color:#fff;overflow:auto}
+.porte-carte{width:min(560px,100%);display:flex;flex-direction:column;gap:16px;text-align:center}
+.porte h1{font-size:1.7rem;line-height:1.15;margin:0}
+.porte p{margin:0;font-size:1.05rem;line-height:1.45;opacity:.9}
+.porte .code{font-family:var(--font-display);font-size:clamp(4rem,22vw,7rem);line-height:1;letter-spacing:.12em;padding:18px 10px 14px;background:#fff;color:#0d1b4c;border-radius:18px}
+.porte input{min-height:56px;border-radius:12px;border:0;padding:0 16px;font:600 1.1rem var(--font-ui);text-align:center;background:#fff;color:#111}
+.porte .etat{font-weight:700;color:#ffd60a}
+.appareil{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.appareil:last-child{border-bottom:0}
+.appareil .nom{font-weight:700;font-size:1.04rem}
+.appareil .detail{color:var(--fg-2);font-size:.86rem;line-height:1.3}
+.appareil.demande{background:#fffbe6;margin:0 -16px;padding:12px 16px;border-bottom:1px solid #f3c200}
+.appareil .code-demande{font-family:var(--font-display);font-size:1.5rem;letter-spacing:.08em}
+
+/* état de la connexion dans la pastille du haut */
+.mode-pill.horsligne{background:#ffd60a;color:#111;animation:none}
+@media (prefers-reduced-motion:reduce){.mode-pill.nosync,.alarm,.alarm-ico svg,.voice-btn.rec{animation:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chiffre.alerte{background:#3c2a10;border-color:#b8860b}:root:not([data-theme="light"]) .appareil.demande{background:#3c2a10}:root:not([data-theme="light"]) .bon::before{background:radial-gradient(circle at 9px 0,var(--bg) 6px,transparent 6.5px) 0 0/18px 9px repeat-x}}
 </style>
 
 </head>
@@ -642,12 +789,12 @@ textarea.input{min-height:90px}
 <input type="file" id="file-trace" accept="image/*" multiple hidden>
 <input type="file" id="file-logo" accept="image/*" hidden>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lib/html2canvas-1.4.1.min.js"></script>
+<script src="lib/jspdf-2.5.1.umd.min.js"></script>
 <script>const FIREBASE_CONFIG={apiKey:"AIzaSyAuEx9IUK0JdWXJeLgFj86IB0-KCdwaf4U",authDomain:"bhva-gestion.firebaseapp.com",projectId:"bhva-gestion",storageBucket:"bhva-gestion.firebasestorage.app",messagingSenderId:"544721878098",appId:"1:544721878098:web:c3161a8b827f2f1bb7338b"};const FIREBASE_LOGIN="boucherie@bhva-gestion.app";const NTFY_TOPIC="bhva-elfen-prix-7q4m2x";</script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="lib/firebase/firebase-app-compat.js"></script>
+<script src="lib/firebase/firebase-auth-compat.js"></script>
+<script src="lib/firebase/firebase-firestore-compat.js"></script>
 <script>
 const CATALOGUE=[{"id":"vi-gigot-agneau","name":"Gigot d’agneau","cat":"viande","price":18.99,"unit":"kg","origin":"","promos":[],"icon":"lamb","espece":"ovin"},{"id":"vi-tranches-gigot-agneau","name":"Tranches de gigot d’agneau","cat":"viande","price":18.99,"unit":"kg","origin":"","promos":[{"q":2,"p":15,"k":"unit"}],"icon":"lamb","espece":"ovin"},{"id":"vi-souris-agneau","name":"Souris d’agneau","cat":"viande","price":17.99,"unit":"kg","origin":"","promos":[{"q":2,"p":13.99,"k":"unit"}],"icon":"lamb","espece":"ovin"},{"id":"vi-epaule-agneau","name":"Épaule d’agneau","cat":"viande","price":16.0,"unit":"kg","origin":"","promos":[{"q":2,"p":28,"k":"lot"}],"icon":"lamb","espece":"ovin"},{"id":"vi-cotes-agneau","name":"Côtes d’agneau","cat":"viande","price":18.99,"unit":"kg","origin":"","promos":[{"q":2,"p":30,"k":"lot"}],"icon":"lamb","espece":"ovin"},{"id":"vi-collier-agneau","name":"Collier d’agneau","cat":"viande","price":14.99,"unit":"kg","origin":"","promos":[{"q":2,"p":13.99,"k":"unit"}],"icon":"lamb","espece":"ovin"},{"id":"vi-poitrine-agneau","name":"Poitrine d’agneau","cat":"viande","price":10.99,"unit":"kg","origin":"","promos":[{"q":2,"p":10,"k":"unit"}],"icon":"lamb","espece":"ovin"},{"id":"vi-cotes-veau","name":"Côtes de veau","cat":"viande","price":19.99,"unit":"kg","origin":"","promos":[],"icon":"veal","espece":"veau"},{"id":"vi-escalope-veau","name":"Escalope de veau","cat":"viande","price":22.99,"unit":"kg","origin":"","promos":[],"icon":"veal","espece":"veau"},{"id":"vi-blanquette-veau","name":"Blanquette de veau","cat":"viande","price":14.99,"unit":"kg","origin":"","promos":[{"q":2,"p":13.99,"k":"unit"}],"icon":"veal","espece":"veau"},{"id":"vi-jarret-veau","name":"Jarret de veau","cat":"viande","price":13.99,"unit":"kg","origin":"","promos":[{"q":2,"p":12.99,"k":"unit"}],"icon":"veal","espece":"veau"},{"id":"vi-epaule-veau","name":"Épaule de veau","cat":"viande","price":13.99,"unit":"kg","origin":"","promos":[{"q":2,"p":10.99,"k":"unit"}],"icon":"veal","espece":"veau"},{"id":"vi-foie-boeuf","name":"Foie de bœuf","cat":"viande","price":8.99,"unit":"kg","origin":"","promos":[],"icon":"liver","espece":"bovin"},{"id":"vi-foie-agneau","name":"Foie d’agneau","cat":"viande","price":10.99,"unit":"kg","origin":"","promos":[],"icon":"liver","espece":"ovin"},{"id":"vi-tripes-agneau","name":"Tripes d’agneau","cat":"viande","price":10.0,"unit":"kg","origin":"","promos":[],"icon":"lamb","espece":"ovin"},{"id":"vi-coeur-boeuf","name":"Cœur de bœuf","cat":"viande","price":8.99,"unit":"kg","origin":"","promos":[],"icon":"heart","espece":"bovin"},{"id":"vi-bifteck-extra","name":"Bifteck extra","cat":"viande","price":19.99,"unit":"kg","origin":"","promos":[{"q":2,"p":38.99,"k":"lot"}],"icon":"steak","espece":"bovin"},{"id":"vi-rumsteck","name":"Rumsteck","cat":"viande","price":29.99,"unit":"kg","origin":"","promos":[],"icon":"steak","espece":"bovin"},{"id":"vi-entrecote","name":"Entrecôte","cat":"viande","price":19.99,"unit":"kg","origin":"","promos":[{"q":2,"p":17.5,"k":"unit"}],"icon":"steak","espece":"bovin"},{"id":"vi-viande-hachee","name":"Viande hachée","cat":"viande","price":13.99,"unit":"kg","origin":"","promos":[{"q":2,"p":10.99,"k":"unit"}],"icon":"mince","espece":"bovin"},{"id":"vi-boeuf-bourguignon","name":"Bœuf bourguignon","cat":"viande","price":13.99,"unit":"kg","origin":"","promos":[{"q":2,"p":12.99,"k":"unit"},{"q":3,"p":11.66,"k":"unit"}],"icon":"steak","espece":"bovin"},{"id":"vi-basse-cote","name":"Basse côte","cat":"viande","price":12.0,"unit":"kg","origin":"","promos":[{"q":2,"p":11,"k":"unit"}],"icon":"steak","espece":"bovin"},{"id":"vi-jarret-boeuf","name":"Jarret de bœuf","cat":"viande","price":12.0,"unit":"kg","origin":"","promos":[{"q":2,"p":11,"k":"unit"}],"icon":"steak","espece":"bovin"},{"id":"vi-filet-boeuf","name":"Filet de bœuf","cat":"viande","price":29.99,"unit":"kg","origin":"","promos":[],"icon":"steak","espece":"bovin"},{"id":"vi-filet-poulet","name":"Filet de poulet","cat":"viande","price":10.0,"unit":"kg","origin":"","promos":[{"q":2,"p":17,"k":"lot"},{"q":3,"p":22.5,"k":"lot"},{"q":5,"p":34.99,"k":"lot"}],"icon":"chicken","espece":"volaille"},{"id":"vi-pilons-poulet","name":"Pilons de poulet","cat":"viande","price":5.99,"unit":"kg","origin":"","promos":[{"q":3,"p":10.99,"k":"lot"},{"q":10,"p":33,"k":"lot"}],"icon":"drumstick","espece":"volaille"},{"id":"vi-ailes-poulet","name":"Ailes de poulet","cat":"viande","price":4.99,"unit":"kg","origin":"","promos":[{"q":3,"p":10.99,"k":"lot"},{"q":5,"p":14.99,"k":"lot"}],"icon":"wings","espece":"volaille"},{"id":"vi-poulet-entier","name":"Poulet entier","cat":"viande","price":6.99,"unit":"piece","origin":"","promos":[{"q":3,"p":15.99,"k":"lot"}],"icon":"chicken","espece":"volaille"},{"id":"vi-cuisses-poulet","name":"Cuisses de poulet","cat":"viande","price":3.99,"unit":"kg","origin":"","promos":[{"q":3,"p":10.99,"k":"lot"},{"q":10,"p":24.99,"k":"lot"}],"icon":"drumstick","espece":"volaille"},{"id":"vi-poulet-fermier","name":"Poulet fermier","cat":"viande","price":7.99,"unit":"kg","origin":"","promos":[],"icon":"chicken","espece":"volaille"},{"id":"vi-filet-dinde","name":"Filet de dinde","cat":"viande","price":11.99,"unit":"kg","origin":"","promos":[{"q":2,"p":10.99,"k":"unit"}],"icon":"chicken","espece":"volaille"},{"id":"vi-cuisse-dinde","name":"Cuisse de dinde","cat":"viande","price":7.99,"unit":"kg","origin":"","promos":[],"icon":"drumstick","espece":"volaille"},{"id":"vi-lapin","name":"Lapin","cat":"viande","price":8.99,"unit":"kg","origin":"","promos":[],"icon":"rabbit","espece":"lapin"},{"id":"vi-coquelets","name":"Coquelets","cat":"viande","price":4.5,"unit":"piece","origin":"","promos":[{"q":3,"p":12,"k":"lot"}],"icon":"chicken","espece":"volaille"},{"id":"vi-merguez","name":"Merguez","cat":"viande","price":11.99,"unit":"kg","origin":"","promos":[{"q":2,"p":9.49,"k":"unit"},{"q":3,"p":8.66,"k":"unit"}],"icon":"sausage","espece":"prepa"},{"id":"vi-saucisses-veau","name":"Saucisses de veau","cat":"viande","price":14.99,"unit":"kg","origin":"","promos":[],"icon":"sausage","espece":"veau"},{"id":"vi-saucisses-poulet","name":"Saucisses de poulet","cat":"viande","price":13.99,"unit":"kg","origin":"","promos":[{"q":2,"p":12.5,"k":"unit"},{"q":3,"p":11.99,"k":"unit"}],"icon":"sausage","espece":"volaille"},{"id":"vi-kefta-boeuf","name":"Kefta de bœuf","cat":"viande","price":14.99,"unit":"kg","origin":"","promos":[],"icon":"meatballs","espece":"prepa"},{"id":"vi-boulettes","name":"Boulettes","cat":"viande","price":9.99,"unit":"kg","origin":"","promos":[],"icon":"meatballs","espece":"prepa"},{"id":"vi-entrecotes-marinees","name":"Entrecôtes marinées","cat":"viande","price":21.99,"unit":"kg","origin":"","promos":[],"icon":"steak","espece":"bovin"},{"id":"vi-tenders","name":"Tenders","cat":"viande","price":12.99,"unit":"kg","origin":"","promos":[],"icon":"breaded","espece":"volaille"},{"id":"vi-galettes-poulet","name":"Galettes de poulet","cat":"viande","price":12.99,"unit":"kg","origin":"","promos":[],"icon":"breaded","espece":"volaille"},{"id":"vi-cordons-bleus","name":"Cordons bleus","cat":"viande","price":13.99,"unit":"kg","origin":"","promos":[],"icon":"breaded","espece":"volaille"},{"id":"vi-pita-poulet","name":"Pita poulet","cat":"viande","price":10.0,"unit":"kg","origin":"","promos":[],"icon":"chicken","espece":"volaille"},{"id":"vi-pita-boeuf","name":"Pita de bœuf","cat":"viande","price":19.99,"unit":"kg","origin":"","promos":[],"icon":"steak","espece":"bovin"},{"id":"vi-queue-boeuf","name":"Queue de bœuf","cat":"viande","price":12.99,"unit":"kg","origin":"","promos":[],"icon":"steak","espece":"bovin"},{"id":"vi-samoussas","name":"Samoussas","cat":"viande","price":5.99,"unit":"kg","origin":"","promos":[],"icon":"samosa","espece":"prepa"},{"id":"vi-langue-boeuf","name":"Langue de bœuf","cat":"viande","price":12.99,"unit":"kg","origin":"","promos":[],"icon":"steak","espece":"bovin"},{"id":"vi-pate-veau","name":"Pâté de veau","cat":"viande","price":14.99,"unit":"kg","origin":"","promos":[],"icon":"pate","espece":"veau"},{"id":"vi-gyros-poulet","name":"Gyros de poulet","cat":"viande","price":5.99,"unit":"kg","origin":"","promos":[{"q":2,"p":10,"k":"lot"}],"icon":"chicken","espece":"volaille"},{"id":"vi-foie-poulet","name":"Foie de poulet","cat":"viande","price":5.99,"unit":"kg","origin":"","promos":[{"q":2,"p":10,"k":"lot"}],"icon":"liver","espece":"volaille"},{"id":"fl-raisins-rouges","name":"Raisins rouges","cat":"fruits","price":3.5,"unit":"kg","origin":"Italie","promos":[],"icon":"grapes","espece":""},{"id":"fl-raisins-verts-extra","name":"Raisins verts extra","cat":"fruits","price":2.99,"unit":"kg","origin":"Italie","promos":[],"icon":"greengrapes","espece":""},{"id":"fl-clementine-orly","name":"Clémentine Orly","cat":"fruits","price":2.5,"unit":"kg","origin":"Afrique du Sud","promos":[],"icon":"orange","espece":""},{"id":"fl-clementine-a-feuilles","name":"Clémentine à feuilles","cat":"fruits","price":2.5,"unit":"kg","origin":"Égypte","promos":[],"icon":"orange","espece":""},{"id":"fl-figue-de-barbarie","name":"Figue de Barbarie","cat":"fruits","price":2.99,"unit":"kg","origin":"Italie","promos":[{"q":2,"p":4.99,"k":"lot"}],"icon":"pricklypear","espece":""},{"id":"fl-mangue-avion","name":"Mangue Avion","cat":"fruits","price":2.99,"unit":"piece","origin":"Brésil","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"mango","espece":""},{"id":"fl-kaki","name":"Kaki","cat":"fruits","price":1.5,"unit":"piece","origin":"Espagne","promos":[{"q":2,"p":2.5,"k":"lot"}],"icon":"kaki","espece":""},{"id":"fl-prune","name":"Prune","cat":"fruits","price":3.99,"unit":"kg","origin":"Italie","promos":[],"icon":"plum","espece":""},{"id":"fl-figue","name":"Figue","cat":"fruits","price":8.99,"unit":"kg","origin":"Turquie","promos":[],"icon":"fig","espece":""},{"id":"fl-kiwi","name":"Kiwi","cat":"fruits","price":1.2,"unit":"piece","origin":"Nouvelle-Zélande","promos":[{"q":3,"p":3.5,"k":"lot"}],"icon":"kiwi","espece":""},{"id":"fl-avocat","name":"Avocat","cat":"fruits","price":1.2,"unit":"piece","origin":"Espagne","promos":[{"q":3,"p":3,"k":"lot"}],"icon":"avocado","espece":""},{"id":"fl-grenade","name":"Grenade","cat":"fruits","price":3.99,"unit":"kg","origin":"Espagne","promos":[],"icon":"pomegranate","espece":""},{"id":"fl-poire-williams","name":"Poire Williams","cat":"fruits","price":3.5,"unit":"kg","origin":"France","promos":[],"icon":"pear","espece":""},{"id":"fl-pomme","name":"Pomme","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"apple","espece":""},{"id":"fl-poire-conference","name":"Poire Conférence","cat":"fruits","price":3.5,"unit":"kg","origin":"Belgique","promos":[],"icon":"pear","espece":""},{"id":"fl-pomme-pink-lady","name":"Pomme Pink Lady","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"apple","espece":""},{"id":"fl-pomme-jonagold","name":"Pomme Jonagold","cat":"fruits","price":1.5,"unit":"kg","origin":"Belgique","promos":[{"q":2,"p":2.5,"k":"lot"}],"icon":"apple","espece":""},{"id":"fl-orange","name":"Orange","cat":"fruits","price":1.99,"unit":"kg","origin":"Afrique du Sud","promos":[],"icon":"orange","espece":""},{"id":"fl-orange-a-jus","name":"Orange à jus","cat":"fruits","price":1.5,"unit":"kg","origin":"","promos":[],"icon":"orange","espece":""},{"id":"fl-choux-de-bruxelles","name":"Choux de Bruxelles","cat":"fruits","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"brussels","espece":""},{"id":"fl-epinard","name":"Épinard","cat":"fruits","price":1.6,"unit":"piece","origin":"","promos":[],"icon":"spinach","espece":""},{"id":"fl-brocoli","name":"Brocoli","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"broccoli","espece":""},{"id":"fl-poireaux","name":"Poireaux","cat":"fruits","price":2.0,"unit":"kg","origin":"","promos":[],"icon":"leek","espece":""},{"id":"fl-courge","name":"Courge","cat":"fruits","price":2.5,"unit":"kg","origin":"France","promos":[],"icon":"pumpkin","espece":""},{"id":"fl-butternut","name":"Butternut","cat":"fruits","price":1.99,"unit":"kg","origin":"France","promos":[],"icon":"butternut","espece":""},{"id":"fl-citron-jaune","name":"Citron jaune","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"lemon","espece":""},{"id":"fl-citron-vert","name":"Citron vert","cat":"fruits","price":4.99,"unit":"kg","origin":"","promos":[],"icon":"lime","espece":""},{"id":"fl-ail","name":"Ail","cat":"fruits","price":4.99,"unit":"kg","origin":"","promos":[],"icon":"garlic","espece":""},{"id":"fl-echalote","name":"Échalote","cat":"fruits","price":7.99,"unit":"kg","origin":"","promos":[],"icon":"shallot","espece":""},{"id":"fl-tomate-grappe","name":"Tomate grappe","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"tomato","espece":""},{"id":"fl-tomate-ronde","name":"Tomate ronde","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"tomato","espece":""},{"id":"fl-laitue-batavia","name":"Laitue Batavia","cat":"fruits","price":1.2,"unit":"piece","origin":"","promos":[{"q":2,"p":1.8,"k":"lot"}],"icon":"lettuce","espece":""},{"id":"fl-feuille-de-chene","name":"Feuille de chêne","cat":"fruits","price":1.2,"unit":"piece","origin":"","promos":[{"q":2,"p":1.8,"k":"lot"}],"icon":"lettuce","espece":""},{"id":"fl-concombre","name":"Concombre","cat":"fruits","price":1.5,"unit":"piece","origin":"","promos":[{"q":2,"p":2.5,"k":"lot"}],"icon":"cucumber","espece":""},{"id":"fl-poivron-corne","name":"Poivron corne","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"greenchilli","espece":""},{"id":"fl-poivron-vert","name":"Poivron vert","cat":"fruits","price":3.5,"unit":"kg","origin":"","promos":[],"icon":"greenpepper","espece":""},{"id":"fl-poivron-rouge","name":"Poivron rouge","cat":"fruits","price":3.5,"unit":"kg","origin":"","promos":[],"icon":"redpepper","espece":""},{"id":"fl-piment-vert","name":"Piment vert","cat":"fruits","price":5.99,"unit":"kg","origin":"","promos":[],"icon":"greenchilli","espece":""},{"id":"fl-piment-doux","name":"Piment doux","cat":"fruits","price":4.99,"unit":"kg","origin":"","promos":[],"icon":"chilli","espece":""},{"id":"fl-courgette","name":"Courgette","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"courgette","espece":""},{"id":"fl-carotte","name":"Carotte","cat":"fruits","price":0.99,"unit":"kg","origin":"","promos":[],"icon":"carrot","espece":""},{"id":"fl-navet","name":"Navet","cat":"fruits","price":2.99,"unit":"kg","origin":"","promos":[],"icon":"turnip","espece":""},{"id":"fl-aubergine","name":"Aubergine","cat":"fruits","price":1.99,"unit":"kg","origin":"","promos":[],"icon":"aubergine","espece":""},{"id":"fl-gingembre","name":"Gingembre","cat":"fruits","price":7.99,"unit":"kg","origin":"","promos":[],"icon":"ginger","espece":""},{"id":"fl-pommes-de-terre-vrac","name":"Pommes de terre vrac","cat":"fruits","price":2.5,"unit":"kg","origin":"","promos":[],"icon":"potato","espece":""},{"id":"fl-pommes-de-terre-grenaille-sac-2-5-kg","name":"Pommes de terre grenaille — sac 2,5 kg","cat":"fruits","price":2.99,"unit":"sac","origin":"","promos":[],"icon":"potatobag","espece":""},{"id":"fl-pommes-de-terre-douces","name":"Pommes de terre douces","cat":"fruits","price":2.0,"unit":"kg","origin":"","promos":[],"icon":"sweetpotato","espece":""},{"id":"fl-oignons-en-vrac","name":"Oignons en vrac","cat":"fruits","price":2.0,"unit":"kg","origin":"","promos":[],"icon":"onion","espece":""},{"id":"fl-ananas","name":"Ananas","cat":"fruits","price":3.5,"unit":"piece","origin":"","promos":[{"q":2,"p":6,"k":"lot"}],"icon":"pineapple","espece":""},{"id":"fl-mangue","name":"Mangue","cat":"fruits","price":1.0,"unit":"piece","origin":"Espagne","promos":[],"icon":"mango","espece":""},{"id":"fl-pommes-de-terre-sac-5-kg","name":"Pommes de terre — sac 5 kg","cat":"fruits","price":3.99,"unit":"sac","origin":"","promos":[],"icon":"potatobag","espece":""},{"id":"fl-oignons-sac-5-kg","name":"Oignons — sac 5 kg","cat":"fruits","price":3.5,"unit":"sac","origin":"","promos":[],"icon":"onionbag","espece":""},{"id":"fl-oignons-rouges-sac-5-kg","name":"Oignons rouges — sac 5 kg","cat":"fruits","price":5.99,"unit":"sac","origin":"","promos":[],"icon":"redonionbag","espece":""},{"id":"fl-banane-bio","name":"Banane bio","cat":"fruits","price":1.99,"unit":"kg","origin":"France","promos":[{"q":2,"p":3.5,"k":"lot"}],"icon":"banana","espece":""},{"id":"ep-couscous-haricots-5kg","name":"Couscous d’haricots — 5 kg","cat":"epicerie","price":10.99,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-amlou-naturel","name":"Amlou 100 % naturel","cat":"epicerie","price":9.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-el-marjane","name":"El Marjane","cat":"epicerie","price":9.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-miel-foret-citron-gingembre-1kg","name":"Miel de forêt citron et gingembre — 1 kg","cat":"epicerie","price":15.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-miel-fleurs-1kg","name":"Miel de fleurs — 1 kg","cat":"epicerie","price":4.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-pate-arachide-460g","name":"Pâte d’arachide — 460 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-huile-olive-el-wazenia-1l","name":"Huile d’olive El Wazenia — 1 L","cat":"epicerie","price":10.99,"unit":"piece","origin":"Maroc","promos":[],"icon":"oil","espece":""},{"id":"ep-huile-olive-el-melekiya-1l","name":"Huile d’olive El Melekiya — 1 L","cat":"epicerie","price":9.99,"unit":"piece","origin":"Maroc","promos":[],"icon":"oil","espece":""},{"id":"ep-huile-olive-inessa-1l","name":"Huile d’olive Inessa — 1 L","cat":"epicerie","price":9.99,"unit":"piece","origin":"","promos":[],"icon":"oil","espece":""},{"id":"ep-huile-olive-beldiya-1l","name":"Huile d’olive Beldiya — 1 L","cat":"epicerie","price":9.99,"unit":"piece","origin":"","promos":[],"icon":"oil","espece":""},{"id":"ep-huile-olive-zitouna-1l","name":"Huile d’olive Zitouna — 1 L","cat":"epicerie","price":8.99,"unit":"piece","origin":"","promos":[],"icon":"oil","espece":""},{"id":"ep-alsa-sucre-vanille","name":"Sucre arôme vanille Alsa","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-alsa-levure-chimique","name":"Levure chimique alsacienne Alsa","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-maizena-fleur-mais-400g","name":"Maïzena Fleur de Maïs — 400 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-huile-olive-mezghena-1l","name":"Huile d’olive Mezghena — 1 L","cat":"epicerie","price":9.99,"unit":"piece","origin":"Algérie","promos":[],"icon":"oil","espece":""},{"id":"ep-amandes-crues-1kg","name":"Amandes crues — 1 kg","cat":"epicerie","price":9.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-amandes-crues-350g","name":"Amandes crues — 350 g","cat":"epicerie","price":3.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-amandes-effilees-300g","name":"Amandes effilées — 300 g","cat":"epicerie","price":4.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-pistaches-300g","name":"Pistaches — 300 g","cat":"epicerie","price":4.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-sesame-300g","name":"Graines de sésame — 300 g","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-sesame-1kg","name":"Graines de sésame — 1 kg","cat":"epicerie","price":3.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-arachides-coque-grillees-300g","name":"Arachides en coque grillées — 300 g","cat":"epicerie","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-arachides-blanches-crues-80g","name":"Arachides blanches crues — 80 g","cat":"epicerie","price":3.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-arachides-blanches-crues-1kg","name":"Arachides blanches crues — 1 kg","cat":"epicerie","price":8.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-poudre-arachide-crue-300g","name":"Poudre d’arachide crue — 300 g","cat":"epicerie","price":2.3,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-poudre-amande-300g","name":"Poudre d’amande — 300 g","cat":"epicerie","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-noix-coco-rapee-300g","name":"Noix de coco râpée — 300 g","cat":"epicerie","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-jus-rossboy-peche","name":"Jus Rossboy pêche","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-jus-rossboy-ananas","name":"Jus Rossboy ananas","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-jus-rossboy-multifruits","name":"Jus Rossboy multifruits","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-jus-rossboy-mangue","name":"Jus Rossboy mangue","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-tartare","name":"Sauce Auguste et Henri tartare","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-burger","name":"Sauce Auguste et Henri burger","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-marocaine","name":"Sauce Auguste et Henri marocaine","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-bresil","name":"Sauce Auguste et Henri Brésil","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-cocktail","name":"Sauce Auguste et Henri cocktail","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-americaine","name":"Sauce Auguste et Henri américaine","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-barbecue","name":"Sauce Auguste et Henri barbecue","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-blanche","name":"Sauce Auguste et Henri blanche","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-algerienne","name":"Sauce Auguste et Henri algérienne","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-hannibal","name":"Sauce Auguste et Henri Hannibal","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-mayonnaise","name":"Sauce Auguste et Henri mayonnaise","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-andalouse","name":"Sauce Auguste et Henri andalouse","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-sauce-auguste-henri-ketchup","name":"Sauce Auguste et Henri ketchup","cat":"epicerie","price":2.99,"unit":"piece","origin":"Belgique","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-mechouia-piquante-el-miziena-350g","name":"Salade mechouia piquante El Miziena — 350 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-mechouia-douce-el-miziena-350g","name":"Salade mechouia douce El Miziena — 350 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-harissa-berbere-el-miziena-350g","name":"Harissa berbère El Miziena — 350 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-fleur-oranger-2ml","name":"Fleur d’oranger — 2 ml","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-fleur-oranger-1l","name":"Fleur d’oranger — 1 L","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-pain-burger-classique-petit-300g","name":"Pains burger classiques petit format — 300 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-pain-burger-classique-grand-300g","name":"Pains burger classiques grand format — 300 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-pain-burger-brioche-300g","name":"Pains burger briochés — 300 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-haricots-blancs-cuits","name":"Haricots blancs cuits — pot","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"beans","espece":""},{"id":"ep-lentilles-cuites","name":"Lentilles cuites — pot","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"lentils","espece":""},{"id":"ep-pois-chiches-cuits","name":"Pois chiches cuits — pot","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"chickpeas","espece":""},{"id":"ep-tomate-double-concentre-aicha-370g","name":"Double concentré de tomate Aïcha — 370 g","cat":"epicerie","price":null,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-prunes-400g","name":"Prunes — sachet de 400 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-raisins-secs-golden-300g","name":"Raisins secs Golden — 300 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-couscous-dari-fin","name":"Couscous Dari fin","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-couscous-dari-moyen","name":"Couscous Dari moyen","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-assaisonnement-citron-star","name":"Assaisonnement au citron Star","cat":"epicerie","price":1.6,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-levure-instantanee-maymouna-500g","name":"Levure instantanée Maymouna — 500 g","cat":"epicerie","price":3.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-harissa-cap-bon-tube-140g","name":"Harissa du Cap Bon — tube de 140 g","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-harissa-sicam-tube-70g","name":"Harissa Sicam — tube de 70 g","cat":"epicerie","price":0.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-harissa-cap-bon-conserve-380g","name":"Harissa du Cap Bon — conserve de 380 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[{"q":2,"p":5,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-harissa-cap-bon-pot-760g","name":"Harissa du Cap Bon — pot de 760 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-nouilles-poulet-5-350g","name":"Nouilles poulet — lot de 5, 350 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-nouilles-legumes-5-350g","name":"Nouilles légumes — lot de 5, 350 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-nouilles-crevettes-5-350g","name":"Nouilles crevettes — lot de 5, 350 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-thon-tomate-peskatoun-lot-3","name":"Thon à la tomate Peskatoun — lot de 3","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-thon-tomate-peskamar-80g","name":"Thon à la tomate Peskamar — 80 g","cat":"epicerie","price":1.2,"unit":"piece","origin":"","promos":[{"q":3,"p":3,"k":"lot"}],"icon":"grocery","espece":""},{"id":"ep-frik-algerien-400g","name":"Frik algérien, blé dur vert — 400 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-cheveux-ange-dharis-500g","name":"Cheveux d’ange d’Haris — 500 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-langues-oiseau-1kg","name":"Langues d’oiseau — 1 kg","cat":"epicerie","price":1.6,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-semoule-le-renard-grosse-1kg","name":"Semoule Le Renard grosse — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-semoule-le-renard-moyenne-1kg","name":"Semoule Le Renard moyenne — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-semoule-le-renard-fine-1kg","name":"Semoule Le Renard fine — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-semoule-le-renard-extra-fine-1kg","name":"Semoule Le Renard extra fine — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-semoule-selm-grosse-1kg","name":"Semoule Selm grosse — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-semoule-selm-moyenne-1kg","name":"Semoule Selm moyenne — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-semoule-selm-fine-1kg","name":"Semoule Selm fine — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-semoule-selm-extra-fine-1kg","name":"Semoule Selm extra fine — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-couscous-complet-taiba-900g","name":"Couscous complet Taiba — 900 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-farine-pois-chiches-500g","name":"Farine de pois chiches — 500 g","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-el-bulbula-taiba-1kg","name":"El Bulbula Taiba — 1 kg","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"rice","espece":""},{"id":"ep-farine-pois-chiches-trs-1kg","name":"Farine de pois chiches TRS — 1 kg","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-farine-mais-chioretto-1kg","name":"Farine de maïs Chioretto — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-feves-500g","name":"Fèves — 500 g","cat":"epicerie","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"beans","espece":""},{"id":"ep-pois-casses-1kg","name":"Pois cassés — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"lentils","espece":""},{"id":"ep-divelo-langues-oiseau-500g","name":"Langues d’oiseau Divelo — 500 g","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-divelo-plombs-500g","name":"Plombs Divelo — 500 g","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-harira-marocaine-115g","name":"Soupe harira marocaine — 115 g, pour 1 L","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-soupe-harira-maggi","name":"Soupe harira Maggi","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-soupe-chorba-maggi","name":"Soupe chorba Maggi","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-soupe-chorba-ideal","name":"Soupe chorba Idéal","cat":"epicerie","price":1.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-pois-chiches-secs-andrew-illustre-1kg","name":"Pois chiches secs Andrew Illustre — 1 kg","cat":"epicerie","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"chickpeas","espece":""},{"id":"ep-pois-chiches-secs-bladi-1kg","name":"Pois chiches secs Bladi — 1 kg","cat":"epicerie","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"chickpeas","espece":""},{"id":"ep-the-taos-200g","name":"Thé Taos — 200 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-taos-400g","name":"Thé Taos — 400 g","cat":"epicerie","price":5.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-bouraza-4011-200g","name":"Thé Bouraza — 4011 — 200 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-bouraza-3505-200g","name":"Thé Bouraza — 3505 — 200 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-el-yakout-chatard-41022-200g","name":"Thé El Yakout (Chatard) — 41022 — 200 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-shayle-youn-3505-200g","name":"Thé Shayle Youn — 3505 — 200 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-hayati-200g","name":"Thé Hayati — 200 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-hayati-400g","name":"Thé Hayati — 400 g","cat":"epicerie","price":5.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-vert-chine-603-500g","name":"Thé spécial vert de Chine — 603 — 500 g","cat":"epicerie","price":5.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-vermicelles-longkou-200g","name":"Vermicelles Longkou — 200 g","cat":"epicerie","price":1.99,"unit":"piece","origin":"","promos":[],"icon":"pasta","espece":""},{"id":"ep-sucre-nmer-lingots-1kg","name":"Sucre Nmer en lingots pour le thé — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-palais-imperial-555","name":"Thé Palais impérial — 555","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-hibiscus-bledina-125g","name":"Hibiscus Bledina — 125 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-kabir-verveine-menthe","name":"Thé Kabir verveine à la menthe — 25 × 1,5 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-kabir-naturel","name":"Thé Kabir naturel — 25 × 1,5 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-kabir-menthe-aromatisee","name":"Thé Kabir menthe aromatisée — 25 × 1,5 g","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-paprika-doux-100g","name":"Paprika doux — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-paprika-fort-100g","name":"Paprika fort — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-epice-poulet-rouge-100g","name":"Épice poulet rouge — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-graines-chia-100g","name":"Graines de chia — 100 g","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-gingembre-moulu-100g","name":"Gingembre moulu — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-poivre-noir-moulu-100g","name":"Poivre noir moulu — 100 g","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-poivre-blanc-moulu-100g","name":"Poivre blanc moulu — 100 g","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-curcuma-moulu-100g","name":"Curcuma moulu — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-coriandre-moulue-100g","name":"Coriandre moulue — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-carvi-moulu-100g","name":"Carvi moulu — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-noix-muscade-moulue-100g","name":"Noix de muscade moulue — 100 g","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-nigelle-100g","name":"Nigelle — 100 g","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-ras-el-hanout-rouge-100g","name":"Ras el hanout rouge — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-ras-el-hanout-jaune-100g","name":"Ras el hanout jaune — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-paprika-100g","name":"Paprika — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-graines-fenugrec-100g","name":"Graines de fenugrec — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-epices-chorba-100g","name":"Épices chorba — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-epices-kefta-100g","name":"Épices kefta — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-feuilles-basilic-100g","name":"Feuilles de basilic — 100 g","cat":"epicerie","price":1.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-epice-clou-girofle-100g","name":"Clou de girofle — 100 g","cat":"epicerie","price":2.0,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-semoule-le-renard-fine-5kg","name":"Semoule fine Le Renard — 5 kg","cat":"epicerie","price":7.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-semoule-le-renard-moyenne-5kg","name":"Semoule moyenne Le Renard — 5 kg","cat":"epicerie","price":7.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-bulgur-1kg","name":"Bulgur — 1 kg","cat":"epicerie","price":2.5,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-pates-torsades-dari-500g","name":"Pâtes torsades Dari — 500 g","cat":"epicerie","price":1.6,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-chakhchouka-misyenne-350g","name":"Chakhchouka Misyenne — 350 g","cat":"epicerie","price":2.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-bouraza-extra-fin-shumi-500g","name":"Thé Bouraza extra fin Shumi — 500 g","cat":"epicerie","price":5.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-louise-chatar-250g","name":"Thé Louise Chatar — 250 g","cat":"epicerie","price":4.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""},{"id":"ep-the-la-youn-verveine-chine-500g","name":"Thé La Youn verveine de Chine — 500 g","cat":"epicerie","price":5.99,"unit":"piece","origin":"","promos":[],"icon":"grocery","espece":""}];
 const RECETTES_INIT=[{"code":"001","nom":"Cordon bleu","categorie":"Panés & préparations","produitId":"vi-cordons-bleus","dlcJours":null,"allergenes":[],"rythme":"Du 1er au 15 du mois : 7 pièces par préparation. Du 15 au 30 : 5 pièces par préparation.","ingredients":[{"nom":"Filet de poulet","qte":"7","unite":"filets","note":"Pour la préparation de 7 pièces."},{"nom":"Fromage","qte":"2 à 3","unite":"tranches par cordon","note":"Au choix : emmental, mozzarella ou cheddar."},{"nom":"Charcuterie","qte":"2 à 3","unite":"tranches par cordon","note":""},{"nom":"Chapelure","qte":"1","unite":"petit bac","note":""}],"etapes":"Enlever le dessus du filet.\nOuvrir le filet en portefeuille.\nPlacer les tranches de fromage.\nPlacer les tranches de charcuterie.\nFermer le filet.\nTremper dans la chapelure.","notes":"Le 15 figure dans les deux périodes données : quantité ce jour-là à préciser. Quantité du 31 à préciser, le cas échéant."},{"code":"002","nom":"Galette de poulet","categorie":"Panés & préparations","produitId":"vi-galettes-poulet","dlcJours":null,"allergenes":[],"rythme":"3 kg par préparation.","ingredients":[{"nom":"Filet de poulet","qte":"3","unite":"kg","note":"À hacher."},{"nom":"Fromage râpé","qte":"35","unite":"%","note":"Base de calcul du pourcentage à préciser."},{"nom":"Épice à saucisse","qte":"QF","unite":"à préciser","note":"Selon les quantités données par le fournisseur."},{"nom":"Chapelure","qte":"À préciser","unite":"à préciser","note":""}],"etapes":"Hacher le poulet.\nMélanger le fromage et les épices avec le poulet haché.\nFormer les steaks avec la machine à steaks hachés.\nRetirer la feuille de steak.\nTremper dans la chapelure.","notes":"QF = quantités fournisseur. Le pourcentage de fromage est conservé sans calcul de poids tant que sa base n'est pas précisée."},{"code":"003","nom":"Filet américain","categorie":"Hachés & saucisses","produitId":"","dlcJours":null,"allergenes":[],"rythme":"Sur demande.","ingredients":[{"nom":"Viande hachée","qte":"65","unite":"%","note":""},{"nom":"Sauce","qte":"35","unite":"%","note":""}],"etapes":"Mélanger la viande hachée et la sauce.","notes":""},{"code":"004","nom":"Pilons panés","categorie":"Panés & préparations","produitId":"","dlcJours":null,"allergenes":[],"rythme":"14 pièces par préparation.","ingredients":[{"nom":"Pilon de poulet","qte":"14","unite":"pièces","note":""},{"nom":"Chapelure","qte":"À préciser","unite":"à préciser","note":""}],"etapes":"Désosser le haut du pilon.\nTremper le bas dans la chapelure.","notes":""},{"code":"005","nom":"Kefta","categorie":"Hachés & saucisses","produitId":"vi-kefta-boeuf","dlcJours":null,"allergenes":[],"rythme":"2,5 kg par préparation.","ingredients":[{"nom":"Viande hachée","qte":"À préciser","unite":"à préciser","note":"Quantité de viande à préciser ; la préparation annoncée est de 2,5 kg."},{"nom":"Persil ou coriandre","qte":"1 à 2","unite":"à préciser","note":"Unité à préciser."},{"nom":"Oignon","qte":"1 à 2","unite":"pièces","note":""},{"nom":"Épice kefta","qte":"QF","unite":"à préciser","note":"Selon les quantités données par le fournisseur."},{"nom":"Huile","qte":"0,5","unite":"verre","note":""}],"etapes":"Mélanger tous les ingrédients.","notes":"QF = quantités fournisseur."},{"code":"006","nom":"Gras de bœuf","categorie":"Autre","produitId":"","dlcJours":null,"allergenes":[],"rythme":"Chaque jour, selon les gras récoltés le matin.","ingredients":[{"nom":"Gras de bœuf","qte":"Variable","unite":"à préciser","note":"Selon les gras récoltés le matin."}],"etapes":"Hacher le gras.\nCuire au four dans un bac fermé en inox jusqu'à ce que le gras fonde.\nUne fois fondu, filtrer le gras.\nTransvaser dans des barquettes.","notes":""}];
@@ -717,14 +864,14 @@ const LS = {
 const COLLS = ['produits', 'reglages', 'receptions', 'fabrications', 'journal', 'commandes', 'dlc', 'factures', 'stock', 'mouvements', 'recettes', 'notifications', 'equipements', 'temperatures', 'vocaux', 'liaisons', 'ventes'];
 const Store = {
   mode: 'local', db: null, cache: {}, ready: false, _subs: new Set(), _raf: 0, _unsubs: [], errors: 0,
-  fb: null,
+  fb: null, uid: '', attente: 0, _lent: false, _tl: 0, serveur: {},
   async init() {
     COLLS.forEach(c => { this.cache[c] = new Map(); });
     let db = null;
     try { if (window.claude && typeof window.claude.use === 'function') db = await window.claude.use('db'); } catch (e) { db = null; }
     const fbCfg = (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) || LS.get('firebase', null);
     if (!db && fbCfg && window.firebase && !LS.get('fbSkip', false)) {
-      try { await this.initFirebase(fbCfg); this.ready = true; return; } catch (e) { console.error('firebase', e); if (e && e.code === 'auth/cancelled') { /* pas de mot de passe : mode local */ } else toast('Synchronisation impossible : ' + (e.message || e), 'err', 8000); }
+      try { await this.initFirebase(fbCfg); this.ready = true; return; } catch (e) { console.error('firebase', e); toast('Base partagée injoignable pour le moment : ' + (e && (e.code || e.message) || 'erreur') + '. Touchez la pastille rouge pour réessayer.', 'err', 8000); }
     }
     if (db) {
       this.mode = 'db'; this.db = db;
@@ -750,11 +897,15 @@ const Store = {
     }
     this.ready = true;
   },
-  _onDenied() {
-    const u = window.firebase && firebase.apps.length ? firebase.auth().currentUser : null;
-    if (u && u.isAnonymous) { firebase.auth().signOut().catch(() => { }).finally(() => setTimeout(() => location.reload(), 300)); return; }
-    toast('Accès à la base partagée refusé : touchez la pastille rouge pour vous reconnecter.', 'err', 8000);
-    const pill = $('#mode-pill'); if (pill) { pill.textContent = 'NON SYNCHRONISÉ'; pill.className = 'mode-pill nosync'; pill.onclick = () => { firebase.auth().signOut().catch(() => { }).finally(() => location.reload()); }; }
+  /* la base refuse cet appareil (il n'est pas, ou plus, dans la liste des appareils autorisés) */
+  _onDenied() { Acces.refuse(); },
+  /* une écriture part en arrière-plan : l'écran n'attend pas la réponse du serveur. Sans internet, la fenêtre restait
+     ouverte, on appuyait une deuxième fois et la fiche était créée en double ; maintenant c'est enregistré tout de suite
+     sur l'appareil et envoyé dès que la connexion revient. */
+  _envoi(p, quoi) {
+    this.attente++; clearTimeout(this._tl); this._tl = setTimeout(() => { this._lent = this.attente > 0; majPastille(); }, 6000); majPastille();
+    const fin = () => { this.attente = Math.max(0, this.attente - 1); if (!this.attente) this._lent = false; majPastille(); };
+    p.then(fin, e => { fin(); this.errors++; console.warn('firebase', quoi, e); if (e && e.code === 'permission-denied') { if (!this.denied) { this.denied = true; this._onDenied(); } } else toast(quoi + ' refusé par la base : ' + (e && e.code || 'erreur'), 'err', 6000); });
   },
   async refreshNotifs() {
     if (this.mode !== 'firebase' || !this.fb || this._refreshing) return;
@@ -771,35 +922,31 @@ const Store = {
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     const a = firebase.auth(); await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
     const fs0 = firebase.firestore(); try { fs0.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) { }
-    try { await fs0.enablePersistence({ synchronizeTabs: true }); } catch (e) { }
+    const enAttente = LS.get('accesRefuse', false);   // appareil pas encore autorisé : rien n'est gardé sur l'appareil
+    if (!enAttente) { try { await fs0.enablePersistence({ synchronizeTabs: true }); } catch (e) { } }
     await new Promise(res => { const un = a.onAuthStateChanged(() => { un(); res(); }); });
-    if (!a.currentUser) {
-      /* sans mot de passe : connexion anonyme (autorisée par les règles de la base) */
-      let anonOk = false;
-      try { await a.signInAnonymously(); await fs0.collection('reglages').limit(1).get({ source: 'server' }); anonOk = true; } catch (e) { console.warn('anonyme refusé', e && e.code); anonOk = false; }
-      if (!anonOk) { try { await a.signOut(); } catch (e) { } }
-    }
-    if (!a.currentUser) {
-      const pwd = (await askShopPassword(this._pwdErr || '') || '').trim();
-      if (!pwd) { this._pwdErr = 'Le mot de passe est obligatoire pour que les prix soient synchronisés.'; return this.initFirebase(cfg); }
-      if (/^\d{3,5}$/.test(pwd)) { this._pwdErr = 'Ici il faut le mot de passe complet de la boucherie (il commence par « ElFen- »), pas le code à 4 chiffres.'; return this.initFirebase(cfg); }
-      try { await a.signInWithEmailAndPassword(FIREBASE_LOGIN, pwd); this._pwdErr = ''; }
-      catch (e) { LS.del('shopPwdOk'); const wrong = e && (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential' || e.code === 'auth/invalid-login-credentials'); this._pwdErr = wrong ? 'Mot de passe incorrect. Vérifiez les majuscules et le tiret : il commence par « ElFen- ».' : (e && e.code === 'auth/network-request-failed' ? 'Pas de connexion internet : réessayez.' : 'Connexion impossible : ' + (e && e.code || 'erreur')); return this.initFirebase(cfg); }
-    }
+    /* aucun mot de passe : chaque appareil a sa propre identité (connexion anonyme), et la base ne laisse passer
+       que les appareils inscrits dans la liste « acces » (Réglages → Appareils autorisés) */
+    if (a.currentUser && !a.currentUser.isAnonymous) { try { await a.signOut(); } catch (e) { } }   // l'ancien compte partagé à mot de passe n'est plus utilisé
+    if (!a.currentUser) await a.signInAnonymously();
+    this.uid = a.currentUser.uid; this.fb = fs0;
+    if (enAttente) await Acces.porte(fs0, this.uid);   // attend l'autorisation, puis la page se recharge
     const fs = fs0;
-    this.fb = fs; this.mode = 'firebase';
+    this.mode = 'firebase';
+    const idSur = id => !/["'<>&`]/.test(id);   // une fiche dont l'identifiant contient du code n'est jamais affichée
     const localData = {}; COLLS.forEach(c => { localData[c] = LS.get('coll:' + c, {}); });
     await Promise.all(COLLS.map(c => new Promise(res => {
       let first = true;
       const un = fs.collection(c).onSnapshot(snap => {
-        const m = new Map(); snap.docs.forEach(d => m.set(d.id, Object.assign({ id: d.id }, d.data())));
+        const m = new Map(); snap.docs.forEach(d => { if (idSur(d.id)) m.set(d.id, Object.assign({ id: d.id }, d.data())); });
+        if (!(snap.metadata && snap.metadata.fromCache)) this.serveur[c] = true;   // la réponse vient bien du serveur (pas de la mémoire de l'appareil)
         this.cache[c] = m; if (first) { first = false; res(); } this.notify(c);
       }, err => { this.errors++; console.warn('firebase', c, err); if (err && err.code === 'permission-denied' && !this.denied) { this.denied = true; this._onDenied(); } if (first) { first = false; res(); } });
       this._unsubs.push(un);
     })));
     /* première connexion : si le nuage est vide et que cet appareil a des données, on les envoie */
-    const cloudEmpty = COLLS.every(c => this.cache[c].size === 0); const localCount = Object.values(localData).reduce((n, o) => n + Object.keys(o).length, 0);
-    if (cloudEmpty && localCount) { for (const c of COLLS) for (const id of Object.keys(localData[c])) await this.set(c, id, localData[c][id]); toast('Données de cet appareil envoyées dans la base partagée', 'ok', 5000); }
+    const cloudEmpty = COLLS.every(c => this.cache[c].size === 0 && this.serveur[c]); const localCount = Object.values(localData).reduce((n, o) => n + Object.keys(o).length, 0);
+    if (cloudEmpty && localCount && !this.denied) { for (const c of COLLS) for (const id of Object.keys(localData[c])) await this.set(c, id, localData[c][id]); toast('Données de cet appareil envoyées dans la base partagée', 'ok', 5000); }
   },
   _persistLocal(c) { const o = {}; this.cache[c].forEach((v, k) => { const d = Object.assign({}, v); delete d.id; o[k] = d; }); LS.set('coll:' + c, o); },
   all(c) { return Array.from(this.cache[c].values()); },
@@ -814,15 +961,22 @@ const Store = {
       try { await this.db.collection(c).doc(id).set(body); }
       catch (e) { this.errors++; toast('Enregistrement refusé : ' + (e && e.message || e.code || 'erreur'), 'err'); throw e; }
     } else if (this.mode === 'firebase') {
-      try { await this.fb.collection(c).doc(id).set(JSON.parse(JSON.stringify(body))); }
-      catch (e) { this.errors++; toast('Enregistrement refusé par la base : ' + (e && e.code || 'erreur'), 'err'); throw e; }
+      this._envoi(this.fb.collection(c).doc(id).set(JSON.parse(JSON.stringify(body))), 'Enregistrement');
     } else this._persistLocal(c);
   },
-  async patch(c, id, partial) { const cur = this.get(c, id) || {}; return this.set(c, id, Object.assign({}, cur, partial)); },
+  /* modification partielle : seuls les champs touchés partent vers la base. Avant, toute la fiche était réécrite,
+     et deux appareils qui modifiaient la même fiche en même temps s'écrasaient l'un l'autre. */
+  async patch(c, id, partial) {
+    const cur = this.get(c, id);
+    if (this.mode !== 'firebase' || !cur || Object.keys(partial).some(k => k.includes('.'))) return this.set(c, id, Object.assign({}, cur || {}, partial));
+    const p = Object.assign({}, partial); delete p.id; Object.keys(p).forEach(k => { if (p[k] === undefined) delete p[k]; });
+    this.cache[c].set(id, Object.assign({}, cur, p)); this.notify(c);
+    this._envoi(this.fb.collection(c).doc(id).update(JSON.parse(JSON.stringify(p))), 'Enregistrement');
+  },
   async remove(c, id) {
     this.cache[c].delete(id); this.notify(c);
     if (this.mode === 'db') { try { await this.db.collection(c).doc(id).delete(); } catch (e) { this.errors++; toast('Suppression refusée', 'err'); throw e; } }
-    else if (this.mode === 'firebase') { try { await this.fb.collection(c).doc(id).delete(); } catch (e) { this.errors++; toast('Suppression refusée', 'err'); throw e; } }
+    else if (this.mode === 'firebase') this._envoi(this.fb.collection(c).doc(id).delete(), 'Suppression');
     else this._persistLocal(c);
   },
   onChange(fn) { this._subs.add(fn); return () => this._subs.delete(fn); },
@@ -945,9 +1099,11 @@ function render() {
   if (_renderQueued) return; _renderQueued = true;
   requestAnimationFrame(() => {
     _renderQueued = false;
-    const r = currentRoute(); UI.route = r;
+    const r = currentRoute(); UI.route = r; Poste.appliquer(r);
     const active = document.activeElement; const fid = active && active.id && $('#view').contains(active) ? active.id : null;
-    const selStart = fid && 'selectionStart' in active ? active.selectionStart : null;
+    let selStart = null; try { selStart = fid && 'selectionStart' in active ? active.selectionStart : null; } catch (e) { }
+    /* ce qui est en train d'être tapé dans une recherche ne doit pas être perdu si la page se redessine entre deux lettres */
+    const fval = fid && active.dataset && /search/.test(active.dataset.on || '') ? active.value : null;
     const scrollY = window.scrollY;
     document.body.classList.toggle('gestion-mode', r === 'gestion' || (!!window.FORCE_GESTION && r === 'ventes')); document.body.classList.toggle('is-home', r === 'accueil'); const hb = $('#home-btn'); if (hb) { const cur = ROUTES.find(x => x.id === r); hb.innerHTML = `${I.back} Accueil`; hb.title = cur ? cur.label : ''; }
     renderNav(); renderBell();
@@ -955,7 +1111,7 @@ function render() {
     let html; try { html = v(); } catch (e) { console.error(e); html = `<div class="notice crit">Erreur d'affichage : ${esc(e.message)}</div>`; }
     $('#view').className = 'page'; $('#view').innerHTML = html;
     if (typeof v.after === 'function') { try { v.after(); } catch (e) { console.error(e); } }
-    if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { if (selStart != null && el.setSelectionRange) el.setSelectionRange(selStart, selStart); } catch (e) { } } }
+    if (fid) { const el = document.getElementById(fid); if (el) { if (fval != null && el.value !== fval) el.value = fval; el.focus({ preventScroll: true }); try { if (selStart != null && el.setSelectionRange) el.setSelectionRange(selStart, selStart); } catch (e) { } } }
     window.scrollTo(0, scrollY);
     const s = Store.settings(); const g = r === 'gestion';
     $('#brand-name').textContent = g ? 'Prix BHVA' : (s.nom || 'BHVA'); $('#brand').href = g ? '#gestion' : '#accueil'; $('#brand-mark').textContent = (s.initiales || 'BHVA').slice(0, 4); $('#brand-mark').style.fontSize = (s.initiales || 'BHVA').length > 2 ? '.78rem' : '1.3rem';
@@ -993,13 +1149,6 @@ function confirmDialog(msg, { danger = false, ok = 'Confirmer', title = 'Confirm
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && _modal) closeModal(); });
 
-function askShopPassword(err = '') {
-  return new Promise(res => {
-    openModal({ title: 'Mot de passe de la boucherie', narrow: true, body: `<p>Première ouverture sur cet appareil : entrez le <strong>mot de passe de la boucherie</strong> (il commence par « ElFen- »). Ce n'est <strong>pas</strong> le code à 4 chiffres. Il n'est demandé qu'une seule fois.</p>${err ? `<div class="notice crit" style="margin-bottom:10px">${esc(err)}</div>` : ''}<input class="input input-lg" id="shop-pwd" type="password" placeholder="ElFen-…" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">`, footer: `<button class="btn btn-primary btn-lg" id="shop-pwd-ok" style="width:100%">Connecter</button>`, onClose: () => res(null) });
-    const ok = () => { const v = ($('#shop-pwd') || {}).value || ''; if (!v) return; _modal.onClose = null; closeModal(); res(v); };
-    $('#shop-pwd-ok').addEventListener('click', ok); $('#shop-pwd').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
-  });
-}
 /* form helpers */
 function formData(form) { const o = {}; new FormData(form).forEach((v, k) => { o[k] = v; }); $$('input[type=checkbox]', form).forEach(c => { o[c.name] = c.checked; }); return o; }
 function sel(name, options, value, attrs = '') { return `<select class="input" name="${name}" id="f-${name}" ${attrs}>${options.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(value ?? '') ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`; }
@@ -2202,8 +2351,9 @@ Views.reglages = function () {
   <div class="stack">
     <div class="card card-pad stack"><h2>Synchronisation entre appareils</h2>
       <p class="help">${Store.mode === 'firebase' ? '<span class="pill pill-ok">Connecté</span> Base partagée Firebase : iPad, téléphone et PC voient les mêmes données.' : Store.mode === 'db' ? 'Base partagée claude.ai.' : 'Pour l\'instant, les données restent sur cet appareil. Collez ici la configuration Firebase (donnée par Claude lors de la mise en place) pour partager les données entre l\'iPad, le téléphone et le PC.'}</p>
-      ${Store.mode === 'firebase' ? `<button class="btn btn-danger btn-sm" data-act="fbdisconnect">Déconnecter cet appareil de la base</button>` : (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) ? `<button class="btn btn-primary" data-act="fbreconnect">Connecter cet appareil (mot de passe de la boucherie)</button>` : `<textarea class="input" id="fb-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea><button class="btn btn-primary" data-act="fbconnect">Connecter la synchronisation</button>`}
+      ${Store.mode === 'firebase' ? `<button class="btn btn-danger btn-sm" data-act="fbdisconnect">Déconnecter cet appareil de la base</button>` : (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) ? `<button class="btn btn-primary" data-act="fbreconnect">Reconnecter cet appareil à la base</button>` : `<textarea class="input" id="fb-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea><button class="btn btn-primary" data-act="fbconnect">Connecter la synchronisation</button>`}
     </div>
+    ${Acces.carte()}${carteEcran()}
     <div class="card card-pad stack"><h2>Alertes et notifications</h2>
       <p class="help"><strong>Au comptoir</strong> : dès qu'un prix change depuis un autre appareil, l'écran passe en alerte jaune avec une sonnerie qui ne s'arrête que lorsqu'on appuie sur « OK, vu ». L'écran de l'iPad reste allumé tant que l'application est ouverte.</p>
       <p class="help"><strong>Sur les téléphones / iPad verrouillés</strong> : installez l'application gratuite <strong>ntfy</strong> (App Store / Play Store), ouvrez-la, « + » puis abonnez-vous au sujet ci-dessous. Chaque changement de prix arrive alors comme une vraie notification (son, écran verrouillé, réglable dans Réglages iOS → Notifications → ntfy).</p>
@@ -2214,11 +2364,12 @@ Views.reglages = function () {
     </div>
     <div class="card card-pad stack"><h2>Données</h2><div class="kv"><dt>Enregistrement</dt><dd>${Store.mode === 'db' ? 'Base partagée du site (tous vos appareils)' : 'Cet appareil uniquement'}</dd><dt>Produits</dt><dd class="num">${Store.count('produits')}</dd><dt>Réceptions / lots</dt><dd class="num">${Store.count('receptions')} / ${Store.count('fabrications')}</dd><dt>Commandes</dt><dd class="num">${Store.count('commandes')}</dd></div>
       <a class="btn btn-primary" href="#gestion">${I.list} Ouvrir Prix BHVA Gestion (application à part)</a>
-      <button class="btn" data-act="backup">${I.download} Sauvegarde complète (fichier JSON)</button>
+      <button class="btn" data-act="backup">${I.download} Télécharger une sauvegarde (fichier)</button>
       <button class="btn" data-act="restore">${I.upload} Restaurer une sauvegarde</button>
       <button class="btn" data-act="seed">${I.list} Ajouter les produits et recettes de départ manquants</button>
       ${Store.mode === 'local' ? '<div class="notice warn small">Les données vivent dans ce navigateur, sur cet ordinateur. Faites une sauvegarde régulièrement (chaque semaine, et avant tout nettoyage du navigateur).</div>' : ''}
       <details class="adv"><summary>Zone sensible</summary><div class="stack" style="margin-top:8px"><button class="btn btn-danger" data-act="wipe">${I.trash} Effacer toutes les données</button></div></details></div>
+    ${Sauvegardes.carte()}
     <div class="card card-pad stack"><h2>Ce que vérifie un contrôle</h2><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px"><li>Pouvoir dire d'où vient chaque viande (fournisseur, lot, estampille) et où elle est partie : règlement (CE) 178/2002, art. 18, et (UE) 931/2011 pour les produits d'origine animale.</li><li>Origine affichée pour le bœuf et le veau : né, élevé, abattu + catégorie et type racial (règlement (CE) 1760/2000 et arrêtés français).</li><li>Origine (élevage, abattage) pour porc, agneau, chèvre, volaille : règlement (UE) 1337/2013 et décret 2025-141 pour l'affichage en magasin.</li><li>Prix au kilo affiché en regard de chaque dénomination ; prix à la pièce quand la vente est à la pièce.</li><li>DLC, allergènes sur les préparations, et conservation des documents (BL, factures) pendant au moins 5 ans.</li></ul><p class="help">Ces rappels ne remplacent pas un avis de votre DDPP ou de la chambre des métiers.</p></div>
   </div></div>`;
 };
@@ -2226,13 +2377,14 @@ async function saveSettingsForm() {
   const f = $('#reg-form'); if (!f.reportValidity()) return; const o = formData(f);
   const preset = o.brotherPreset; const h = preset === '62x100' ? 100 : preset === '62x29' ? 29 : (num(o.brotherH) || 100);
   const prev = Store.settings();
-  try { await Store.set('reglages', 'boucherie', Object.assign({}, prev, { nom: o.nom.trim(), societe: (o.societe || '').trim(), initiales: (o.initiales || 'BHVA').trim().toUpperCase().slice(0, 4) || 'BHVA', tel: o.tel.trim(), adresse: o.adresse.trim(), siret: o.siret.trim(), agrement: o.agrement.trim(), veille: num(o.veille) ?? 4, formatDefaut: o.formatDefaut, fondDefaut: o.fondDefaut, nomSurEtiquette: !!o.nomSurEtiquette, brotherW: 62, brotherH: h, brotherPrixH: num(o.brotherPrixH) || 40, brotherOrient: o.brotherOrient, ntfyTopic: (o.ntfyTopic || '').trim(), sonAlerte: o.sonAlerte || prev.sonAlerte || 'carillon' })); toast('Réglages enregistrés', 'ok'); Standby.arm(); } catch (e) { }
+  try { await Store.set('reglages', 'boucherie', Object.assign({}, prev, { nom: o.nom.trim(), societe: (o.societe || '').trim(), initiales: (o.initiales || 'BHVA').trim().toUpperCase().slice(0, 4) || 'BHVA', tel: o.tel.trim(), adresse: o.adresse.trim(), siret: o.siret.trim(), agrement: o.agrement.trim(), formatDefaut: o.formatDefaut, fondDefaut: o.fondDefaut, nomSurEtiquette: !!o.nomSurEtiquette, brotherW: 62, brotherH: h, brotherPrixH: num(o.brotherPrixH) || 40, brotherOrient: o.brotherOrient, ntfyTopic: (o.ntfyTopic || '').trim(), sonAlerte: o.sonAlerte || prev.sonAlerte || 'carillon' })); toast('Réglages enregistrés', 'ok'); Standby.arm(); } catch (e) { }
 }
 async function backupAll() { const o = Store.exportAll(); await deliverText(JSON.stringify(o, null, 1), `sauvegarde-boucherie-${todayStr()}.json`); }
 async function wipeAll() {
   if (!(await confirmDialog('Effacer définitivement toutes les données du site (produits, réceptions, lots, commandes, factures, stocks, recettes) ? Faites une sauvegarde avant.', { danger: true, ok: 'Tout effacer', title: 'Tout effacer' }))) return;
+  await Sauvegardes.faire('avant effacement');   // filet de sécurité : une copie reste sur cet appareil
   for (const c of COLLS) for (const id of Array.from(Store.cache[c].keys())) await Store.remove(c, id);
-  PriceQueue.clear(); TraceQueue.clear(); toast('Données effacées'); render();
+  PriceQueue.clear(); TraceQueue.clear(); toast('Données effacées (une copie reste dans Réglages → Sauvegardes automatiques)', '', 6000); render();
 }
 
 /* ===================== actions ===================== */
@@ -2375,7 +2527,7 @@ const Actions = {
   notifask: () => Notif.ask(),
   pushtest: async () => { const ok = await sendPush('Test BHVA', 'Les notifications fonctionnent ✔︎'); toast(ok ? 'Notification envoyée — regardez l\'appli ntfy' : 'Envoi impossible (connexion internet ?)', ok ? 'ok' : 'err', 5000); },
   alarmtest: () => Alarm.start({ type: 'prix', nom: 'Test', de: 1, a: 2, t: new Date().toISOString() }, true),
-  alarmok: async () => { Alarm.stop(); for (const n of unreadNotifs()) await Store.patch('notifications', n.id, { lu: true }); render(); },
+  alarmok: async () => { const local = Alarm.local; Alarm.local = false; Alarm.stop(); if (!local) for (const n of unreadNotifs()) await Store.patch('notifications', n.id, { lu: true }); render(); },
   wipe: () => wipeAll()
 };
 const Inputs = {
@@ -2408,7 +2560,8 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = Actions[el.dataset.act]; if (!fn) return;
   if (el.tagName === 'A') e.preventDefault();
-  try { const r = fn(el, e); if (r && r.catch) r.catch(err => { console.error(err); }); } catch (err) { console.error(err); toast('Erreur : ' + err.message, 'err'); }
+  if (el.dataset.occupe) return;
+  try { const r = fn(el, e); if (r && r.then) { el.dataset.occupe = '1'; const fin = () => { delete el.dataset.occupe; }; r.then(fin, err => { fin(); console.error(err); toast('Erreur : ' + (err && err.message || err), 'err'); }); } } catch (err) { console.error(err); toast('Erreur : ' + err.message, 'err'); }
 });
 let _inputTimer = 0;
 const commitOnChange = el => el.type === 'checkbox' || el.type === 'radio' || el.tagName === 'SELECT' || el.type === 'number' || el.dataset.commit === 'change';
@@ -2523,11 +2676,11 @@ const Alarm = {
   start(n, test = false) {
     if (window.FORCE_GESTION) return;
     Standby.hide && Standby.el && Standby.hide();
-    const txt = n.type === 'prix' ? `${esc(n.nom)}<br><span class="alarm-price">${esc(fmtMoney(n.de))} → ${esc(fmtMoney(n.a))}</span>` : n.type === 'message' ? `${esc(n.texte)}` : n.type === 'vocal' ? `${n.duree || ''} s` : `Nouveau produit : ${esc(n.nom)}`;
-    const titre = n.type === 'prix' ? 'PRIX MODIFIÉ' : n.type === 'message' ? 'MESSAGE' : n.type === 'vocal' ? 'MESSAGE VOCAL' : 'NOUVEAU PRODUIT';
+    const txt = n.type === 'prix' ? `${esc(n.nom)}<br><span class="alarm-price">${esc(fmtMoney(n.de))} → ${esc(fmtMoney(n.a))}</span>` : n.type === 'message' ? `${esc(n.texte).replace(/\n/g, '<br>')}` : n.type === 'vocal' ? `${n.duree || ''} s` : `Nouveau produit : ${esc(n.nom)}`;
+    const titre = n.titre || (n.type === 'prix' ? 'PRIX MODIFIÉ' : n.type === 'message' ? 'MESSAGE' : n.type === 'vocal' ? 'MESSAGE VOCAL' : 'NOUVEAU PRODUIT'); this.local = !!n.local;
     if (!this.el) { this.el = document.createElement('div'); this.el.className = 'alarm'; document.body.appendChild(this.el); }
     const nb = unreadNotifs().length;
-    this.el.innerHTML = `<div class="alarm-ico">${I.bell}</div><div class="alarm-title">${titre}</div><div class="alarm-txt">${txt}</div><div class="alarm-sub">${esc(fmtDateTime(n.t))}${nb > 1 ? ` · ${nb} changements à voir` : ''}${test ? ' · test' : ''}</div>${n.type === 'vocal' ? `<button class="btn alarm-play" data-act="alarmplay" data-id="${esc(n.vocalId || '')}">▶ Écouter le message</button>` : ''}<button class="btn alarm-ok" data-act="alarmok">OK, vu${n.type === 'vocal' ? '' : ' — arrêter la sonnerie'}</button>${this.unlocked ? '' : '<div class="alarm-sub" style="margin-top:8px">Pas de son ? Touchez l\'écran une fois au démarrage de l\'application pour activer la sonnerie.</div>'}`;
+    this.el.innerHTML = `<div class="alarm-ico">${I.bell}</div><div class="alarm-title">${titre}</div><div class="alarm-txt">${txt}</div><div class="alarm-sub">${esc(fmtDateTime(n.t))}${nb > 1 && !n.local ? ` · ${nb} changements à voir` : ''}${test ? ' · test' : ''}</div>${n.type === 'vocal' ? `<button class="btn alarm-play" data-act="alarmplay" data-id="${esc(n.vocalId || '')}">▶ Écouter le message</button>` : ''}<button class="btn alarm-ok" data-act="alarmok">OK, vu${n.type === 'vocal' ? '' : ' — arrêter la sonnerie'}</button>${this.unlocked ? '' : '<div class="alarm-sub" style="margin-top:8px">Pas de son ? Touchez l\'écran une fois au démarrage de l\'application pour activer la sonnerie.</div>'}`;
     this.ring();
     Notif.show(titre, n.type === 'prix' ? `${n.nom} : ${fmtMoney(n.de)} → ${fmtMoney(n.a)}` : n.type === 'message' ? n.texte : n.nom, 'bhva-alerte');
     this.el.onpointerdown = () => { if (!this.unlocked) this.unlock(); if (this.audio && this.audio.paused) this.ring(); };
@@ -2573,16 +2726,14 @@ const Standby = {
     await Store.init();
     initCaps().then(() => { if (UI.ready) render(); });
     const hasFb = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;
-    pill.textContent = Store.mode === 'db' ? 'Base partagée' : Store.mode === 'firebase' ? 'Synchronisé' : (hasFb ? 'NON SYNCHRONISÉ' : 'Cet appareil'); pill.className = 'mode-pill ' + (Store.mode === 'local' ? (hasFb ? 'nosync' : 'local') : '');
-    if (Store.mode === 'local' && hasFb) { pill.onclick = () => Actions.fbreconnect(); pill.title = 'Touchez pour entrer le mot de passe de la boucherie et synchroniser cet appareil'; }
-    pill.title = Store.mode === 'db' ? 'Les données sont enregistrées dans la base partagée du site et visibles depuis tous vos appareils.' : 'Les données sont enregistrées dans ce navigateur, sur cet appareil.';
+    majPastille();
     UI.ready = true;
-    if (Store.mode !== 'db' && Store.count('produits') === 0 && !LS.get('seeded', false)) { LS.set('seeded', true); for (let i = 0; i < CATALOGUE.length; i++) { const c = CATALOGUE[i]; await Store.set('produits', c.id, Object.assign({}, c, { actif: true, ordre: i, detail: {}, code: '' })); } for (const rec of RECETTES_INIT) await Store.set('recettes', 'k-' + rec.code, Object.assign({}, rec, { actif: true, cree: new Date().toISOString() })); }
+    if (Store.mode !== 'db' && Store.count('produits') === 0 && !LS.get('seeded', false) && !Store.denied && (Store.mode === 'local' || Store.serveur.produits)) { LS.set('seeded', true); for (let i = 0; i < CATALOGUE.length; i++) { const c = CATALOGUE[i]; await Store.set('produits', c.id, Object.assign({}, c, { actif: true, ordre: i, detail: {}, code: '' })); } for (const rec of RECETTES_INIT) await Store.set('recettes', 'k-' + rec.code, Object.assign({}, rec, { actif: true, cree: new Date().toISOString() })); }
     if (LS.get('gestionDevice', false) && (!location.hash || location.hash === '#' || location.hash === '#accueil')) location.hash = '#gestion';
     window.addEventListener('hashchange', () => { closeModal(); render(); });
     Store.onChange(() => render());
     _seenNotifs = new Set(Store.all('notifications').map(n => n.id));
-    render(); Standby.arm(); Wake.on(); soundHint(); Notif.init();
+    render(); Standby.arm(); Wake.on(); soundHint(); Notif.init(); apresDemarrage();
   } catch (e) { console.error(e); $('#view').innerHTML = `<div class="notice crit">Le site n'a pas pu démarrer : ${esc(e.message)}</div>`; }
 })();
 
@@ -3755,7 +3906,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'fece86c8c4';
+const APP_VERSION = '0329c9bba3';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4061,7 +4212,7 @@ Views.factures = function () {
   <div class="page-head"><div><div class="eyebrow">Fournisseurs</div><h1>Factures & bons de livraison</h1><p class="lead">Les factures reçues par mail arrivent toutes seules, montants lus automatiquement.</p></div>
     <div class="toolbar"><button class="btn btn-xl" data-act="factpdf">📄 Ajouter des PDF</button><button class="btn btn-xl" data-act="newfact" data-type="bl">${I.camera} Bon de livraison</button><button class="btn btn-xl btn-primary" data-act="newfact" data-type="facture">${I.camera} Facture</button></div></div>
   <div class="stats"><div class="stat"><span class="v num">${esc(fmtMoney(totalMois))}</span><span class="k">factures du mois (TTC)</span></div><div class="stat ${aPayer ? 'alert' : ''}"><span class="v num">${esc(fmtMoney(aPayer))}</span><span class="k">reste à payer</span></div><div class="stat ${echues ? 'alert' : ''}"><span class="v num">${echues}</span><span class="k">factures échues</span></div><div class="stat ${aVerif ? 'alert' : ''}" data-act="facttype" data-v="verif" style="cursor:pointer"><span class="v num">${aVerif}</span><span class="k">à vérifier</span></div></div>
-  <div class="card"><div class="card-head" style="flex-wrap:wrap;gap:10px"><div class="seg"><button class="${FactOpts.type === 'tous' ? 'on' : ''}" data-act="facttype" data-v="tous">Tout</button><button class="${FactOpts.type === 'facture' ? 'on' : ''}" data-act="facttype" data-v="facture">Factures</button><button class="${FactOpts.type === 'avoir' ? 'on' : ''}" data-act="facttype" data-v="avoir">Avoirs</button><button class="${FactOpts.type === 'bl' ? 'on' : ''}" data-act="facttype" data-v="bl">BL</button><button class="${FactOpts.type === 'verif' ? 'on' : ''}" data-act="facttype" data-v="verif">À vérifier</button></div><div class="seg"><button class="${FactOpts.statut === 'tous' ? 'on' : ''}" data-act="factstatut" data-v="tous">Tous statuts</button><button class="${FactOpts.statut === 'a_payer' ? 'on' : ''}" data-act="factstatut" data-v="a_payer">À payer</button><button class="${FactOpts.statut === 'payee' ? 'on' : ''}" data-act="factstatut" data-v="payee">Payées</button></div><input class="input" type="search" placeholder="Rechercher fournisseur, n°…" value="${esc(FactOpts.q || '')}" data-on="factsearch" style="max-width:260px"></div>
+  <div class="card"><div class="card-head" style="flex-wrap:wrap;gap:10px"><div class="seg"><button class="${FactOpts.type === 'tous' ? 'on' : ''}" data-act="facttype" data-v="tous">Tout</button><button class="${FactOpts.type === 'facture' ? 'on' : ''}" data-act="facttype" data-v="facture">Factures</button><button class="${FactOpts.type === 'avoir' ? 'on' : ''}" data-act="facttype" data-v="avoir">Avoirs</button><button class="${FactOpts.type === 'bl' ? 'on' : ''}" data-act="facttype" data-v="bl">BL</button><button class="${FactOpts.type === 'verif' ? 'on' : ''}" data-act="facttype" data-v="verif">À vérifier</button></div><div class="seg"><button class="${FactOpts.statut === 'tous' ? 'on' : ''}" data-act="factstatut" data-v="tous">Tous statuts</button><button class="${FactOpts.statut === 'a_payer' ? 'on' : ''}" data-act="factstatut" data-v="a_payer">À payer</button><button class="${FactOpts.statut === 'payee' ? 'on' : ''}" data-act="factstatut" data-v="payee">Payées</button></div><input class="input" type="search" id="fact-search" placeholder="Rechercher fournisseur, n°…" value="${esc(FactOpts.q || '')}" data-on="factsearch" style="max-width:260px"></div>
   ${list.length ? `<div class="list">${list.map(item).join('')}</div>` : `<div class="empty"><strong>Aucune facture pour l'instant.</strong><span>Les factures reçues par mail à partir du 31 octobre 2026 arriveront ici toutes seules.</span></div>`}
   ${ecartes.length ? `<p class="help" style="margin:14px 0 0"><button class="btn btn-sm" data-act="factecartes">${ecartes.length} document${ecartes.length > 1 ? 's' : ''} mis de côté (pas une facture) — voir</button></p>` : ''}</div>`;
 };
@@ -4088,9 +4239,398 @@ Object.assign(Actions, {
   factrelire: async el => { const id = el.dataset.id; await Store.patch('factures', id, { lu: 'a_lire' }); closeModal(); toast('Relecture…'); FactLecture.planifier(); },
   delfact: async el => { if (await confirmDialog('Supprimer ce document ?', { danger: true, ok: 'Supprimer' })) { const f = Store.get('factures', el.dataset.id); if (f) await FactPdf.remove(f); await Store.remove('factures', el.dataset.id); closeModal(); } }
 });
-Object.assign(Inputs, { factsearch: el => { FactOpts.q = el.value; render(); setTimeout(() => { const i = $('[data-on="factsearch"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); } });
+Object.assign(Inputs, { factsearch: el => { FactOpts.q = el.value; render(); } });
 (function () { if (!$('#file-pdf')) { const i = document.createElement('input'); i.type = 'file'; i.id = 'file-pdf'; i.accept = 'application/pdf,.pdf'; i.multiple = true; i.hidden = true; document.body.appendChild(i); } $('#file-pdf').addEventListener('change', e => { importerPdfs(e.target.files); e.target.value = ''; }); })();
 
+
+/* ====================================================================================================
+   VERSION 2 — décembre 2026
+   Verrou de la base sans mot de passe · poste de travail grand écran · pavé numérique tactile ·
+   rappels de commandes · sauvegardes automatiques · travail sans internet
+   ==================================================================================================== */
+
+/* ---------- pastille du haut : état réel de la connexion ---------- */
+function majPastille() {
+  const pill = $('#mode-pill'); if (!pill) return;
+  const hasFb = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;
+  if (Store.mode === 'firebase') {
+    const hors = navigator.onLine === false; const n = Store.attente || 0;
+    pill.textContent = hors ? (n ? `Hors ligne · ${n} à envoyer` : 'Hors ligne') : (n && Store._lent ? `Envoi en cours · ${n}` : 'Synchronisé');
+    pill.className = 'mode-pill' + (hors ? ' horsligne' : '');
+    pill.title = hors ? 'Pas d\'internet : ce que vous enregistrez est gardé sur cet appareil et partira tout seul au retour de la connexion.' : 'Les données sont partagées entre tous vos appareils autorisés.';
+    pill.onclick = null;
+  } else if (Store.mode === 'db') {
+    pill.textContent = 'Base partagée'; pill.className = 'mode-pill'; pill.title = 'Les données sont enregistrées dans la base partagée du site.'; pill.onclick = null;
+  } else {
+    pill.textContent = hasFb ? 'NON SYNCHRONISÉ' : 'Cet appareil'; pill.className = 'mode-pill ' + (hasFb ? 'nosync' : 'local');
+    pill.title = hasFb ? 'Touchez pour reconnecter cet appareil à la base partagée.' : 'Les données sont enregistrées dans ce navigateur, sur cet appareil.';
+    pill.onclick = hasFb ? () => Actions.fbreconnect() : null;
+  }
+}
+window.addEventListener('online', () => { majPastille(); toast('Connexion revenue : envoi des données en attente', 'ok'); });
+window.addEventListener('offline', () => { majPastille(); toast('Plus d\'internet : vous pouvez continuer, tout sera envoyé au retour de la connexion', '', 6000); });
+
+/* ---------- APPAREILS AUTORISÉS : le verrou de la base, sans mot de passe ----------
+   La base n'accepte que les appareils inscrits dans la liste « acces » (voir firestore.rules).
+   Un nouvel appareil affiche un code à 4 caractères et envoie une demande ; un appareil déjà autorisé
+   (le téléphone du responsable, ou Réglages → Appareils autorisés) l'accepte d'un appui. */
+const Acces = {
+  liste: new Map(), demandes: new Map(), _vus: new Set(), _unsub: [],
+  nomDevine() {
+    const ua = navigator.userAgent;
+    const quoi = /iPhone/.test(ua) ? 'iPhone' : (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iPad' : /Android/.test(ua) ? 'Téléphone Android' : /Windows/.test(ua) ? 'PC Windows' : /Macintosh/.test(ua) ? 'Mac' : 'Appareil';
+    return quoi + (window.FORCE_GESTION ? ' (Prix BHVA)' : ' (comptoir)');
+  },
+  /* code court tiré de l'identité de l'appareil : le même des deux côtés, pour vérifier qu'on autorise le bon */
+  code(uid) { let h = 7; for (const ch of String(uid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const A = 'ABCDEFGHJKLMNPRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) { s += A[h % A.length]; h = Math.floor(h / A.length); } return s; },
+  fiche() { return { nom: String(LS.get('nomAppareil', '') || this.nomDevine()).slice(0, 60), appli: window.FORCE_GESTION ? 'prix' : 'comptoir', ua: navigator.userAgent.slice(0, 180) }; },
+  /* au démarrage : l'appareil s'inscrit dans la liste (possible tant que le verrou n'est pas posé ; ensuite seuls les inscrits passent) */
+  async declarer() {
+    if (Store.mode !== 'firebase' || !Store.fb || !Store.uid) return;
+    try {
+      const ref = Store.fb.collection('acces').doc(Store.uid); const d = await ref.get(); const maintenant = new Date().toISOString();
+      if (!d.exists) await ref.set(Object.assign(this.fiche(), { cree: maintenant, vu: maintenant, v: APP_VERSION }));
+      else { const x = d.data() || {}; if (!x.vu || x.v !== APP_VERSION || Date.now() - new Date(x.vu).getTime() > 6 * 3600000) await ref.update({ vu: maintenant, v: APP_VERSION, ua: navigator.userAgent.slice(0, 180) }); }
+    } catch (e) { }
+  },
+  ecouter() {
+    if (Store.mode !== 'firebase' || !Store.fb || this._unsub.length) return;
+    const suivre = (coll, cible, apres) => this._unsub.push(Store.fb.collection(coll).onSnapshot(s => {
+      cible.clear(); s.docs.forEach(d => cible.set(d.id, Object.assign({ id: d.id }, d.data())));
+      if (apres) apres(); if (UI.ready && currentRoute() === 'reglages' && !_modal) render();
+    }, () => { }));
+    suivre('acces', this.liste); suivre('demandes', this.demandes, () => this.proposer());
+  },
+  /* sur le téléphone du responsable (Prix BHVA), la demande s'affiche toute seule */
+  proposer() {
+    if (!window.FORCE_GESTION || _modal) return;
+    const recentes = Array.from(this.demandes.values()).filter(x => x.id !== Store.uid && x.t && Date.now() - new Date(x.t).getTime() < 15 * 60000);
+    if (recentes.length > 3) return;   // trop de demandes d'un coup : ce n'est pas normal, on ne dérange pas (elles restent dans Réglages)
+    const d = recentes.find(x => !this._vus.has(x.id)); if (!d) return;
+    this._vus.add(d.id); this.ouvrirDemande(d.id);
+  },
+  ouvrirDemande(id) {
+    const d = this.demandes.get(id); if (!d) return;
+    openModal({ title: 'Un appareil demande l\'accès', narrow: true,
+      body: `<p><strong>${esc(d.nom || 'Appareil')}</strong> veut ouvrir BHVA Gestion.</p><div style="font-family:var(--font-display);font-size:3.6rem;letter-spacing:.12em;text-align:center;padding:8px 0">${esc(d.code || '')}</div><p class="help">Ce code doit être le même que celui affiché sur l'appareil. Si vous ne reconnaissez pas cette demande, refusez-la.</p><p class="help">${esc(String(d.ua || '').slice(0, 120))}</p>`,
+      footer: `<button class="btn btn-danger" data-act="accesrefuser" data-id="${esc(id)}">Refuser</button><button class="btn btn-primary btn-lg" data-act="accesautoriser" data-id="${esc(id)}">${I.check} Autoriser</button>` });
+  },
+  async autoriser(id) {
+    const d = this.demandes.get(id); if (!d) return;
+    const b = Store.fb.batch(); const m = new Date().toISOString();
+    b.set(Store.fb.collection('acces').doc(id), { nom: String(d.nom || 'Appareil').slice(0, 60), appli: String(d.appli || '').slice(0, 20), ua: String(d.ua || '').slice(0, 180), cree: m, par: Store.uid || '' });
+    b.delete(Store.fb.collection('demandes').doc(id));
+    try { await b.commit(); closeModal(); toast(`${d.nom || 'Appareil'} autorisé`, 'ok'); } catch (e) { toast('Autorisation impossible : ' + (e.code || e.message), 'err', 6000); }
+  },
+  async refuser(id) { try { await Store.fb.collection('demandes').doc(id).delete(); closeModal(); toast('Demande refusée'); } catch (e) { toast('Impossible : ' + (e.code || e.message), 'err'); } },
+  async toutRefuser() { if (!(await confirmDialog(`Refuser les ${this.demandes.size} demandes en attente ?`, { danger: true, ok: 'Tout refuser' }))) return; const b = Store.fb.batch(); Array.from(this.demandes.keys()).slice(0, 400).forEach(id => b.delete(Store.fb.collection('demandes').doc(id))); try { await b.commit(); toast('Demandes refusées'); } catch (e) { toast('Impossible : ' + (e.code || e.message), 'err'); } },
+  async retirer(id) {
+    const a = this.liste.get(id); if (!a) return; const moi = id === Store.uid;
+    if (!(await confirmDialog(moi ? 'Retirer CET appareil de la liste ? Il ne pourra plus ouvrir l\'appli tant qu\'un autre appareil ne l\'aura pas autorisé de nouveau.' : `Retirer « ${a.nom || 'cet appareil'} » ? Il ne pourra plus lire ni modifier les données.`, { danger: true, ok: 'Retirer' }))) return;
+    try { await Store.fb.collection('acces').doc(id).delete(); toast('Appareil retiré', 'ok'); } catch (e) { toast('Impossible : ' + (e.code || e.message), 'err'); }
+  },
+  renommer(id) {
+    const a = this.liste.get(id); if (!a) return;
+    openModal({ title: 'Nom de l\'appareil', narrow: true, body: `<input class="input input-lg" id="acces-nom" maxlength="60" value="${esc(a.nom || '')}" placeholder="iPad du comptoir, téléphone d'Adam…">`, footer: `<button class="btn" data-close="1">Annuler</button><button class="btn btn-primary" data-act="accesnomok" data-id="${esc(id)}">${I.check} Enregistrer</button>` });
+  },
+  async renommerOk(id) { const v = (($('#acces-nom') || {}).value || '').trim().slice(0, 60); if (!v) return; closeModal(); if (id === Store.uid) LS.set('nomAppareil', v); try { await Store.fb.collection('acces').doc(id).update({ nom: v }); } catch (e) { toast('Impossible : ' + (e.code || e.message), 'err'); } },
+  /* la base refuse cet appareil : on vide ce qu'il gardait en mémoire, puis écran d'attente */
+  refuse() {
+    if (LS.get('accesRefuse', false)) return; LS.set('accesRefuse', true);
+    Store._unsubs.concat(this._unsub).forEach(u => { try { u(); } catch (e) { } });
+    const fs = Store.fb; const fin = () => location.reload();
+    try { fs.terminate().then(() => fs.clearPersistence()).then(fin, fin); } catch (e) { fin(); }
+  },
+  /* écran d'attente d'un appareil pas encore autorisé (ne rend jamais la main : la page se recharge une fois l'accès donné) */
+  porte(fs, uid) {
+    return new Promise(() => {
+      const code = this.code(uid); let envoye = false;
+      const el = document.createElement('div'); el.className = 'porte'; el.id = 'porte';
+      el.innerHTML = `<div class="porte-carte"><h1>Cet appareil n'est pas encore autorisé</h1><p>Pour protéger les données de la boucherie, seuls les appareils autorisés ouvrent BHVA Gestion. Aucun mot de passe : il suffit qu'un appareil déjà autorisé accepte celui-ci.</p><div class="code">${esc(code)}</div><p>Sur le téléphone du responsable (Prix BHVA), la demande s'affiche toute seule. Sinon : Réglages → Appareils autorisés. Vérifiez le code, puis touchez « Autoriser ».</p><input id="porte-nom" maxlength="60" value="${esc(this.fiche().nom)}" aria-label="Nom de cet appareil" autocomplete="off"><p class="etat" id="porte-etat">Envoi de la demande…</p></div>`;
+      document.body.appendChild(el);
+      const etat = t => { const e = $('#porte-etat'); if (e) e.textContent = t; };
+      const envoyer = () => { const f = this.fiche(); fs.collection('demandes').doc(uid).set({ code, nom: f.nom, ua: f.ua, appli: f.appli, t: new Date().toISOString() }).then(() => etat('Demande envoyée. En attente de l\'autorisation…'), e => etat(e && e.code === 'permission-denied' ? 'La base a refusé la demande. Réessayez dans un instant.' : 'Pas de connexion : la demande partira au retour d\'internet.')); };
+      $('#porte-nom').addEventListener('change', e => { const v = e.target.value.trim(); if (v) { LS.set('nomAppareil', v); envoyer(); } });
+      fs.collection('acces').doc(uid).onSnapshot(d => {
+        if (d.exists) { LS.del('accesRefuse'); etat('Appareil autorisé ✔︎'); setTimeout(() => location.reload(), 700); }
+        else if (!envoye) { envoye = true; envoyer(); }
+      }, e => { etat('Vérification impossible pour le moment (' + (e && e.code || 'erreur') + ').'); if (!envoye) { envoye = true; envoyer(); } });
+    });
+  },
+  /* carte de Réglages */
+  carte() {
+    if (Store.mode !== 'firebase') return '';
+    const quand = iso => iso ? fmtDateTime(iso) : '—';
+    const dem = Array.from(this.demandes.values()).sort((a, b) => (b.t || '').localeCompare(a.t || ''));
+    const app = Array.from(this.liste.values()).sort((a, b) => (a.id === Store.uid ? -1 : b.id === Store.uid ? 1 : (b.vu || b.cree || '').localeCompare(a.vu || a.cree || '')));
+    return `<div class="card card-pad stack" id="carte-appareils"><h2>Appareils autorisés</h2>
+      <p class="help">Seuls les appareils de cette liste peuvent lire et modifier les données de la boucherie. Pas de mot de passe : un nouvel appareil affiche un code, et vous l'autorisez ici (ou depuis Prix BHVA). Retirez tout appareil que vous ne reconnaissez pas.</p>
+      ${dem.length > 2 ? `<button class="btn btn-sm btn-danger" data-act="accestoutrefuser">Refuser les ${dem.length} demandes</button>` : ''}
+      ${dem.slice(0, 20).map(d => `<div class="appareil demande"><div><div class="nom">${esc(d.nom || 'Appareil')} demande l'accès</div><div class="detail">Code <span class="code-demande">${esc(d.code || '')}</span> · ${esc(quand(d.t))}</div></div><div class="row"><button class="btn btn-sm btn-danger" data-act="accesrefuser" data-id="${esc(d.id)}">Refuser</button><button class="btn btn-sm btn-primary" data-act="accesautoriser" data-id="${esc(d.id)}">Autoriser</button></div></div>`).join('')}
+      <div>${app.length ? app.map(a => `<div class="appareil"><div><div class="nom">${esc(a.nom || 'Appareil')} ${a.id === Store.uid ? '<span class="pill pill-ok">cet appareil</span>' : ''}</div><div class="detail">${a.appli === 'prix' ? 'Prix BHVA' : a.appli === 'robot' ? 'Robot des factures' : 'Comptoir'} · vu le ${esc(quand(a.vu || a.cree))}</div></div><div class="row"><button class="btn btn-sm" data-act="accesnom" data-id="${esc(a.id)}">Renommer</button><button class="btn btn-sm btn-danger" data-act="accesretirer" data-id="${esc(a.id)}">Retirer</button></div></div>`).join('') : '<p class="help">Chargement de la liste…</p>'}</div>
+    </div>`;
+  }
+};
+
+/* ---------- POSTE DE TRAVAIL (grand écran) ---------- */
+const Poste = {
+  actif: false, mq: window.matchMedia('(min-width:1500px) and (min-height:760px)'),
+  voulu() { return this.mq.matches && !window.FORCE_GESTION && LS.get('poste', true) !== false; },
+  appliquer(route) { this.actif = this.voulu() && route !== 'gestion'; document.body.classList.toggle('poste', this.actif); },
+  horloge() {
+    let h = $('#horloge'); const pill = $('#mode-pill'); if (!pill) return;
+    if (!h) { h = document.createElement('div'); h.id = 'horloge'; h.className = 'horloge'; pill.parentNode.insertBefore(h, pill); }
+    const p = parisParts(); const txt = `<span class="h">${p.time}</span><span class="j">${esc(fmtDate(p.date, 'long'))}</span>`; if (h.innerHTML !== txt) h.innerHTML = txt;
+  }
+};
+(function () { const f = () => { if (UI.ready) render(); }; if (Poste.mq.addEventListener) Poste.mq.addEventListener('change', f); else if (Poste.mq.addListener) Poste.mq.addListener(f); })();
+
+function accueilPoste() {
+  const t = todayStr(); const H = Number(nowTime().slice(0, 2)); const b = navBadges(); const taches = [];
+  const pl = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  /* 1. relevés de températures */
+  const nbEq = equipList().length;
+  [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {
+    if (m !== momentAuto() || H < debut || Store.get('temperatures', releveId(t, m))) return;   // seulement le relevé du moment (matin avant 14 h, soir ensuite)
+    taches.push({ cls: H >= tard ? 'urgent' : 'bientot', quand: m === 'matin' ? 'Matin' : 'Soir', sous: 'relevé à faire', titre: `Températures du ${m}`, detail: nbEq ? `${pl(nbEq, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: `<a class="btn btn-primary" href="#temperatures">Faire le relevé</a>` });
+  });
+  /* 2. commandes du jour (et en retard) */
+  Store.all('commandes').filter(c => c.statut !== 'retiree' && c.statut !== 'annulee' && c.date <= t).sort((a, x) => a.date.localeCompare(x.date) || (a.heure || '').localeCompare(x.heure || '')).forEach(c => {
+    const prete = c.statut === 'prete'; const retard = cmdLate(c);
+    taches.push({ cls: retard ? 'urgent' : prete ? 'info' : 'bientot', quand: c.heure || '—', sous: c.date < t ? 'du ' + fmtDate(c.date).slice(0, 5) : retard ? 'en retard' : prete ? 'prête, à remettre' : 'à préparer', titre: c.client, detail: c.texte,
+      action: `<button class="btn btn-dark" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${prete ? 'retiree' : 'prete'}">${I.check} ${prete ? 'Retirée' : 'Prête'}</button>` });
+  });
+  /* 3. dates limites à traiter */
+  const dl = dlcItems().filter(x => !x.traite && x.jours <= 1);
+  dl.slice(0, 6).forEach(x => taches.push({ cls: x.jours <= 0 ? 'urgent' : 'bientot', quand: fmtDate(x.dlc).slice(0, 5), sous: x.jours < 0 ? 'date dépassée' : x.jours === 0 ? 'aujourd\'hui' : 'demain', titre: x.produit, detail: [x.type || 'DLC', x.source, x.lot ? 'lot ' + x.lot : '', x.qte, x.detail].filter(Boolean).join(', '),
+    action: `<button class="btn btn-dark" data-act="dlctoggle" data-coll="${esc(x.coll)}" data-id="${esc(x.id)}">${I.check} Traité</button>` }));
+  if (dl.length > 6) taches.push({ cls: 'bientot', quand: '+' + (dl.length - 6), sous: 'autres dates', titre: 'D\'autres dates limites à traiter', detail: 'Toutes les dates sont dans le calendrier.', action: `<a class="btn" href="#dlc">Voir le calendrier</a>` });
+  /* 4. factures, stock, étiquettes */
+  if (b.factures) { const due = Store.all('factures').filter(f => !f.ecarte && f.type === 'facture' && f.statut !== 'payee' && f.echeance && f.echeance <= t); taches.push({ cls: 'urgent', quand: String(b.factures), sous: b.factures > 1 ? 'factures échues' : 'facture échue', titre: 'Paiement en retard', detail: Array.from(new Set(due.map(f => f.fournisseur).filter(Boolean))).slice(0, 4).join(', ') + ' · ' + fmtMoney(due.reduce((a, f) => a + (num(f.ttc) || 0), 0)), action: `<a class="btn" href="#factures">Voir les factures</a>` }); }
+  const aRel = Store.all('factures').reduce((a, f) => a + aRelier(f), 0);
+  if (aRel) taches.push({ cls: 'info', quand: String(aRel), sous: aRel > 1 ? 'références' : 'référence', titre: 'Produits de factures à relier', detail: 'Reliez chaque référence fournisseur à un de vos produits : le stock se met ensuite à jour tout seul.', action: `<a class="btn" href="#factures">Relier</a>` });
+  Store.all('stock').filter(s => s.min != null && s.qte != null && s.qte <= s.min).slice(0, 4).forEach(s => { const p = Store.get('produits', s.id); taches.push({ cls: 'bientot', quand: fmtQty(s.qte), sous: (UNIT_NAME[s.unite] || s.unite || '') + ' en stock', titre: (p && p.name) || s.nom || 'Produit', detail: `Sous le seuil de ${fmtQty(s.min)} ${UNIT_NAME[s.unite] || s.unite || ''} : à recommander.`, action: `<a class="btn" href="#stocks">Voir le stock</a>` }); });
+  if (b.prix) taches.push({ cls: 'info', quand: String(b.prix), sous: b.prix > 1 ? 'étiquettes' : 'étiquette', titre: 'Étiquettes prix à imprimer', detail: 'Elles attendent dans la file d\'impression.', action: `<a class="btn" href="#prix">Imprimer</a>` });
+
+  /* chiffres */
+  const v7 = Store.all('ventes').filter(v => (v.date || '') >= addDays(t, -6)); const ca7 = v7.reduce((a, v) => a + (num(v.caTTC) || 0), 0); const marge7 = v7.reduce((a, v) => a + (num(v.margeHT) || 0), 0);
+  const enStock = Store.all('stock').filter(x => num(x.qte) > 0); const valStock = enStock.reduce((a, x) => a + (num(x.achatHT) != null ? num(x.qte) * num(x.achatHT) : 0), 0);
+  const aPayer = Store.all('factures').filter(f => f.type === 'facture' && !f.ecarte && f.statut !== 'payee'); const montant = aPayer.reduce((a, f) => a + (num(f.ttc) || 0), 0);
+  const lots = Store.all('fabrications').filter(f => f.date === t).length; const recs = Store.all('receptions').filter(r => r.date === t).length;
+  const since7 = new Date(Date.now() - 7 * 86400000).toISOString(); const chg = Store.all('produits').flatMap(p => (p.historique || []).filter(h => h.t >= since7).map(h => ({ p, h }))).sort((a, x) => x.h.t.localeCompare(a.h.t));
+  const aVenir = Store.all('commandes').filter(c => c.date > t && c.statut !== 'retiree' && c.statut !== 'annulee').length;
+  const euros = n => fmtMoney(n).replace(/,00(?= €)/, '');
+  const chiffre = (href, val, titre, sous, alerte) => `<a class="chiffre ${alerte ? 'alerte' : ''}" href="#${href}"><b>${esc(val)}</b><span>${esc(titre)}</span><small>${esc(sous)}</small></a>`;
+  const vide = Store.count('produits') === 0;
+  return `
+  <div class="jour">
+    <section>
+      <h2 class="${taches.length ? '' : 'calme'}"><span class="num">${taches.length}</span> ${taches.length > 1 ? 'choses à faire' : 'chose à faire'} maintenant</h2>
+      <div class="afaire">${taches.length ? taches.map(x => `<div class="tache ${x.cls}"><div class="quand num">${esc(x.quand)}<small>${esc(x.sous)}</small></div><div class="quoi"><strong>${esc(x.titre)}</strong><span>${esc(x.detail || '')}</span></div>${x.action}</div>`).join('') : `<div class="calme-box"><strong>Tout est à jour</strong>Aucune commande, date limite ni relevé en attente.</div>`}</div>
+      ${vide ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les produits et les recettes de départ</button></div>` : ''}
+    </section>
+    <aside>
+      <div class="raccourcis">
+        <button class="btn btn-primary" data-act="newreception">${I.download}<span>Recevoir une livraison</span></button>
+        <button class="btn" data-act="newfab">${I.cleaver}<span>Fabriquer un lot</span></button>
+        <button class="btn" data-act="newcmd">${I.bag}<span>Nouvelle commande</span></button>
+        <button class="btn" data-act="newfact" data-type="facture">${I.camera}<span>Joindre une facture</span></button>
+      </div>
+      <div class="chiffres">
+        ${chiffre('ventes', euros(ca7), 'Ventes sur 7 jours', v7.length ? `marge ${euros(marge7)} HT` : 'notez les ventes dans Stocks', false)}
+        ${chiffre('stocks', euros(valStock), 'Valeur du stock', `${pl(enStock.length, 'produit')} en stock${b.stocks ? ' · ' + b.stocks + ' sous le seuil' : ''}`, !!b.stocks)}
+        ${chiffre('factures', euros(montant), 'Factures à payer', `${pl(aPayer.length, 'facture')}${b.factures ? ' · ' + b.factures + ' en retard' : ''}`, !!b.factures)}
+        ${chiffre('commandes', String(aVenir), aVenir > 1 ? 'Commandes à venir' : 'Commande à venir', 'après aujourd\'hui', false)}
+        ${chiffre('trace', String(lots), lots > 1 ? 'Lots fabriqués' : 'Lot fabriqué', `aujourd'hui · ${pl(recs, 'livraison')} reçue${recs > 1 ? 's' : ''}`, false)}
+        ${chiffre('evolution', String(chg.length), chg.length > 1 ? 'Prix modifiés' : 'Prix modifié', chg[0] ? `dernier : ${chg[0].p.name} à ${fmtMoney(chg[0].h.a)}` : 'sur 7 jours', false)}
+      </div>
+    </aside>
+  </div>`;
+}
+const _accueilBase = Views.accueil;
+Views.accueil = function () { return Poste.actif ? accueilPoste() : _accueilBase(); };
+
+function commandesPoste() {
+  const t = todayStr(); const all = Store.all('commandes'); const tri = (a, b) => a.date.localeCompare(b.date) || (a.heure || '').localeCompare(b.heure || '');
+  const prep = all.filter(c => c.statut === 'a_preparer' || c.statut === 'en_cours').sort(tri);
+  const pretes = all.filter(c => c.statut === 'prete').sort(tri);
+  const faites = all.filter(c => (c.statut === 'retiree' || c.statut === 'annulee') && c.date === t).sort(tri);
+  const todayCount = all.filter(c => c.date === t && c.statut !== 'retiree' && c.statut !== 'annulee').length;
+  const bon = c => {
+    const faite = c.statut === 'retiree' || c.statut === 'annulee'; const retard = cmdLate(c);
+    const infos = [retard ? '<span class="pill pill-crit">En retard</span>' : '', c.statut === 'en_cours' ? '<span class="pill pill-info">En cours</span>' : '', c.statut === 'annulee' ? '<span class="pill pill-neutral">Annulée</span>' : '',
+      c.montant != null ? `<span>${esc(fmtMoney(c.montant))}${c.acompte ? ' (acompte ' + esc(fmtMoney(c.acompte)) + ')' : ''}</span>` : '', c.rappel && !faite ? `<span>rappel ${esc((RAPPELS.find(r => r[0] === String(c.rappel)) || [])[1] || c.rappel)}</span>` : ''].filter(Boolean).join('');
+    const suite = c.statut === 'prete' ? ['retiree', 'Retirée'] : faite ? null : ['prete', 'Prête'];
+    return `<div class="bon ${retard ? 'retard' : ''} ${faite ? 'faite' : ''}"><div class="haut"><span class="heure num">${esc(c.heure || '—')}</span><span class="client">${esc(c.client)}</span>${c.tel ? `<span class="tel">${esc(c.tel)}</span>` : ''}</div><div class="texte">${esc(c.texte)}</div>${infos ? `<div class="bas">${infos}</div>` : ''}<div class="actions">${suite ? `<button class="btn btn-dark" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${suite[0]}">${I.check} ${suite[1]}</button>` : ''}<button class="btn petit" data-act="editcmd" data-id="${esc(c.id)}">${I.pencil} Modifier</button></div></div>`;
+  };
+  const col = (cls, titre, liste, vide) => {
+    let jour = null; const corps = liste.map(c => { const tete = c.date !== jour ? `<div class="tringle-jour">${c.date === t ? 'Aujourd\'hui' : esc(fmtDate(c.date, 'day')) + ' · ' + esc(relDay(c.date))}</div>` : ''; jour = c.date; return tete + bon(c); }).join('');
+    return `<div class="tringle-col ${cls}"><h2><span class="num">${liste.length}</span> ${titre}</h2>${corps || `<div class="vide">${vide}</div>`}</div>`;
+  };
+  return `
+  <div class="page-head"><div><h1>Commandes clients</h1><p class="lead">Un bon par commande. « Prête » quand elle est au frigo, « Retirée » quand le client est passé.</p></div>
+    <div class="toolbar"><div class="seg"><button class="on" data-act="cmdshow" data-v="avenir">À venir</button><button data-act="cmdshow" data-v="passe">Historique</button></div><button class="btn btn-xl" data-act="printcmd" ${todayCount ? '' : 'disabled'}>${I.print} Feuille du jour</button><button class="btn btn-xl btn-primary" data-act="newcmd">${I.plus} Nouvelle commande</button></div></div>
+  <div class="tringle">${col('prep', 'à préparer', prep, 'Aucune commande à préparer.')}${col('pretes', pretes.length > 1 ? 'prêtes, à remettre' : 'prête, à remettre', pretes, 'Rien au frigo en attente d\'un client.')}${col('faites', faites.length > 1 ? 'retirées aujourd\'hui' : 'retirée aujourd\'hui', faites, 'Aucune commande retirée aujourd\'hui.')}</div>`;
+}
+const _commandesBase = Views.commandes;
+Views.commandes = function () { return (Poste.actif && CmdOpts.show === 'avenir') ? commandesPoste() : _commandesBase(); };
+
+/* ---------- PAVÉ NUMÉRIQUE TACTILE ----------
+   Sur le poste, toucher une case de poids, de prix ou de température ouvre un grand pavé : pas de clavier à sortir,
+   utilisable avec des gants. « OK » valide et passe à la case suivante. */
+const Pave = {
+  el: null, cible: null, tampon: '', neuf: true, id: '',
+  actif() { const r = LS.get('pave', null); return document.body.classList.contains('poste') && r !== false && (r === true || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer:coarse)').matches); },
+  concerne(el) { return !!el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && (el.dataset.pave === '1' || el.type === 'number' || /^(decimal|numeric)$/.test(el.getAttribute('inputmode') || '') || el.dataset.on === 'price'); },
+  libelle(el) { const f = el.closest('.field,.fld,.temp-row,.gest-row,label'); let s = el.getAttribute('aria-label') || ''; if (f) { const l = f.querySelector('label,.temp-name,.n'); if (l) s = (l.firstChild && l.firstChild.textContent || l.textContent || '').trim(); } return (s || el.placeholder || '').slice(0, 42); },
+  ouvrir(el) {
+    const meme = this.el && this.id && el.id === this.id;   // la page s'est redessinée pendant la saisie : on garde ce qui est tapé
+    this.cible = el; this.id = el.id || ''; el.dataset.pave = '1'; el.setAttribute('inputmode', 'none');
+    if (!meme) { this.tampon = String(el.value || '').replace('.', ','); this.neuf = true; } else if (!this.neuf) this.ecrire(true);
+    if (!this.el) {
+      const d = document.createElement('div'); d.className = 'pave'; d.id = 'pave';
+      d.innerHTML = `<div class="ecran"><small id="pave-lib"></small><b id="pave-val"></b></div><div class="touches">${['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', 'retour'].map(k => `<button type="button" data-k="${k}" ${k === 'retour' ? 'class="outil" aria-label="Effacer le dernier chiffre"' : ''}>${k === 'retour' ? '⌫' : k}</button>`).join('')}<button type="button" class="outil" data-k="signe" aria-label="Plus ou moins">+ / −</button><button type="button" class="ok" data-k="ok">OK</button></div>`;
+      d.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('[data-k]'); if (b) this.touche(b.dataset.k); });
+      document.body.appendChild(d); this.el = d;
+    }
+    document.body.classList.add('pave-ouvert');   // une fenêtre ouverte se décale pour ne pas passer sous le pavé
+    const r = el.getBoundingClientRect(); const aDroite = r.right > window.innerWidth - 410;   // la case est sous le pavé : il passe à gauche
+    this.el.style.right = aDroite ? 'auto' : '22px'; this.el.style.left = aDroite ? 'calc(var(--rail, 0px) + 22px)' : 'auto';
+    $('#pave-lib').textContent = this.libelle(el); this.aff();
+  },
+  aff() { const v = $('#pave-val'); if (v) v.textContent = this.tampon === '' ? '0' : this.tampon; },
+  ecrire(silence) {
+    const el = this.cible; if (!el) return; let v = this.tampon;
+    if (el.type === 'number') { v = v.replace(',', '.'); if (v.endsWith('.')) v = v.slice(0, -1); if (v === '-') v = ''; }
+    el.value = v; if (!silence) el.dispatchEvent(new Event('input', { bubbles: true })); this.aff();
+  },
+  touche(k) {
+    if (!this.cible || !document.body.contains(this.cible)) { this.fermer(); return; }
+    if (k === 'ok') { this.valider(); return; }
+    let s = this.neuf && k !== 'retour' && k !== 'signe' ? '' : this.tampon;
+    if (k === 'retour') s = s.slice(0, -1);
+    else if (k === 'signe') s = s.startsWith('-') ? s.slice(1) : '-' + s;
+    else if (k === ',') { if (!s.includes(',')) s = (s === '' || s === '-' ? s + '0' : s) + ','; }
+    else if (s.replace(/[-,]/g, '').length < 9) s = (s === '0' ? '' : s === '-0' ? '-' : s) + k;
+    this.tampon = s; this.neuf = false; this.ecrire();
+  },
+  valider() {
+    const el = this.cible; if (!el) return;
+    const zone = el.form || el.closest('.modal') || $('#view'); const liste = () => $$('input', zone).filter(x => this.concerne(x) && x.offsetParent !== null);
+    const i = liste().indexOf(el);
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    this.cible = null; this.id = '';
+    setTimeout(() => { const suivant = i >= 0 ? liste()[i + 1] : null; if (suivant && document.body.contains(zone)) suivant.focus(); else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.fermer(); } }, 90);
+  },
+  fermer() { if (this.el) { this.el.remove(); this.el = null; } this.cible = null; this.id = ''; document.body.classList.remove('pave-ouvert'); }
+};
+/* si on tape aussi au clavier, le pavé suit ce qui est dans la case */
+document.addEventListener('input', e => { if (e.isTrusted && e.target === Pave.cible) { Pave.tampon = String(e.target.value || '').replace('.', ','); Pave.neuf = false; Pave.aff(); } });
+document.addEventListener('focusin', e => { const el = e.target; if (Pave.concerne(el) && Pave.actif()) Pave.ouvrir(el); else if (Pave.el && !(el.closest && el.closest('.pave'))) Pave.fermer(); });
+document.addEventListener('focusout', e => { if (e.target === Pave.cible) setTimeout(() => { if (Pave.el && Pave.cible && document.activeElement !== Pave.cible && !(Pave.id && document.activeElement && document.activeElement.id === Pave.id)) Pave.fermer(); }, 120); });
+
+/* ---------- RAPPELS DE COMMANDES ----------
+   Le rappel choisi sur une commande (15 min, 30 min, 1 h, 2 h avant, ou la veille) sonne au comptoir, une fois par appareil. */
+const Rappels = {
+  verifier() {
+    if (window.FORCE_GESTION || !UI.ready || Alarm.el) return;
+    const p = parisParts(); const t = p.date; const mn = s => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5)); const now = mn(p.time);
+    const vus = LS.get('rappelsVus', {}); let menage = false;
+    Object.keys(vus).forEach(k => { if (vus[k] < addDays(t, -3)) { delete vus[k]; menage = true; } });
+    for (const c of Store.all('commandes')) {
+      if (!c.rappel || !(c.statut === 'a_preparer' || c.statut === 'en_cours')) continue;
+      const cle = [c.id, c.date, c.heure || '', c.rappel].join('|'); if (vus[cle]) continue;
+      let du = false;
+      if (c.rappel === 'veille') du = c.date === addDays(t, 1) && now >= 15 * 60;
+      else if (c.date === t && /^\d\d:\d\d$/.test(c.heure || '')) { const h = mn(c.heure); du = now >= h - Number(c.rappel) && now <= h + 180; }
+      if (!du) continue;
+      vus[cle] = t; LS.set('rappelsVus', vus);
+      Alarm.start({ type: 'message', local: true, titre: 'COMMANDE À PRÉPARER', texte: `${c.client}${c.heure ? ' · ' + c.heure : ''}${c.rappel === 'veille' ? ' (demain)' : ''}\n${c.texte}`, t: new Date().toISOString() });
+      return;   // une alerte à la fois : la suivante sonnera au prochain passage
+    }
+    if (menage) LS.set('rappelsVus', vus);
+  }
+};
+
+/* ---------- SAUVEGARDES AUTOMATIQUES ----------
+   Chaque jour, l'appareil du comptoir garde une copie des données (produits, traçabilité, commandes, factures, stocks…)
+   dans sa propre mémoire, 14 jours de recul. En cas d'effacement par erreur, on restaure depuis Réglages. */
+const Sauvegardes = {
+  BASE: 'bhva-sauvegardes', GARDE: 14, SANS: ['notifications', 'vocaux'], jours: [],
+  bd() { return new Promise((res, rej) => { const r = indexedDB.open(this.BASE, 1); r.onupgradeneeded = () => r.result.createObjectStore('jours'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async op(mode, fn) { const db = await this.bd(); return new Promise((res, rej) => { const tx = db.transaction('jours', mode); const q = fn(tx.objectStore('jours')); tx.oncomplete = () => { db.close(); res(q ? q.result : undefined); }; tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); }; }); },
+  async lister() { try { const cles = (await this.op('readonly', s => s.getAllKeys())) || []; this.jours = cles.map(String).sort().reverse(); } catch (e) { this.jours = []; } return this.jours; },
+  async faire(etiquette) {
+    if (!('indexedDB' in window) || !Store.ready || Store.count('produits') === 0) return false;
+    const o = Store.exportAll(); this.SANS.forEach(c => { delete o.data[c]; });
+    const cle = todayStr() + (etiquette ? ' ' + etiquette : '');
+    try {
+      await this.op('readwrite', s => s.put(JSON.stringify(o), cle));
+      const cles = await this.lister(); for (const vieux of cles.slice(this.GARDE)) await this.op('readwrite', s => s.delete(vieux));
+      await this.lister(); LS.set('sauvegardeLe', todayStr()); return true;
+    } catch (e) { console.warn('sauvegarde', e); return false; }
+  },
+  /* une copie par jour, sur les appareils du comptoir seulement (pas le téléphone) */
+  async quotidienne() { if (window.FORCE_GESTION || Store.mode === 'db' || LS.get('sauvegardeLe', '') === todayStr()) return; const fait = await this.faire(); if (fait && UI.ready && currentRoute() === 'reglages' && !_modal) render(); },
+  async telecharger(cle) { const txt = await this.op('readonly', s => s.get(cle)); if (!txt) { toast('Sauvegarde introuvable', 'err'); return; } await deliverText(txt, `sauvegarde-boucherie-${cle.replace(/\s+/g, '-')}.json`); },
+  async restaurer(cle) {
+    const txt = await this.op('readonly', s => s.get(cle)); if (!txt) { toast('Sauvegarde introuvable', 'err'); return; }
+    if (!(await confirmDialog(`Restaurer la copie du ${cle} ? Les fiches de cette copie reprennent leur état de ce jour-là ; ce qui a été créé depuis est conservé.`, { ok: 'Restaurer' }))) return;
+    try { await Store.importAll(JSON.parse(txt), false); toast('Copie du ' + cle + ' restaurée', 'ok', 5000); render(); } catch (e) { toast('Restauration impossible : ' + e.message, 'err', 6000); }
+  },
+  carte() {
+    if (window.FORCE_GESTION || !('indexedDB' in window)) return '';
+    return `<div class="card card-pad stack"><h2>Sauvegardes automatiques</h2><p class="help">Cet appareil garde une copie des données chaque jour, pendant ${this.GARDE} jours (les PDF des factures et les photos de traçabilité restent dans la base). Une fois par mois, téléchargez-en une et rangez le fichier ailleurs (clé USB, mail).</p>
+      <div>${this.jours.length ? this.jours.map(j => `<div class="appareil"><div><div class="nom">${esc(/^\d{4}-\d\d-\d\d$/.test(j) ? fmtDate(j, 'long') : j)}</div></div><div class="row"><button class="btn btn-sm" data-act="sauvdl" data-v="${esc(j)}">${I.download} Télécharger</button><button class="btn btn-sm" data-act="sauvrest" data-v="${esc(j)}">Restaurer</button></div></div>`).join('') : '<p class="help">La première copie se fait dans la minute qui suit l\'ouverture de l\'appli.</p>'}</div>
+      <button class="btn" data-act="sauvnow">Faire une copie maintenant</button></div>`;
+  }
+};
+
+/* carte « Cet écran » de Réglages */
+function carteEcran() {
+  if (window.FORCE_GESTION) return '';
+  const grand = Poste.mq.matches;
+  return `<div class="card card-pad stack"><h2>Cet écran</h2>
+    <label class="check"><input type="checkbox" data-on="optposte" ${LS.get('poste', true) !== false ? 'checked' : ''}> Affichage « poste de travail » sur grand écran (rubriques à gauche, heure en haut)</label>
+    <label class="check"><input type="checkbox" data-on="optpave" ${LS.get('pave', null) !== false ? 'checked' : ''}> Pavé numérique à l'écran pour les poids, les prix et les températures</label>
+    <p class="help">${grand ? 'Cet écran est assez grand : l\'affichage poste de travail est disponible.' : 'L\'affichage poste de travail s\'active tout seul sur un écran d\'au moins 1500 points de large (l\'écran tactile 27 pouces).'} Ces deux choix ne concernent que cet appareil.</p></div>`;
+}
+
+Object.assign(Actions, {
+  accesautoriser: el => Acces.autoriser(el.dataset.id),
+  accesrefuser: el => Acces.refuser(el.dataset.id),
+  accestoutrefuser: () => Acces.toutRefuser(),
+  accesretirer: el => Acces.retirer(el.dataset.id),
+  accesnom: el => Acces.renommer(el.dataset.id),
+  accesnomok: el => Acces.renommerOk(el.dataset.id),
+  sauvdl: el => Sauvegardes.telecharger(el.dataset.v),
+  sauvrest: el => Sauvegardes.restaurer(el.dataset.v),
+  sauvnow: async () => { const ok = await Sauvegardes.faire(); toast(ok ? 'Copie faite sur cet appareil' : 'Copie impossible pour le moment', ok ? 'ok' : 'err'); render(); }
+});
+Object.assign(Inputs, {
+  optposte: el => { LS.set('poste', el.checked); render(); },
+  optpave: el => { LS.set('pave', el.checked ? null : false); if (!el.checked) Pave.fermer(); }
+});
+
+/* un formulaire ne recharge jamais la page (c'était le cas de « Enregistrer les réglages ») */
+document.addEventListener('submit', e => e.preventDefault());
+
+/* l'horloge du poste, le changement de jour (l'écran reste allumé jour et nuit) et les rappels de commandes */
+let _jourAffiche = todayStr();
+function battement() {
+  Poste.horloge();
+  const d = todayStr(); if (d !== _jourAffiche) { _jourAffiche = d; if (UI.ready && !_modal) render(); }
+  try { Rappels.verifier(); } catch (e) { console.error(e); }
+}
+setInterval(battement, 20000);
+
+/* appelé une fois l'appli démarrée */
+function apresDemarrage() {
+  majPastille(); Poste.horloge();
+  Acces.ecouter(); setTimeout(() => Acces.declarer(), 4000);
+  Sauvegardes.lister(); setTimeout(() => Sauvegardes.quotidienne(), 60000); setInterval(() => Sauvegardes.quotidienne(), 3600000);
+  setTimeout(battement, 3000);
+}
 </script>
 </body>
 </html>
