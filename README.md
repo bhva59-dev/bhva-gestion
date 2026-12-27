@@ -25,3 +25,16 @@ Site publié avec GitHub Pages.
 
 Après chaque modification de `index.html` : `python3 tools/build.py` (tamponne la version et refait `prix.html`).
 
+
+
+## Comptes vierges (27 décembre 2026)
+
+Réglages → Comptes → « Créer un compte vierge » ouvre, sur l'appareil, un compte séparé et vide : aucun produit, aucun réglage de la boucherie. Il sert à essayer le logiciel et à le présenter.
+
+- **Premier lancement.** Un assistant demande l'adresse e-mail et le nom du commerce, puis les coordonnées, le matériel utilisé (aucun n'est obligatoire) et le point de départ (compte vide ou une quinzaine de produits d'exemple).
+- **Premiers pas.** « Ma journée » affiche cinq étapes qui se cochent toutes seules : premier produit, étiquette de prix, températures, commande, livraison ou lot.
+- **Séparation.** Un compte vierge garde ses données dans la mémoire du navigateur, sous un préfixe à part (`cb@<identifiant>:`). Il ne se connecte jamais à la base partagée et n'envoie aucune notification vers les canaux de la boucherie. L'appli « Prix » du téléphone reste toujours sur le compte principal.
+- **Limites.** Les données d'un compte vierge restent sur l'appareil (pas de synchronisation) ; l'adresse e-mail n'est pas vérifiée ; cinq comptes vierges au plus par appareil ; la mémoire du navigateur est limitée (environ 5 Mo), donc peu de documents scannés.
+- **Retour.** Réglages → Comptes → « Revenir à … », ou la pastille « Compte vierge » en haut de l'écran. « Remettre ce compte à zéro » relance le premier lancement pour une nouvelle démonstration.
+
+Vérification : `node test-comptes.mjs <dossier>` (banc d'essai, base simulée).

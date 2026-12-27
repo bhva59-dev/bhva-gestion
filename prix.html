@@ -887,6 +887,74 @@ body[data-route="prix"] .queue-item .sw::after{content:"";position:absolute;top:
 body[data-route="prix"] .qty-ctl button{width:44px;height:44px}
 body[data-route="prix"] .queue-item{min-height:56px}
 body[data-route="prix"] .format-grid{grid-template-columns:repeat(5,minmax(44px,1fr))}
+
+/* ===================== COMPTES : compte vierge, assistant de premier lancement, premiers pas ===================== */
+.mode-pill.essai{background:var(--warn-soft);color:var(--warn);border-color:transparent;cursor:pointer}
+.compte-actuel{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--accent-soft)}
+.compte-actuel .nom{font-weight:700;font-size:1.1rem}
+#carte-comptes .row .btn{min-height:44px}
+
+/* l'assistant occupe tout l'écran : c'est la première chose que voit un nouveau client */
+.assistant{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;justify-content:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+.assistant-carte{width:min(760px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px clamp(18px,4vw,40px) 24px;margin:auto 0}
+.assistant-etapes{display:flex;gap:6px;margin-bottom:16px}
+.assistant-etapes i{flex:1;height:6px;border-radius:3px;background:var(--surface-3)}
+.assistant-etapes i.fait{background:var(--accent)}
+.assistant .ou{color:var(--fg-2);font-size:.95rem;margin:0 0 6px}
+.assistant h1{font-family:var(--font-display);font-weight:400;font-size:clamp(1.7rem,4.2vw,2.5rem);line-height:1.08;margin:0 0 10px;letter-spacing:.01em}
+.assistant .lead{color:var(--fg-2);margin:0 0 22px;font-size:1.05rem;line-height:1.5;max-width:62ch}
+.assistant label.champ{display:block;margin-bottom:16px;font-weight:600}
+.assistant label.champ>span{display:block;margin-bottom:6px}
+.assistant label.champ small{display:block;font-weight:400;font-size:.92rem;color:var(--fg-2);margin-top:2px}
+.assistant input[type=text],.assistant input[type=email],.assistant input[type=tel]{width:100%;min-height:56px;font:inherit;font-size:1.15rem;font-weight:500;padding:10px 14px;border:2px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--fg)}
+.assistant input:focus-visible{outline:3px solid var(--accent-soft);outline-offset:0;border-color:var(--accent)}
+.assistant input[aria-invalid=true]{border-color:var(--crit)}
+.assistant .erreur{color:var(--crit);font-weight:600;margin:-8px 0 14px;display:none}
+.assistant .erreur.vu{display:block}
+.assistant .deux{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.assistant .groupe{font-weight:700;margin:4px 0 8px}
+.assistant .choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:18px}
+.assistant .choix button{min-height:68px;text-align:left;padding:10px 14px;border:2px solid var(--line-strong);border-radius:14px;background:var(--surface);font:inherit;color:var(--fg);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color var(--t-base,200ms),background-color var(--t-base,200ms)}
+.assistant .choix button b{display:block;font-size:1.05rem}
+.assistant .choix button small{color:var(--fg-2);font-size:.9rem}
+.assistant .choix button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.assistant .choix button:focus-visible{outline:3px solid var(--accent-soft)}
+.assistant-pied{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap}
+.assistant-pied .btn{min-height:56px;padding-inline:24px;font-size:1.05rem}
+@media (max-width:620px){.assistant .deux{grid-template-columns:1fr}.assistant-pied .btn{flex:1}}
+.assistant .choix.ouinon{grid-template-columns:1fr 1fr}
+/* sur le grand écran du comptoir, on lit à bout de bras : tout est plus grand */
+@media (min-width:1500px){
+  .assistant-carte{width:min(1000px,100%);padding:38px 52px 32px}
+  .assistant .ou{font-size:1.1rem}
+  .assistant h1{font-size:3.2rem}
+  .assistant .lead{font-size:1.3rem;margin-bottom:28px}
+  .assistant label.champ{font-size:1.2rem;margin-bottom:22px}
+  .assistant label.champ small{font-size:1.05rem}
+  .assistant input[type=text],.assistant input[type=email],.assistant input[type=tel]{min-height:68px;font-size:1.4rem}
+  .assistant .erreur{font-size:1.1rem}
+  .assistant .groupe{font-size:1.2rem;margin-bottom:10px}
+  .assistant .choix{gap:12px;margin-bottom:24px}
+  .assistant .choix button{min-height:88px;padding:14px 18px}
+  .assistant .choix button b{font-size:1.3rem}
+  .assistant .choix button small{font-size:1.05rem}
+  .assistant-pied .btn{min-height:68px;font-size:1.25rem;padding-inline:32px}
+}
+
+/* les premiers pas, en haut de « Ma journée », tant que le compte débute */
+.pas{border:2px solid var(--accent);border-radius:16px;background:var(--surface);padding:14px 16px;margin:0 0 16px}
+.pas-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pas h2{margin:0;font-size:1.2rem}
+.pas-tete .btn{min-height:44px}
+.pas-barre{height:8px;border-radius:4px;background:var(--surface-3);margin:10px 0 12px;overflow:hidden}
+.pas-barre i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width var(--t-lent,280ms)}
+.pas-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.pas-liste a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--fg);font-weight:600}
+.pas-liste a .rond{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:.9rem}
+.pas-liste a.fait{color:var(--fg-2);background:var(--ok-soft);border-color:transparent}
+.pas-liste a.fait .rond{background:var(--ok);border-color:var(--ok);color:#fff}
+body.poste .pas{margin:0 0 14px}
+@media (prefers-reduced-motion:reduce){.pas-barre i,.assistant .choix button{transition:none}}
 </style>
 
 </head>
@@ -983,10 +1051,19 @@ function relDay(iso) {
 const normStr = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /* local-storage helpers (per-device conveniences) */
+/* COMPTES. ESPACE est vide pour le compte principal (la base partagée). Pour un compte vierge, c'est son identifiant :
+   tout ce qu'il garde dans ce navigateur est rangé sous un préfixe à part (cb@<identifiant>:), rien ne se mélange.
+   L'appli « Prix » du téléphone reste toujours sur le compte principal. */
+const ESPACE = (() => { try { if (window.FORCE_GESTION) return ''; const id = localStorage.getItem('cbx:espace') || ''; const l = JSON.parse(localStorage.getItem('cbx:espaces') || '[]'); return /^[a-z0-9]{4,16}$/.test(id) && Array.isArray(l) && l.some(x => x && x.id === id) ? id : ''; } catch (e) { return ''; } })();
+const LS_PRE = ESPACE ? 'cb@' + ESPACE + ':' : 'cb:';
+/* sigle affiché dans le carré du logo quand aucune initiale n'est réglée */
+const sigle = nom => { if (!ESPACE) return 'BHVA'; const n = String(nom || '').trim(); return n.split(/[\s'’-]+/).filter(w => w.length > 2).slice(0, 3).map(w => w[0]).join('').toUpperCase() || n.slice(0, 2).toUpperCase() || '+'; };
+/* un compte vierge n'envoie de notification que vers son propre canal, s'il en a réglé un : jamais vers ceux de la boucherie */
+if (ESPACE) { const envoyer = window.fetch.bind(window); window.fetch = (u, o) => { if (/^https:\/\/ntfy\.sh/.test(String((u && u.url) || u))) { let sujet = ''; try { sujet = JSON.parse(o && o.body || '{}').topic || ''; } catch (e) { } let mien = ''; try { mien = String((Store.get('reglages', 'boucherie') || {}).ntfyTopic || '').trim(); } catch (e) { } if (!mien || sujet !== mien) return Promise.reject(new TypeError('compte vierge : notification non envoyée')); } return envoyer(u, o); }; }
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('cb:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('cb:' + k, JSON.stringify(v)); } catch (e) { } },
-  del(k) { try { localStorage.removeItem('cb:' + k); } catch (e) { } }
+  get(k, d) { try { const v = localStorage.getItem(LS_PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(LS_PRE + k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(LS_PRE + k); } catch (e) { } }
 };
 
 /* ===================== store (db capability, or local file) ===================== */
@@ -997,9 +1074,9 @@ const Store = {
   async init() {
     COLLS.forEach(c => { this.cache[c] = new Map(); });
     let db = null;
-    try { if (window.claude && typeof window.claude.use === 'function') db = await window.claude.use('db'); } catch (e) { db = null; }
+    try { if (!ESPACE && window.claude && typeof window.claude.use === 'function') db = await window.claude.use('db'); } catch (e) { db = null; }
     const fbCfg = (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) || LS.get('firebase', null);
-    if (!db && fbCfg && window.firebase && !LS.get('fbSkip', false)) {
+    if (!ESPACE && !db && fbCfg && window.firebase && !LS.get('fbSkip', false)) {   // un compte vierge ne touche jamais à la base partagée
       try { await this.initFirebase(fbCfg); this.ready = true; return; } catch (e) { console.error('firebase', e); toast('Base partagée injoignable pour le moment : ' + (e && (e.code || e.message) || 'erreur') + '. Touchez la pastille rouge pour réessayer.', 'err', 8000); }
     }
     if (db) {
@@ -1019,8 +1096,8 @@ const Store = {
       this.mode = 'local';
       COLLS.forEach(c => { const o = LS.get('coll:' + c, {}); const m = new Map(); Object.keys(o).forEach(k => m.set(k, Object.assign({ id: k }, o[k]))); this.cache[c] = m; });
       window.addEventListener('storage', e => {
-        if (!e.key || !e.key.startsWith('cb:coll:')) return;
-        const c = e.key.slice(8); if (!COLLS.includes(c)) return;
+        if (!e.key || !e.key.startsWith(LS_PRE + 'coll:')) return;
+        const c = e.key.slice(LS_PRE.length + 5); if (!COLLS.includes(c)) return;
         const o = LS.get('coll:' + c, {}); const m = new Map(); Object.keys(o).forEach(k => m.set(k, Object.assign({ id: k }, o[k]))); this.cache[c] = m; this.notify(c);
       });
     }
@@ -1048,6 +1125,7 @@ const Store = {
   },
   deviceId() { let d = LS.get('deviceId', ''); if (!d) { d = 'd-' + uid(); LS.set('deviceId', d); } return d; },
   async initFirebase(cfg) {
+    if (ESPACE) throw new Error('compte vierge');
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     const a = firebase.auth(); await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
     const fs0 = firebase.firestore(); try { fs0.settings({ ignoreUndefinedProperties: true, merge: true }); } catch (e) { }
@@ -1077,7 +1155,11 @@ const Store = {
     const cloudEmpty = COLLS.every(c => this.cache[c].size === 0 && this.serveur[c]); const localCount = Object.values(localData).reduce((n, o) => n + Object.keys(o).length, 0);
     if (cloudEmpty && localCount && !this.denied) { for (const c of COLLS) for (const id of Object.keys(localData[c])) await this.set(c, id, localData[c][id]); toast('Données de cet appareil envoyées dans la base partagée', 'ok', 5000); }
   },
-  _persistLocal(c) { const o = {}; this.cache[c].forEach((v, k) => { const d = Object.assign({}, v); delete d.id; o[k] = d; }); LS.set('coll:' + c, o); },
+  _persistLocal(c) { const o = {}; this.cache[c].forEach((v, k) => { const d = Object.assign({}, v); delete d.id; o[k] = d; });
+    /* la mémoire du navigateur est limitée : si elle est pleine, on le dit au lieu de perdre l'enregistrement en silence */
+    try { localStorage.setItem(LS_PRE + 'coll:' + c, JSON.stringify(o)); this._plein = false; }
+    catch (e) { if (!this._plein) { this._plein = true; toast('La mémoire de cet appareil est pleine : ce dernier enregistrement ne sera pas gardé. Supprimez des documents scannés ou des photos.', 'err', 9000); } }
+  },
   all(c) { return Array.from(this.cache[c].values()); },
   get(c, id) { return this.cache[c].get(id) || null; },
   count(c) { return this.cache[c].size; },
@@ -1112,6 +1194,7 @@ const Store = {
   notify(c) { (this._dirty || (this._dirty = new Set())).add(c); if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0; const list = Array.from(this._dirty); this._dirty.clear(); this._subs.forEach(fn => { for (const x of list) { try { fn(x); } catch (e) { console.error(e); } } }); }); },
   settings() {
     const d = { nom: 'Boucherie El Fen', societe: 'SAS BHVA', adresse: '24 place de Verdun, 59650 Villeneuve-d\'Ascq', tel: '09 80 99 33 39', siret: '', agrement: '', brotherW: 62, brotherH: 100, brotherPrixH: 40, brotherOrient: 'portrait', ntfyTopic: '', sonAlerte: 'carillon', fondDefaut: 'habituel', formatDefaut: 'A6', nomSurEtiquette: false, guides: true, veille: 4, logo: '', initiales: 'BHVA' };
+    if (ESPACE) Object.assign(d, { nom: '', societe: '', adresse: '', tel: '', initiales: '' });   // un compte vierge ne porte pas les coordonnées de la boucherie
     return Object.assign(d, this.get('reglages', 'boucherie') || {});
   },
   exportAll() { const o = { exportedAt: new Date().toISOString(), app: 'comptoir-boucherie', data: {} }; COLLS.forEach(c => { o.data[c] = {}; this.cache[c].forEach((v, k) => { const d = Object.assign({}, v); delete d.id; o.data[c][k] = d; }); }); return o; },
@@ -1195,7 +1278,7 @@ async function notify(entry) {
   sendPush(entry.type === 'prix' ? 'Prix modifié' : entry.type === 'vocal' ? 'Message vocal du responsable' : entry.type === 'message' ? 'Message du responsable' : 'Nouveau produit', txt);
 }
 /* notification push (téléphones / iPad verrouillés) via ntfy.sh — gratuit, sans compte : l'appli ntfy abonnée au sujet reçoit une vraie notification avec son */
-function pushTopic() { const s = Store.settings(); return String(s.ntfyTopic || (typeof NTFY_TOPIC !== 'undefined' ? NTFY_TOPIC : '') || '').trim(); }
+function pushTopic() { const s = Store.settings(); return String(s.ntfyTopic || (!ESPACE && typeof NTFY_TOPIC !== 'undefined' ? NTFY_TOPIC : '') || '').trim(); }
 async function sendPush(title, message, opts = {}) {
   const topic = pushTopic(); if (!topic) return false;
   try {
@@ -1244,7 +1327,7 @@ function render() {
     if (fid) { const el = document.getElementById(fid); if (el) { if (fval != null && el.value !== fval) el.value = fval; el.focus({ preventScroll: true }); try { if (selStart != null && el.setSelectionRange) el.setSelectionRange(selStart, selStart); } catch (e) { } } }
     window.scrollTo(0, scrollY);
     const s = Store.settings(); const g = r === 'gestion';
-    $('#brand-name').textContent = g ? 'Prix BHVA' : (s.nom || 'BHVA'); $('#brand').href = g ? '#gestion' : '#accueil'; $('#brand-mark').textContent = (s.initiales || 'BHVA').slice(0, 4); $('#brand-mark').style.fontSize = (s.initiales || 'BHVA').length > 2 ? '.78rem' : '1.3rem';
+    $('#brand-name').textContent = g ? 'Prix BHVA' : (s.nom || (ESPACE ? 'Nouveau commerce' : 'BHVA')); $('#brand').href = g ? '#gestion' : '#accueil'; $('#brand-mark').textContent = (s.initiales || sigle(s.nom)).slice(0, 4); $('#brand-mark').style.fontSize = (s.initiales || sigle(s.nom)).length > 2 ? '.78rem' : '1.3rem';
     document.title = g ? 'Prix BHVA' : 'BHVA';
     const ti = $('#touch-icon'); const want = g ? ICON_PRIX : ICON_BHVA; if (ti && ti.dataset.k !== (g ? 'p' : 'b')) { ti.href = want; ti.dataset.k = g ? 'p' : 'b'; const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = g ? 'Prix BHVA' : 'BHVA'; const ml = $('#manifest-link'); if (ml) ml.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({ name: g ? 'Prix BHVA' : 'BHVA Comptoir', short_name: g ? 'Prix BHVA' : 'BHVA', start_url: g ? './#gestion' : '.', display: 'standalone', background_color: g ? '#111111' : '#163bdc', theme_color: g ? '#111111' : '#163bdc', icons: [{ src: want, sizes: '180x180', type: 'image/png' }] })); }
     Fluide.apres();
@@ -1397,7 +1480,7 @@ Views.accueil = function () {
   <div class="quick"><button class="btn btn-xl btn-primary" data-act="newreception">${I.download} Recevoir une livraison</button><button class="btn btn-xl" data-act="newfab">${I.cleaver} Fabriquer un lot</button><button class="btn btn-xl" data-act="newfact" data-type="facture">${I.camera} Joindre une facture</button></div>
   <div class="tiles">${big.map(m => tile(m, 'big')).join('')}</div>
   <div class="tiles small">${small.map(m => tile(m, 'sm')).join('')}</div>
-  ${nbProd === 0 ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les 246 produits et les 6 recettes de départ</button></div>` : ''}`;
+  ${nbProd === 0 && !ESPACE ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les 246 produits et les 6 recettes de départ</button></div>` : ''}`;
 };
 
 /* ===================== étiquettes prix : file, feuilles HP, rouleau Brother ===================== */
@@ -1623,7 +1706,7 @@ Views.prix = function () {
         <label class="check"><input type="checkbox" id="opt-promos" data-on="promos" ${PriceOpts.promos ? 'checked' : ''}> Afficher les offres en grand (le prix habituel passe en petit, en bas à gauche)</label>
       </div>
       <div style="height:14px"></div>
-      ${list.length ? `<div class="prod-grid">${list.map(productCard).join('')}</div>` : `<div class="card empty"><strong>Aucun produit ici.</strong><span>${prods.length ? 'Changez de rayon ou modifiez la recherche.' : 'Le catalogue est vide.'}</span>${prods.length ? '' : '<button class="btn btn-primary" data-act="seed">Charger les produits de départ</button>'}</div>`}
+      ${list.length ? `<div class="prod-grid">${list.map(productCard).join('')}</div>` : `<div class="card empty"><strong>Aucun produit ici.</strong><span>${prods.length ? 'Changez de rayon ou modifiez la recherche.' : 'Le catalogue est vide.'}</span>${prods.length ? '' : (ESPACE ? '<button class="btn btn-primary" data-act="newp">Créer mon premier produit</button>' : '<button class="btn btn-primary" data-act="seed">Charger les produits de départ</button>')}</div>`}
     </div>
     <div class="queue-panel">${queuePanelHTML(ctx)}</div>
   </div>
@@ -2485,6 +2568,7 @@ Views.reglages = function () {
   const brotherPreset = (s.brotherW == 62 && s.brotherH == 100) ? '62x100' : (s.brotherW == 62 && s.brotherH == 29) ? '62x29' : 'custom';
   return `
   <div class="page-head"><div><div class="eyebrow">Paramètres</div><h1>Réglages</h1><p class="lead">Le nom et les coordonnées figurent sur les étiquettes de traçabilité et sur les registres.</p></div></div>
+  ${Comptes.carte()}
   <div class="grid-2"><form id="reg-form" class="stack">
     <div class="card card-pad stack reg-section"><h2>Mon établissement</h2><div class="form-grid">${fld('Nom commercial', inp('nom', s.nom, 'required'))}${fld('Société', inp('societe', s.societe || '', 'placeholder="SAS…"'))}${fld('Initiales (logo)', inp('initiales', s.initiales, 'maxlength="4"'))}${fld('Téléphone', inp('tel', s.tel, 'type="tel"'))}${fld('Adresse', inp('adresse', s.adresse), 'span2')}${fld('SIRET', inp('siret', s.siret))}${fld('N° d\'agrément / estampille (si vous en avez un)', inp('agrement', s.agrement, 'placeholder="ex. FR 59.000.000 CE"'))}</div></div>
     <div class="card card-pad stack reg-section"><h2>Étiquettes prix (HP)</h2><div class="form-grid">${fld('Format par défaut', sel('formatDefaut', Object.keys(FORMATS).map(f => [f, `${f} · ${FORMATS[f].note}`]), s.formatDefaut))}${fld('Fond par défaut', sel('fondDefaut', Object.keys(BACKGROUNDS).map(b => [b, BACKGROUNDS[b].label]), s.fondDefaut))}</div><label class="check"><input type="checkbox" name="nomSurEtiquette" ${s.nomSurEtiquette ? 'checked' : ''}> Imprimer le nom de la boucherie en petit sur les étiquettes prix</label></div>
@@ -2493,8 +2577,8 @@ Views.reglages = function () {
   </form>
   <div class="stack">
     <div class="card card-pad stack"><h2>Synchronisation entre appareils</h2>
-      <p class="help">${Store.mode === 'firebase' ? '<span class="pill pill-ok">Connecté</span> Base partagée Firebase : iPad, téléphone et PC voient les mêmes données.' : Store.mode === 'db' ? 'Base partagée claude.ai.' : 'Pour l\'instant, les données restent sur cet appareil. Collez ici la configuration Firebase (donnée par Claude lors de la mise en place) pour partager les données entre l\'iPad, le téléphone et le PC.'}</p>
-      ${Store.mode === 'firebase' ? `<button class="btn btn-danger btn-sm" data-act="fbdisconnect">Déconnecter cet appareil de la base</button>` : (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) ? `<button class="btn btn-primary" data-act="fbreconnect">Reconnecter cet appareil à la base</button>` : `<textarea class="input" id="fb-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea><button class="btn btn-primary" data-act="fbconnect">Connecter la synchronisation</button>`}
+      <p class="help">${ESPACE ? 'Ce compte vierge garde ses données sur cet appareil. Elles ne sont pas partagées avec vos autres appareils.' : Store.mode === 'firebase' ? '<span class="pill pill-ok">Connecté</span> Base partagée Firebase : iPad, téléphone et PC voient les mêmes données.' : Store.mode === 'db' ? 'Base partagée claude.ai.' : 'Pour l\'instant, les données restent sur cet appareil. Collez ici la configuration Firebase (donnée par Claude lors de la mise en place) pour partager les données entre l\'iPad, le téléphone et le PC.'}</p>
+      ${ESPACE ? '' : Store.mode === 'firebase' ? `<button class="btn btn-danger btn-sm" data-act="fbdisconnect">Déconnecter cet appareil de la base</button>` : (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) ? `<button class="btn btn-primary" data-act="fbreconnect">Reconnecter cet appareil à la base</button>` : `<textarea class="input" id="fb-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea><button class="btn btn-primary" data-act="fbconnect">Connecter la synchronisation</button>`}
     </div>
     ${Acces.carte()}${carteEcran()}
     <div class="card card-pad stack"><h2>Alertes et notifications</h2>
@@ -2520,7 +2604,7 @@ async function saveSettingsForm() {
   const f = $('#reg-form'); if (!f.reportValidity()) return; const o = formData(f);
   const preset = o.brotherPreset; const h = preset === '62x100' ? 100 : preset === '62x29' ? 29 : (num(o.brotherH) || 100);
   const prev = Store.settings();
-  try { await Store.set('reglages', 'boucherie', Object.assign({}, prev, { nom: o.nom.trim(), societe: (o.societe || '').trim(), initiales: (o.initiales || 'BHVA').trim().toUpperCase().slice(0, 4) || 'BHVA', tel: o.tel.trim(), adresse: o.adresse.trim(), siret: o.siret.trim(), agrement: o.agrement.trim(), formatDefaut: o.formatDefaut, fondDefaut: o.fondDefaut, nomSurEtiquette: !!o.nomSurEtiquette, brotherW: 62, brotherH: h, brotherPrixH: num(o.brotherPrixH) || 40, brotherOrient: o.brotherOrient, ntfyTopic: (o.ntfyTopic || '').trim(), sonAlerte: o.sonAlerte || prev.sonAlerte || 'carillon' })); toast('Réglages enregistrés', 'ok'); Standby.arm(); } catch (e) { }
+  try { await Store.set('reglages', 'boucherie', Object.assign({}, prev, { nom: o.nom.trim(), societe: (o.societe || '').trim(), initiales: (o.initiales || sigle(o.nom)).trim().toUpperCase().slice(0, 4) || sigle(o.nom), tel: o.tel.trim(), adresse: o.adresse.trim(), siret: o.siret.trim(), agrement: o.agrement.trim(), formatDefaut: o.formatDefaut, fondDefaut: o.fondDefaut, nomSurEtiquette: !!o.nomSurEtiquette, brotherW: 62, brotherH: h, brotherPrixH: num(o.brotherPrixH) || 40, brotherOrient: o.brotherOrient, ntfyTopic: (o.ntfyTopic || '').trim(), sonAlerte: o.sonAlerte || prev.sonAlerte || 'carillon' })); toast('Réglages enregistrés', 'ok'); Standby.arm(); } catch (e) { }
 }
 async function backupAll() { const o = Store.exportAll(); await deliverText(JSON.stringify(o, null, 1), `sauvegarde-boucherie-${todayStr()}.json`); }
 async function wipeAll() {
@@ -2872,7 +2956,7 @@ const Standby = {
     const hasFb = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;
     majPastille();
     UI.ready = true;
-    if (Store.mode !== 'db' && Store.count('produits') === 0 && !LS.get('seeded', false) && !Store.denied && (Store.mode === 'local' || Store.serveur.produits)) { LS.set('seeded', true); for (let i = 0; i < CATALOGUE.length; i++) { const c = CATALOGUE[i]; await Store.set('produits', c.id, Object.assign({}, c, { actif: true, ordre: i, detail: {}, code: '' })); } for (const rec of RECETTES_INIT) await Store.set('recettes', 'k-' + rec.code, Object.assign({}, rec, { actif: true, cree: new Date().toISOString() })); }
+    if (!ESPACE && Store.mode !== 'db' && Store.count('produits') === 0 && !LS.get('seeded', false) && !Store.denied && (Store.mode === 'local' || Store.serveur.produits)) { LS.set('seeded', true); for (let i = 0; i < CATALOGUE.length; i++) { const c = CATALOGUE[i]; await Store.set('produits', c.id, Object.assign({}, c, { actif: true, ordre: i, detail: {}, code: '' })); } for (const rec of RECETTES_INIT) await Store.set('recettes', 'k-' + rec.code, Object.assign({}, rec, { actif: true, cree: new Date().toISOString() })); }
     if (LS.get('gestionDevice', false) && (!location.hash || location.hash === '#' || location.hash === '#accueil')) location.hash = '#gestion';
     window.addEventListener('hashchange', () => { closeModal(); render(); });
     Store.onChange(() => render());
@@ -4050,7 +4134,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'ad569c19a7';
+const APP_VERSION = '1c76db2738';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4396,6 +4480,7 @@ Object.assign(Inputs, { factsearch: el => { FactOpts.q = el.value; render(); } }
 /* ---------- pastille du haut : état réel de la connexion ---------- */
 function majPastille() {
   const pill = $('#mode-pill'); if (!pill) return;
+  if (ESPACE) { pill.textContent = 'Compte vierge'; pill.className = 'mode-pill essai'; pill.title = 'Compte vierge : ses données restent sur cet appareil. Touchez pour changer de compte.'; pill.onclick = () => { location.hash = '#reglages'; }; return; }
   const hasFb = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;
   if (Store.mode === 'firebase') {
     const hors = navigator.onLine === false; const n = Store.attente || 0;
@@ -4571,7 +4656,7 @@ function accueilPoste() {
     <section>
       <h2 class="${taches.length ? '' : 'calme'}"><span class="num">${taches.length}</span> ${taches.length > 1 ? 'choses à faire' : 'chose à faire'} maintenant</h2>
       <div class="afaire">${taches.length ? taches.map(x => `<div class="tache ${x.cls}" data-vt="t-${esc(x.cle)}"><div class="quand num">${esc(x.quand)}<small>${esc(x.sous)}</small></div><div class="quoi"><strong>${esc(x.titre)}</strong><span>${esc(x.detail || '')}</span></div>${x.action}</div>`).join('') : `<div class="calme-box"><strong>Tout est à jour</strong>Aucune commande, date limite ni relevé en attente.</div>`}</div>
-      ${vide ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les produits et les recettes de départ</button></div>` : ''}
+      ${vide && !ESPACE ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les produits et les recettes de départ</button></div>` : ''}
     </section>
     <aside>
       <div class="raccourcis">
@@ -4700,7 +4785,7 @@ const Rappels = {
    Chaque jour, l'appareil du comptoir garde une copie des données (produits, traçabilité, commandes, factures, stocks…)
    dans sa propre mémoire, 14 jours de recul. En cas d'effacement par erreur, on restaure depuis Réglages. */
 const Sauvegardes = {
-  BASE: 'bhva-sauvegardes', GARDE: 14, SANS: ['notifications', 'vocaux'], jours: [],
+  BASE: 'bhva-sauvegardes' + (ESPACE ? '@' + ESPACE : ''), GARDE: 14, SANS: ['notifications', 'vocaux'], jours: [],
   bd() { return new Promise((res, rej) => { const r = indexedDB.open(this.BASE, 1); r.onupgradeneeded = () => r.result.createObjectStore('jours'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async op(mode, fn) { const db = await this.bd(); return new Promise((res, rej) => { const tx = db.transaction('jours', mode); const q = fn(tx.objectStore('jours')); tx.oncomplete = () => { db.close(); res(q ? q.result : undefined); }; tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); }; }); },
   async lister() { try { const cles = (await this.op('readonly', s => s.getAllKeys())) || []; this.jours = cles.map(String).sort().reverse(); } catch (e) { this.jours = []; } return this.jours; },
@@ -4776,6 +4861,7 @@ function apresDemarrage() {
   Acces.ecouter(); setTimeout(() => Acces.declarer(), 4000);
   Sauvegardes.lister(); setTimeout(() => Sauvegardes.quotidienne(), 60000); setInterval(() => Sauvegardes.quotidienne(), 3600000);
   setTimeout(battement, 3000);
+  Comptes.demarrer();
 }
 
 /* ====================================================================================================
@@ -4828,6 +4914,191 @@ document.addEventListener('keydown', e => {
   if (!m.contains(a)) { e.preventDefault(); premier.focus(); }
   else if (e.shiftKey && a === premier) { e.preventDefault(); dernier.focus(); }
   else if (!e.shiftKey && a === dernier) { e.preventDefault(); premier.focus(); }
+});
+
+/* ===================== COMPTES : le compte principal, ou un compte vierge sur cet appareil =====================
+   Le compte principal est la base partagée de la boucherie. Un compte vierge est un espace séparé, gardé dans la mémoire
+   de ce navigateur (voir ESPACE et LS_PRE, en haut du script) : il démarre sans aucune donnée, avec l'assistant de premier
+   lancement, comme chez un nouveau client. Il ne lit ni n'écrit jamais dans la base partagée et n'envoie aucune
+   notification. Il sert à essayer et à présenter le logiciel. L'adresse e-mail saisie identifie le compte ; elle n'est
+   pas encore vérifiée et les données ne quittent pas l'appareil. */
+const Comptes = {
+  MAX: 5,
+  liste() { try { const l = JSON.parse(localStorage.getItem('cbx:espaces') || '[]'); return Array.isArray(l) ? l.filter(x => x && /^[a-z0-9]{4,16}$/.test(x.id || '')) : []; } catch (e) { return []; } },
+  ecrire(l) { try { localStorage.setItem('cbx:espaces', JSON.stringify(l)); return true; } catch (e) { return false; } },
+  nomPrincipal() { try { return localStorage.getItem('cbx:principal') || 'votre compte'; } catch (e) { return 'votre compte'; } },
+  /* change de compte : la page se recharge, chaque compte repart de sa propre mémoire */
+  aller(id) {
+    try { if (id) localStorage.setItem('cbx:espace', id); else localStorage.removeItem('cbx:espace'); }
+    catch (e) { toast('Ce navigateur refuse d\'enregistrer le changement de compte', 'err', 6000); return; }
+    location.hash = '#accueil'; location.reload();
+  },
+  creer() {
+    const l = this.liste();
+    if (l.length >= this.MAX) { toast(`Il y a déjà ${this.MAX} comptes vierges sur cet appareil : supprimez-en un d'abord`, 'err', 6000); return; }
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+    l.push({ id, nom: '', email: '', cree: new Date().toISOString() });
+    if (!this.ecrire(l)) { toast('La mémoire de cet appareil est pleine : impossible de créer le compte', 'err', 6000); return; }
+    this.aller(id);
+  },
+  /* efface tout ce qu'un compte vierge a gardé sur cet appareil (jamais le compte principal : son préfixe est différent) */
+  vider(id) {
+    if (!/^[a-z0-9]{4,16}$/.test(id || '')) return;
+    try { const pre = 'cb@' + id + ':'; const cles = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre)) cles.push(k); } cles.forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    try { indexedDB.deleteDatabase('bhva-sauvegardes@' + id); } catch (e) { }
+  },
+  supprimer(id) { this.vider(id); this.ecrire(this.liste().filter(x => x.id !== id)); if (id === ESPACE) this.aller(''); else render(); },
+  noter(nom, email) { const l = this.liste(); const x = l.find(y => y.id === ESPACE); if (x) { x.nom = nom; x.email = email; this.ecrire(l); } },
+  /* appelé une fois l'appli démarrée */
+  demarrer() {
+    if (window.FORCE_GESTION) return;
+    if (!ESPACE) { try { const n = Store.settings().nom; if (n) localStorage.setItem('cbx:principal', n); } catch (e) { } return; }
+    if (!Store.settings().assistant) Assistant.ouvrir(false);
+  },
+  carte() {
+    if (window.FORCE_GESTION) return '';
+    const l = this.liste(); const s = Store.settings();
+    const jour = x => { const d = String(x.cree || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(d) ? 'créé le ' + fmtDate(d, 'long') : ''; };
+    const ligne = x => `<div class="appareil"><div><div class="nom">${esc(x.nom || 'Compte vierge, pas encore réglé')} ${x.id === ESPACE ? '<span class="pill pill-ok">ouvert</span>' : ''}</div><div class="detail">${esc([x.email, jour(x)].filter(Boolean).join(' · '))}</div></div><div class="row">${x.id === ESPACE ? '' : `<button class="btn btn-sm" data-act="cptouvrir" data-id="${esc(x.id)}">Ouvrir</button>`}<button class="btn btn-sm btn-danger" data-act="cptsuppr" data-id="${esc(x.id)}">Supprimer</button></div></div>`;
+    return `<div class="card card-pad stack" id="carte-comptes" style="margin-bottom:16px"><h2>Comptes</h2>
+      <div class="compte-actuel"><div><div class="nom">${esc(s.nom || (ESPACE ? 'Compte vierge' : 'Compte principal'))}</div><div class="help" style="margin:0">${ESPACE ? `Compte vierge${s.email ? ' · ' + esc(s.email) : ''} · les données restent sur cet appareil` : 'Compte principal · données partagées entre vos appareils'}</div></div>
+        ${ESPACE ? `<button class="btn btn-primary" data-act="cptprincipal">Revenir à ${esc(this.nomPrincipal())}</button>` : ''}</div>
+      <p class="help">Un compte vierge démarre sans aucun produit, avec l'assistant de premier lancement, comme chez un nouveau client. Il sert à essayer et à présenter le logiciel. Il ne touche jamais aux données de ${esc(ESPACE ? this.nomPrincipal() : (s.nom || 'votre commerce'))} et n'envoie aucune notification. Ses données restent sur cet appareil.</p>
+      ${l.length ? `<div>${l.map(ligne).join('')}</div>` : ''}
+      <div class="row"><button class="btn ${ESPACE ? '' : 'btn-primary'}" data-act="cptcreer">${I.plus} Créer un compte vierge</button>${ESPACE ? `<button class="btn" data-act="cptassistant">Relancer l'assistant</button><button class="btn btn-danger" data-act="cptzero">Remettre ce compte à zéro</button>` : ''}</div>
+    </div>`;
+  }
+};
+
+/* ---------- ASSISTANT DE PREMIER LANCEMENT : l'e-mail et le nom du commerce, puis les réglages, pas à pas ---------- */
+const Assistant = {
+  ouvert: false, encore: false, etape: 0, d: null,
+  nb() { return this.encore ? 3 : 4; },
+  defaut() { const s = Store.settings(); const m = s.materiel || {}; return { email: s.email || '', nom: s.nom || '', adresse: s.adresse || '', tel: s.tel || '', societe: s.societe || '', siret: s.siret || '', agrement: s.agrement || '', ecran: m.ecran || '', a4: m.a4 == null ? null : !!m.a4, etiq: m.etiqueteuse == null ? null : !!m.etiqueteuse, depart: 'zero' }; },
+  ouvrir(encore) {
+    if (!ESPACE || this.ouvert) return;
+    this.encore = !!encore; this.d = Object.assign(this.defaut(), encore ? {} : (LS.get('assistant', null) || {}));
+    this.etape = encore ? 0 : Math.max(0, Math.min(this.nb() - 1, Number(LS.get('assistantEtape', 0)) || 0));
+    this.ouvert = true; closeModal();
+    const el = document.createElement('div'); el.className = 'assistant'; el.id = 'assistant'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Premier lancement');
+    document.body.appendChild(el);
+    el.addEventListener('input', e => { const n = e.target.name; if (!n) return; this.d[n] = e.target.value; e.target.removeAttribute('aria-invalid'); const z = $('#err-' + n); if (z) z.classList.remove('vu'); this.garder(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); this.suite(); } });
+    /* le reste de l'écran est mis hors de portée du clavier et des lecteurs d'écran tant que l'assistant est ouvert */
+    this._inertes = Array.from(document.body.children).filter(c => c !== el && !/^(toast-root|overlay-root)$/.test(c.id) && c.tagName !== 'SCRIPT' && !c.inert); this._inertes.forEach(c => { c.inert = true; });
+    document.body.style.overflow = 'hidden'; this.dessiner();
+  },
+  /* un rechargement de la page (mise à jour de l'appli, par exemple) ne fait pas perdre ce qui a été saisi */
+  garder() { if (!this.encore) { LS.set('assistant', this.d); LS.set('assistantEtape', this.etape); } },
+  champ(nom, titre, aide, attrs, avecErreur) { return `<label class="champ"><span>${titre}${aide ? ` <small>${aide}</small>` : ''}</span><input name="${nom}" value="${esc(this.d[nom] || '')}" ${attrs}></label>${avecErreur ? `<div class="erreur" id="err-${nom}" role="alert"></div>` : ''}`; },
+  choix(nom, opts, cls) { return `<div class="choix ${cls || ''}" role="group">${opts.map(([v, t, sous]) => `<button type="button" data-act="aschoix" data-n="${nom}" data-v="${v}" aria-pressed="${String(this.d[nom]) === v}"><b>${t}</b>${sous ? `<small>${sous}</small>` : ''}</button>`).join('')}</div>`; },
+  dessiner() {
+    const el = $('#assistant'); if (!el) return; const e = this.etape; const n = this.nb();
+    const corps = [
+      () => `<h1>${this.encore ? 'Votre compte' : 'Bienvenue. Créons votre compte.'}</h1><p class="lead">Deux informations suffisent pour commencer. Le reste se règle en une minute et se modifie à tout moment dans Réglages.</p>
+        ${this.champ('email', 'Votre adresse e-mail', 'Elle identifie votre compte.', 'type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="vous@exemple.fr"', true)}
+        ${this.champ('nom', 'Nom de votre commerce', 'Il s\'affiche en haut de l\'écran et sur vos documents.', 'type="text" autocomplete="organization" placeholder="Boucherie Dupont"', true)}`,
+      () => `<h1>Votre commerce</h1><p class="lead">Ces coordonnées figurent sur les étiquettes de traçabilité et sur les registres. Vous pouvez laisser vide et compléter plus tard.</p>
+        ${this.champ('adresse', 'Adresse', '', 'type="text" autocomplete="street-address"')}
+        <div class="deux">${this.champ('tel', 'Téléphone', '', 'type="tel" inputmode="tel" autocomplete="tel"')}${this.champ('societe', 'Société', '', 'type="text" placeholder="SAS, EURL…"')}
+        ${this.champ('siret', 'SIRET', '', 'type="text" inputmode="numeric"')}${this.champ('agrement', 'Agrément sanitaire', 'si vous en avez un', 'type="text"')}</div>`,
+      () => `<h1>Votre matériel</h1><p class="lead">Aucun matériel n'est obligatoire : le logiciel fonctionne sur l'appareil que vous avez déjà. Indiquez ce que vous utilisez.</p>
+        <div class="groupe">Sur quel écran travaillez-vous le plus ?</div>${this.choix('ecran', [['tablette', 'Tablette', 'iPad ou autre'], ['tactile', 'Écran tactile', 'posé au comptoir'], ['ordinateur', 'Ordinateur', 'clavier et souris'], ['telephone', 'Téléphone', 'dans la poche']])}
+        <div class="groupe">Une imprimante de bureau, pour les affiches et les étiquettes de prix ?</div>${this.choix('a4', [['true', 'Oui', 'feuilles A4'], ['false', 'Non', 'pas pour l\'instant']], 'ouinon')}
+        <div class="groupe">Une étiqueteuse à rouleau, pour la traçabilité ?</div>${this.choix('etiq', [['true', 'Oui', 'par exemple une Brother, rouleau de 62 mm'], ['false', 'Non', 'pas pour l\'instant']], 'ouinon')}`,
+      () => `<h1>Par où commencer ?</h1><p class="lead">Votre compte est vide. Créez vos produits un par un, ou chargez quelques exemples pour essayer tout de suite.</p>
+        ${this.choix('depart', [['zero', 'Partir de zéro', 'Aucun produit : vous créez les vôtres.'], ['exemple', 'Avec des exemples', 'Une quinzaine de produits et 2 recettes, à supprimer quand vous voulez.']])}`
+    ][e]();
+    const gauche = e > 0 ? `<button type="button" class="btn" data-act="asretour">Retour</button>` : (this.encore ? `<button type="button" class="btn" data-act="asfermer">Annuler</button>` : `<button type="button" class="btn" data-act="asquitter">Revenir à ${esc(Comptes.nomPrincipal())}</button>`);
+    el.innerHTML = `<div class="assistant-carte"><div class="assistant-etapes" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i <= e ? 'fait' : ''}"></i>`).join('')}</div><p class="ou">Étape ${e + 1} sur ${n}</p>${corps}
+      <div class="assistant-pied">${gauche}<button type="button" class="btn btn-primary" data-act="assuite">${e === n - 1 ? (this.encore ? 'Enregistrer' : 'Ouvrir mon compte') : 'Continuer'}</button></div></div>`;
+    el.scrollTop = 0;
+    const premier = el.querySelector('input'); if (premier && !matchMedia('(pointer:coarse)').matches) { try { premier.focus(); } catch (x) { } }
+  },
+  erreur(nom, msg) { const z = $('#err-' + nom); if (z) { z.textContent = msg; z.classList.add('vu'); } const i = $(`#assistant input[name="${nom}"]`); if (i) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'err-' + nom); try { i.focus(); } catch (x) { } } },
+  suite() {
+    const d = this.d; Object.keys(d).forEach(k => { if (typeof d[k] === 'string') d[k] = d[k].trim(); });
+    if (this.etape === 0) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { this.erreur('email', d.email ? 'Cette adresse n\'est pas complète. Exemple : vous@exemple.fr' : 'Indiquez votre adresse e-mail.'); return; }
+      if (d.nom.length < 2) { this.erreur('nom', 'Indiquez le nom de votre commerce.'); return; }
+    }
+    if (this.etape < this.nb() - 1) { this.etape++; this.garder(); this.dessiner(); return; }
+    this.terminer();
+  },
+  retour() { if (this.etape > 0) { this.etape--; this.garder(); this.dessiner(); } },
+  fermer() { const el = $('#assistant'); if (el) el.remove(); (this._inertes || []).forEach(c => { c.inert = false; }); this._inertes = []; this.ouvert = false; document.body.style.overflow = ''; },
+  /* quelques produits du catalogue de départ, pour essayer sans rien saisir */
+  async exemple() {
+    const recs = RECETTES_INIT.filter(r => r.produitId).slice(0, 2); const lies = new Set(recs.map(r => r.produitId));
+    const quota = { viande: 7, fruits: 5, epicerie: 3 }; const pris = [];
+    CATALOGUE.forEach(c => { if (lies.has(c.id)) pris.push(c); else if (quota[c.cat] > 0) { quota[c.cat]--; pris.push(c); } });
+    for (let i = 0; i < pris.length; i++) await Store.set('produits', pris[i].id, Object.assign({}, pris[i], { actif: true, ordre: i, detail: {}, code: '' }));
+    for (const rec of recs) await Store.set('recettes', 'k-' + rec.code, Object.assign({}, rec, { actif: true, cree: new Date().toISOString() }));
+  },
+  async terminer() {
+    if (this._fin) return; this._fin = true;
+    try {
+      const d = this.d; const s = Store.settings(); const email = d.email.toLowerCase(); const premier = !this.encore;
+      await Store.set('reglages', 'boucherie', Object.assign({}, s, { nom: d.nom, email, adresse: d.adresse, tel: d.tel, societe: d.societe, siret: d.siret, agrement: d.agrement, initiales: (!premier && s.initiales) || sigle(d.nom), materiel: { ecran: d.ecran || '', a4: d.a4, etiqueteuse: d.etiq }, assistant: s.assistant || new Date().toISOString() }));
+      if (premier && d.depart === 'exemple' && Store.count('produits') === 0) await this.exemple();
+      Comptes.noter(d.nom, email); LS.del('assistant'); LS.del('assistantEtape');
+      this.fermer(); if (premier) location.hash = '#accueil'; render();
+      toast(premier ? 'Compte ouvert. Suivez les premiers pas.' : 'Compte mis à jour', 'ok', 5000);
+    } finally { this._fin = false; }
+  }
+};
+
+/* ---------- PREMIERS PAS : ce qu'un nouveau compte fait en premier, coché tout seul au fur et à mesure ---------- */
+const PremiersPas = {
+  pas() {
+    const a = n => Store.count(n) > 0;
+    return [
+      { titre: 'Créer votre premier produit', href: '#prix', act: 'ppproduit', fait: a('produits') },
+      { titre: 'Préparer une étiquette de prix', href: '#prix', fait: !!LS.get('pp:etiquette', false) },
+      { titre: 'Relever les températures', href: '#temperatures', fait: a('temperatures') },
+      { titre: 'Enregistrer une commande client', href: '#commandes', fait: a('commandes') },
+      { titre: 'Recevoir une livraison ou fabriquer un lot', href: '#trace', fait: a('receptions') || a('fabrications') }
+    ];
+  },
+  carte() {
+    if (!ESPACE || LS.get('pp:masque', false) || !Store.settings().assistant) return '';
+    const p = this.pas(); const n = p.filter(x => x.fait).length; const fini = n === p.length;
+    return `<section class="pas" aria-label="Premiers pas"><div class="pas-tete"><h2>${fini ? 'Premiers pas terminés' : 'Premiers pas'} · <span class="num">${n}</span> sur ${p.length}</h2><button class="btn btn-sm" data-act="ppmasquer">${fini ? 'Fermer' : 'Masquer'}</button></div>
+      <div class="pas-barre"><i style="width:${Math.round(100 * n / p.length)}%"></i></div>
+      <div class="pas-liste">${p.map((x, i) => `<a href="${x.href}" class="${x.fait ? 'fait' : ''}"${x.act && !x.fait ? ` data-act="${x.act}"` : ''}><span class="rond">${x.fait ? '✓' : i + 1}</span><span>${esc(x.titre)}</span></a>`).join('')}</div></section>`;
+  }
+};
+const _accueilAvantComptes = Views.accueil;
+Views.accueil = function () { return PremiersPas.carte() + _accueilAvantComptes(); };
+/* une étiquette de prix aperçue ou imprimée : le deuxième pas est fait */
+['preview', 'print', 'printdirect', 'printpdf'].forEach(k => { const f = Actions[k]; if (f && ESPACE) Actions[k] = function (el, e) { LS.set('pp:etiquette', true); return f.call(this, el, e); }; });
+/* pas de rechargement automatique (nouvelle version) au milieu de l'assistant */
+{ const calme = MiseAJour.calme; MiseAJour.calme = function () { return !Assistant.ouvert && calme.call(this); }; }
+
+Object.assign(Actions, {
+  /* depuis le compte principal, on prévient : cet écran quitte la boucherie le temps de l'essai */
+  cptcreer: async () => {
+    if (!ESPACE && !(await confirmDialog('Créer un compte vierge sur cet appareil ? Cet écran quittera le compte de la boucherie le temps de l\'essai : il n\'affichera plus ses données ni ses alertes, jusqu\'à ce que vous touchiez « Revenir ». Rien n\'est modifié dans la boucherie.', { ok: 'Créer le compte vierge', title: 'Compte vierge' }))) return;
+    Comptes.creer();
+  },
+  cptouvrir: el => { if (Comptes.liste().some(x => x.id === el.dataset.id)) Comptes.aller(el.dataset.id); },
+  cptprincipal: () => Comptes.aller(''),
+  cptsuppr: async el => {
+    const x = Comptes.liste().find(y => y.id === el.dataset.id); if (!x) return;
+    if (await confirmDialog(`Supprimer le compte vierge « ${x.nom || 'pas encore réglé'} » ? Tout ce qu'il contient sera effacé de cet appareil.`, { danger: true, ok: 'Supprimer' })) Comptes.supprimer(x.id);
+  },
+  cptzero: async () => {
+    if (!ESPACE) return;
+    if (await confirmDialog('Remettre ce compte vierge à zéro ? Ses produits, ses commandes et ses réglages seront effacés de cet appareil, et l\'assistant de premier lancement recommencera.', { danger: true, ok: 'Remettre à zéro' })) { Comptes.vider(ESPACE); Comptes.noter('', ''); Comptes.aller(ESPACE); }
+  },
+  cptassistant: () => Assistant.ouvrir(true),
+  assuite: () => Assistant.suite(),
+  asretour: () => Assistant.retour(),
+  asfermer: () => Assistant.fermer(),
+  asquitter: () => Comptes.aller(''),
+  aschoix: el => { const n = el.dataset.n, v = el.dataset.v; Assistant.d[n] = (n === 'a4' || n === 'etiq') ? v === 'true' : v; Assistant.garder(); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
+  ppproduit: () => { location.hash = '#prix'; setTimeout(() => { if (currentRoute() === 'prix' && !_modal) Actions.newp(); }, 450); },
+  ppmasquer: () => { LS.set('pp:masque', true); render(); }
 });
 </script>
 </body>
