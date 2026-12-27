@@ -768,17 +768,17 @@ html.sans-anim{--t-rapide:0ms;--t-base:0ms;--t-lent:0ms}
 @media (prefers-reduced-motion:reduce){:root{--t-rapide:0ms;--t-base:0ms;--t-lent:0ms}}
 
 /* ---------- tout ce qui se touche réagit sous le doigt ---------- */
-.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod-card,.chiffre,.mode-pill,.pave button,.temp-ctl button,.check{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod,.chiffre,.mode-pill,.pave button,.temp-ctl button,.check{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
 .btn,.icon-btn,.chip,.nav a,.home-btn,.bell,.seg button,.tabs button,.tile,.pave button{user-select:none;-webkit-user-select:none}
-.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod-card,.chiffre,.pave button{transition:transform var(--t-rapide) var(--e-std),background-color var(--t-base) var(--e-std),border-color var(--t-base) var(--e-std),color var(--t-base) var(--e-std),box-shadow var(--t-base) var(--e-std),opacity var(--t-base) var(--e-std)}
+.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod,.chiffre,.pave button{transition:transform var(--t-rapide) var(--e-std),background-color var(--t-base) var(--e-std),border-color var(--t-base) var(--e-std),color var(--t-base) var(--e-std),box-shadow var(--t-base) var(--e-std),opacity var(--t-base) var(--e-std)}
 .btn:active,.chip:active,.seg button:active,.tabs button:active,.home-btn:active,.pave button:active{transform:scale(.96)}
 .icon-btn:active,.bell:active{transform:scale(.9)}
-.tile:active,.prod-card:active,.chiffre:active,.nav a:active{transform:scale(.975)}
+.tile:active,.prod:active,.chiffre:active,.nav a:active{transform:scale(.975)}
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 /* action en cours (enregistrement, impression) : le bouton le montre et ne se déclenche pas deux fois */
 [data-occupe]{opacity:.6;pointer-events:none;cursor:progress}
 @media (hover:hover){
-  .tile:hover,.chiffre:hover,.prod-card:hover{border-color:var(--accent)}
+  .tile:hover,.chiffre:hover,.prod:hover{border-color:var(--accent)}
   .btn-primary:hover{filter:brightness(1.08)}
   .table tbody tr:hover{background:var(--surface-2)}
   body.poste .nav a:not(.active):hover{background:rgba(255,255,255,.12);color:#fff}
@@ -869,6 +869,24 @@ body.poste .card-pad{padding:20px 22px}
 body.poste .tache{transition:border-color var(--t-lent) var(--e-std)}
 body.poste .bon{box-shadow:0 1px 0 rgba(20,18,16,.05),0 6px 14px -10px rgba(20,18,16,.35)}
 body.poste .afaire,body.poste .tringle-col{contain:layout}
+
+/* ===================== ZONES TACTILES (nuit du 27/12, mission 3) =====================
+   Sur Affichage des prix, Évolution des prix, Recettes et Stocks (et leurs fenêtres), tout ce qui se touche fait au moins
+   44 × 44 px : utilisable avec des gants ou les doigts mouillés. Quand c'est possible, c'est la zone sensible qui
+   grandit, pas le dessin. Les autres rubriques ne sont pas modifiées. */
+body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) .btn-sm{min-height:44px;min-width:44px}
+body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) .chip{min-height:44px}
+body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) :is(.input,select,textarea){min-height:44px}
+body[data-route="stocks"] input[data-on="stmin"]{min-height:44px!important}
+body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) .check{min-height:44px}
+body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) input[type="checkbox"]{width:24px;height:24px;flex:none}
+/* le petit crayon des fiches produit et la pastille de couleur de la file : même dessin, zone sensible de 44 px */
+body[data-route="prix"] .prod .edit::after{content:"";position:absolute;top:-8px;left:-8px;right:-8px;bottom:-8px}
+body[data-route="prix"] .queue-item .sw{position:relative}
+body[data-route="prix"] .queue-item .sw::after{content:"";position:absolute;top:-16px;left:-16px;right:-16px;bottom:-16px}
+body[data-route="prix"] .qty-ctl button{width:44px;height:44px}
+body[data-route="prix"] .queue-item{min-height:56px}
+body[data-route="prix"] .format-grid{grid-template-columns:repeat(5,minmax(44px,1fr))}
 </style>
 
 </head>
@@ -4032,7 +4050,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'd3539c1d63';
+const APP_VERSION = 'ad569c19a7';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4502,7 +4520,7 @@ const Acces = {
 const Poste = {
   actif: false, mq: window.matchMedia('(min-width:1500px) and (min-height:760px)'),
   voulu() { return this.mq.matches && !window.FORCE_GESTION && LS.get('poste', true) !== false; },
-  appliquer(route) { this.actif = this.voulu() && route !== 'gestion'; document.body.classList.toggle('poste', this.actif); },
+  appliquer(route) { this.actif = this.voulu() && route !== 'gestion'; document.body.classList.toggle('poste', this.actif); document.body.dataset.route = route; },
   horloge() {
     let h = $('#horloge'); const pill = $('#mode-pill'); if (!pill) return;
     if (!h) { h = document.createElement('div'); h.id = 'horloge'; h.className = 'horloge'; pill.parentNode.insertBefore(h, pill); }
