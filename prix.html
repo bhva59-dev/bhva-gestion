@@ -499,34 +499,11 @@ body.is-home .home-btn,body.gestion-mode .home-btn{display:none}
 .btn-xl svg{width:22px;height:22px}
 .input,.select,select{min-height:48px;font-size:1.02rem}
 .chip{min-height:42px;font-size:.98rem;padding:0 16px}
-.home-top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;padding:6px 0 14px}
-.home-top h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2rem,4vw,2.8rem);letter-spacing:.01em;text-transform:uppercase;margin:0}
-.home-summary{display:flex;flex-wrap:wrap;gap:8px}
-.sum{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:600;font-size:.95rem;min-height:44px}
-.sum b{font-size:1.25rem}
-.sum.alert{background:#fff3cd;border-color:#f3c200}
-.quick{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:14px}
-.tiles.small{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.tile{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;background:var(--surface);border:2px solid var(--line);border-radius:18px;text-decoration:none;color:inherit;min-height:160px;box-shadow:0 2px 0 rgba(0,0,0,.04);transition:transform .08s,border-color .12s}
-.tile:active{transform:scale(.98)}
-.tile.sm{min-height:112px;padding:16px}
-.tile .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:4px}
-.tile .ico svg{width:28px;height:28px}
-.tile.sm .ico{width:40px;height:40px;border-radius:10px}.tile.sm .ico svg{width:22px;height:22px}
-.tile .t{font-size:1.35rem;font-weight:800;line-height:1.1}
-.tile.sm .t{font-size:1.05rem}
-.tile .n{font-size:2.3rem;font-weight:800;line-height:1;position:absolute;right:20px;top:18px;color:var(--fg-2)}
-.tile.sm .n{font-size:1.5rem;right:16px;top:14px}
-.tile .k{font-size:.92rem;color:var(--fg-2);margin-top:auto}
-.tile.alert{border-color:#f3c200;background:#fffbe6}
-.tile.alert .n{color:#b42318}
 .prod-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .pcard{min-height:120px}
 .format-btn,.bg-opt{min-height:60px}
 .check input[type=checkbox],.check input[type=radio]{width:24px;height:24px}
-@media(min-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}.tiles.small{grid-template-columns:repeat(4,1fr)}.tile{min-height:180px}}
-@media(max-width:600px){html{font-size:16px}.tiles{grid-template-columns:repeat(2,1fr)}.tile{min-height:140px;padding:16px}.tile .t{font-size:1.1rem}.tile .n{font-size:1.8rem}.btn-xl{min-height:56px;font-size:1.02rem}}
+@media(max-width:600px){html{font-size:16px}.btn-xl{min-height:56px;font-size:1.02rem}}
 
 /* ===== modules : gros onglets, grosses lignes ===== */
 .page-head{margin-bottom:14px}
@@ -699,37 +676,124 @@ body.poste .sound-hint{left:calc(50% + var(--rail) / 2);font-size:1.05rem;paddin
 body.poste #horloge-faussee{left:var(--rail)}
 body.poste .stats.kpi .v{font-size:2rem}
 
-/* ---------- Ma journée (poste) : ce qu'il y a à faire à gauche, les raccourcis et les chiffres à droite ---------- */
-.jour{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(420px,1fr);gap:28px;align-items:start}
-.jour h2{font-size:1.5rem;margin:0 0 14px;display:flex;align-items:baseline;gap:12px}
-.jour h2 .num{font-family:var(--font-display);font-weight:400;font-size:2.2rem;line-height:1;color:var(--accent)}
-.jour h2.calme .num{color:var(--ok)}
-.afaire{display:flex;flex-direction:column;gap:10px}
-.tache{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:86px;padding:12px 14px 12px 0;background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--line-strong);border-radius:6px 14px 14px 6px;color:inherit;text-decoration:none}
-.tache.urgent{border-left-color:var(--crit)}
-.tache.bientot{border-left-color:#f3c200}
-.tache.info{border-left-color:var(--accent)}
-.tache .quand{font-family:var(--font-display);font-size:1.9rem;line-height:1;text-align:center;font-variant-numeric:tabular-nums;padding-left:10px;min-width:0;overflow:hidden;white-space:nowrap}.tache .quand small{white-space:normal}
-.tache .quand small{display:block;font-family:var(--font-ui);font-size:.74rem;font-weight:600;color:var(--fg-2);margin-top:5px;line-height:1.1}
-.tache.urgent .quand{color:var(--crit)}
-.tache .quoi{min-width:0}
-.tache .quoi strong{display:block;font-size:1.16rem;line-height:1.2}
-.tache .quoi span{display:block;color:var(--fg-2);font-size:.98rem;line-height:1.3;margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tache .btn{min-width:148px}
-.calme-box{padding:46px 24px;text-align:center;background:var(--surface);border:1px dashed var(--line-strong);border-radius:14px;color:var(--fg-2);font-size:1.1rem}
-.calme-box strong{display:block;color:var(--fg);font-size:1.35rem;margin-bottom:6px}
-.raccourcis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
-body.poste .raccourcis .btn{min-height:92px;font-size:1.14rem;justify-content:flex-start;padding:0 22px;gap:14px;text-align:left;line-height:1.2}
-body.poste .raccourcis .btn svg{width:30px;height:30px;flex:none}
+/* ---------- Ma journée : la boutique en 3D, ce qu'il y a à faire, la frise des commandes ----------
+   Bleu = le froid (le plan). Blanc = le travail (à faire, commandes). Orange = une salle hors de sa plage, et rien d'autre. */
+.maison{--bleu:#163bdc;--encre:#0d1536;--gris:#4c5677;--trait:#d5dbee;--pale:#e6ebfb;--fond:#ffffff;--chaud:#c23f06;--vert:#1f7a3f;--rouge:#c21f2b;--chiffres:'Barlow Condensed','Arial Narrow',sans-serif;color:var(--encre);background:var(--fond);font-variant-numeric:tabular-nums;font-size:18px;line-height:1.3}
+.maison h2{margin:0;font-size:26px;font-weight:700;line-height:1.15;text-wrap:balance}
+.maison h2 .num{color:var(--gris);font-weight:500;margin-left:4px}
+.maison .rien{margin:0;padding:16px 0;color:var(--gris)}
+.maison .btn{min-height:50px;padding:0 14px;border:2px solid var(--trait);border-radius:4px;background:var(--fond);color:var(--encre);font-size:17px;font-weight:700;white-space:nowrap}
+.maison .tete{display:flex}.maison .tete .btn{border-color:var(--pale);background:var(--pale);color:var(--bleu);gap:8px}.maison .tete .btn svg{width:18px;height:18px}
+.maison .tete a,.maison .suite{color:var(--bleu);font-weight:600}
+/* le plan */
+.maison .plan{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#163bdc;color:#fff}
+.maison .titre{padding:18px 22px 0}.maison .titre h1{margin:0;font-size:30px;font-weight:700;line-height:1.1}.maison .titre span{display:block;margin-top:3px;font-size:17px;font-weight:500}.maison .titre span::first-letter{text-transform:uppercase}
+.maison .scene{position:relative;flex:1;min-height:0;padding:14px 20px}
+.maison .vide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;margin:0;padding:22px 26px;background:#fff;color:#0d1536;border-radius:5px;text-align:center}
+.plan3d{display:block;width:100%;height:100%;overflow:visible}
+.plan3d polygon{stroke:#fff;stroke-width:2.1;stroke-linejoin:round;fill:#fff}
+.plan3d .sol{fill:#1230b8}.plan3d .dalle{fill:#0f2ba8}.plan3d .dalle.ombre{fill:#0c2289}.plan3d .carreaux{fill:none;stroke:#fff;stroke-opacity:.13}
+.plan3d .fa{fill-opacity:.16}.plan3d .fc{fill-opacity:.07}.plan3d .fh{fill-opacity:.34}
+.plan3d .fa.hors{fill:#e04e12;fill-opacity:1}.plan3d .fc.hors{fill:#b83c08;fill-opacity:1}.plan3d .fh.hors{fill:#ff6a2b;fill-opacity:1}
+.plan3d .fa.vieux,.plan3d .fc.vieux,.plan3d .fh.vieux{fill-opacity:.03;stroke-dasharray:7 6;stroke-opacity:.75}
+.plan3d .plateau{fill-opacity:.42;stroke-width:1.2}.plan3d .verre{fill-opacity:.14}.plan3d .verre.haut{fill-opacity:.28}.plan3d .porte{fill-opacity:.18;stroke-width:1.8}
+.plan3d .poignee{stroke:#fff;stroke-width:4;stroke-linecap:round}.plan3d .rappel{stroke:#fff;stroke-width:2}.plan3d .borne{fill:#fff}.plan3d .carton{fill:#fff}
+.plan3d .piece{outline:none}.plan3d .piece:focus-visible polygon{stroke:#ffd60a;stroke-width:4}
+.plan3d text{fill:#fff;font-family:var(--font-ui)}
+.plan3d .nom{font-size:22px;font-weight:600}.plan3d .deg{font-size:74px;font-weight:500;font-family:var(--chiffres)}.plan3d .sous{font-size:18px;font-weight:500}
+.plan3d .hors text{fill:#c23f06}.plan3d .hors .nom{font-size:23px;font-weight:700}.plan3d .hors .deg{font-size:92px}.plan3d .hors .sous{font-size:19px;font-weight:600}
+.plan3d .vieux .deg{fill-opacity:.65}
+.plan3d .pouls{fill:none;stroke:#fff;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:pouls 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes pouls{from{transform:scale(1);opacity:1}70%,to{transform:scale(3.4);opacity:0}}
+html.sans-anim .plan3d .pouls{animation:none;opacity:0}
+/* à faire */
+.maison .faire{display:flex;flex-direction:column;min-width:0;min-height:0;padding:26px 30px 24px}
+.maison .faire>h2{padding-bottom:14px}
+.maison .faire .notice{margin-bottom:12px}
+.maison .liste{border-top:1px solid var(--trait)}
+.maison .afaire{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--trait)}
+.maison .afaire strong{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.maison .afaire span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:17px;color:var(--gris);overflow-wrap:anywhere}
+.maison .chaude strong{color:var(--chaud)}.maison .chaude .btn{border-color:#c23f06;background:#c23f06;color:#fff}.maison .grave strong{color:var(--rouge)}
+.maison .gestes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:16px;margin-top:auto}
+.maison .gestes>*{display:flex;align-items:center;gap:13px;min-height:74px;padding:8px 15px;border:0;border-radius:4px;background:var(--pale);color:var(--bleu);font:700 19px/1.15 var(--font-ui);text-align:left;text-decoration:none;cursor:pointer}
+.maison .gestes svg{width:29px;height:29px;flex:none}
+.maison .sommes{display:flex;justify-content:space-between;gap:16px;margin-top:18px}
+.maison .sommes a{color:inherit;text-decoration:none}.maison .sommes b{display:block;font:700 33px/1 var(--chiffres);white-space:nowrap}.maison .sommes span{display:block;margin-top:4px;font-size:16px;color:var(--gris)}
+/* la frise */
+.maison .frise{display:grid;grid-template-columns:172px minmax(0,1fr);gap:0 22px;padding:14px 34px 0;border-top:2px solid var(--trait);min-width:0}
+.maison .frise .tete{flex-direction:column;align-items:flex-start;gap:12px}.maison .frise .tete a{font-size:17px}
+.maison .piste{--ch:82px;--pas:90px;--bas:190px;position:relative;height:calc(var(--bas) + 72px);min-width:0}
+.maison .piste.serree{--ch:40px;--pas:46px}
+.maison .piste .rien{position:absolute;left:0;top:64px}
+.maison .bande{position:absolute;left:0;right:0;top:var(--bas);height:38px;background:var(--pale)}
+.maison .bande::before,.maison .bande::after{content:"";position:absolute;top:0;bottom:0;width:34px;background:inherit}.maison .bande::after{left:100%}.maison .bande::before{right:100%;width:228px;background:#0d1536}
+.maison .bande i{position:absolute;left:0;top:0;bottom:0;width:var(--x);background:#0d1536}
+.maison .bande span{position:absolute;top:0;height:38px;padding-left:8px;border-left:1.5px solid #8b98c6;font-size:17px;font-weight:600;line-height:38px;white-space:nowrap}.maison .bande .av{color:#fff;border-color:#4a5684}
+.maison .cours{position:absolute;z-index:3;top:var(--bas);left:var(--x);transform:translateX(-100%);height:38px;padding:0 11px;background:#163bdc;color:#fff;font-size:19px;line-height:38px;border-right:3px solid var(--encre)}
+.maison .tige{position:absolute;z-index:1;width:3px;margin-left:-1.5px;top:calc(var(--k) * var(--pas) + var(--ch) - 6px);height:calc(var(--bas) - var(--k) * var(--pas) - var(--ch) + 6px);background:var(--c)}
+.maison .tige::after{content:"";position:absolute;left:-5.5px;bottom:-7px;width:14px;height:14px;border-radius:50%;background:var(--c);z-index:2}
+.maison .tige,.maison .carte,.maison .ligne{--c:var(--bleu)}.maison .faite{--c:#9aa5c6}.maison .prete{--c:var(--vert)}.maison .retard{--c:var(--rouge)}
+.maison .carte{position:absolute;z-index:2;top:calc(var(--k) * var(--pas));height:var(--ch);margin-left:-1.5px;display:flex;align-items:center;gap:10px;padding:0 11px 0 0;background:var(--fond);border:2px solid var(--c);border-radius:0 4px 4px 4px;overflow:hidden}
+.maison .carte .btn{min-height:50px;padding:0 12px;border-color:var(--c);color:var(--c);flex:none}
+.maison .qui{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 0 0 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.maison .carte .qui>span{display:flex;align-items:baseline;gap:9px;min-width:0}.maison .carte b{font:700 30px/1 var(--chiffres)}
+.maison .carte strong{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.maison .carte small{font-size:16px;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.maison .carte em{font-style:normal;font-size:17px;font-weight:600;color:var(--gris)}
+.maison .carte.faite{color:var(--gris)}
+.maison .carte.suivante{background:#163bdc;border-color:#163bdc;color:#fff}.maison .carte.suivante small{color:#fff}.maison .carte.suivante .btn{background:#fff;border-color:#fff;color:#163bdc}
+.maison .carte.serre{gap:8px;padding:0 10px;font:inherit;color:var(--encre);text-align:left;text-decoration:none;cursor:pointer}.maison .carte.serre b{font-size:23px}.maison .carte.serre strong{font-size:17px}.maison .carte.serre.faite{color:var(--gris)}.maison .carte.serre.suivante{color:#fff}.maison .carte.retard b{color:var(--rouge)}
+.maison .chaud{position:absolute;top:calc(var(--bas) + 38px);right:calc(100% - var(--x));height:9px;background:#ff6a2b}
+.maison .fait{position:absolute;top:calc(var(--bas) + 48px);font-size:16px;color:var(--gris);white-space:nowrap}.maison .fait.alerte{color:var(--chaud);font-weight:700}
+/* les commandes en liste (téléphone, tablette debout) */
+.maison .prochaines{padding:22px 22px 20px;border-bottom:2px solid var(--trait)}
+.maison .prochaines .tete{justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px}
+.maison .ligne{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--trait)}
+.maison .ligne .h b{display:block;font:700 38px/1 var(--chiffres);color:var(--c)}.maison .ligne .h small{display:block;margin-top:2px;font-size:15px;color:var(--gris);white-space:nowrap}
+.maison .ligne .qui{padding:0}.maison .ligne .qui strong{font-size:20px}.maison .ligne .qui small{font-size:17px;color:var(--gris);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.maison .ligne .btn{min-width:98px;border-color:var(--c);color:var(--c)}.maison .ligne.suivante .btn{background:#163bdc;border-color:#163bdc;color:#fff}.maison .retard .h small{color:var(--rouge);font-weight:700}
+.maison .suite{display:inline-block;padding:12px 0 4px}
+/* les températures en clair sous le plan (téléphone : le dessin est trop petit pour porter les chiffres) */
+.maison .temps{list-style:none;margin:0;padding:0 16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}
+.maison .temps a{display:block;height:100%;padding:10px 0;border-top:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none}
+.maison .temps span,.maison .temps small{display:block;font-size:15px;line-height:1.25}.maison .temps span{font-weight:600}.maison .temps b{display:block;font:500 44px/1 var(--chiffres);margin:3px 0}
+.maison .temps .hors{padding:10px 12px;border:0;border-radius:4px;background:#fff;color:#c23f06}.maison .temps .hors small{font-weight:600}.maison .temps .vieux b{opacity:.65}
+/* tablette et téléphone : toutes les rubriques, en bas de page */
+.rubriques{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px;margin-top:2px;background:#0d1b4c;padding:14px}
+.rubriques a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:10px 6px;border-radius:4px;color:#fff;text-align:center;text-decoration:none;font-size:16px;font-weight:600;line-height:1.15}
+.rubriques svg{width:28px;height:28px}.rubriques em{position:absolute;top:8px;left:calc(50% + 14px);min-width:24px;padding:1px 6px;border-radius:12px;background:#ffd60a;color:#111;font-style:normal;font-size:15px;font-weight:800}
+.rubriques a:active{background:rgba(255,255,255,.16)}
+body.is-home:not(.gestion-mode) .page{max-width:none;padding:0}
+body.is-home:not(.gestion-mode) .page>.pas{margin:16px}
+@media (min-width:1000px){
+  .maison{display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,31.3vw,600px);grid-template-rows:minmax(0,1fr) auto}
+  .maison .frise{grid-column:1/-1}
+  body:not(.poste) .maison .scene{height:560px;flex:none}
+  body:not(.poste) .maison .faire{position:relative}
+}
+@media (max-width:999px){.maison .scene{height:min(62vw,560px);flex:none}.maison .faire{padding:22px 22px 20px}}
+@media (max-width:699px){.maison .scene{height:56vw;padding:10px 14px}.maison .prochaines,.maison .faire{padding-left:16px;padding-right:16px}.maison .ligne{grid-template-columns:82px minmax(0,1fr) auto;gap:10px}.maison .ligne .h small{font-size:14px}.maison .ligne .h b{font-size:33px}.maison .ligne .btn{min-width:84px;padding:0 10px}.maison .afaire{grid-template-columns:minmax(0,1fr) auto}.maison .gestes>*{font-size:17px;padding:8px 12px;gap:10px}.maison .sommes b{font-size:28px}.maison .sommes span{font-size:15px}.rubriques{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* poste de travail : tout tient dans l'écran, seule la liste « À faire » défile */
+body.poste.is-home .page{padding:var(--barre) 0 0;min-height:100vh}
+body.poste .maison{height:calc(100vh - var(--barre))}
+body.poste .maison .titre{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+body.poste .maison .btn{min-height:50px;padding:0 14px;font-size:17px;border-radius:4px}
+body.poste .maison .liste{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.poste .pas+.maison{height:auto;min-height:760px}
+@media (min-width:1000px) and (max-height:940px){
+  .maison .piste{--ch:66px;--pas:72px;--bas:152px}.maison .piste.serree{--ch:33px;--pas:37px}
+  .maison .carte b{font-size:26px}.maison .carte.serre b{font-size:20px}.maison .carte.serre strong{font-size:16px}.maison .frise{padding-top:12px}.maison .frise .tete{gap:8px}.maison .frise h2{font-size:22px}
+  .maison .faire{padding-top:18px;padding-bottom:16px}.maison .faire>h2{padding-bottom:10px}.maison .gestes{padding-top:12px;gap:8px}.maison .gestes>*{min-height:56px;font-size:17px}.maison .gestes svg{width:24px;height:24px}.maison .sommes{margin-top:12px}.maison .sommes b{font-size:28px}
+}
+@media (min-width:1000px) and (max-height:840px){.maison .sommes{display:none}.maison .gestes>*{min-height:50px}}
+/* le rappel de la sonnerie se met dans la barre du haut : en bas il cacherait la frise */
+@media (min-width:1000px){body.is-home:not(.poste) .sound-hint{left:58%;top:calc(9px + env(safe-area-inset-top,0px));bottom:auto;max-width:44vw;padding:6px 18px;min-height:46px;font-size:.92rem;line-height:1.15;background:#ffd60a;color:#111;box-shadow:none}}
+body.poste.is-home .sound-hint{left:63%;top:12px;bottom:auto;min-height:52px;max-width:36vw;padding:6px 20px;font-size:.95rem;line-height:1.15;background:#ffd60a;color:#111;box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .maison{--encre:#eef1fb;--gris:#a9b2d0;--trait:#2c365e;--pale:#1b2550;--fond:#0f1530;--chaud:#ff8a52;--vert:#4cc27a;--rouge:#ff7a83}:root:not([data-theme="light"]) .maison .tete .btn,:root:not([data-theme="light"]) .maison .tete a,:root:not([data-theme="light"]) .maison .suite,:root:not([data-theme="light"]) .maison .gestes>*{color:#b9c8ff}:root:not([data-theme="light"]) .maison .carte,:root:not([data-theme="light"]) .maison .tige,:root:not([data-theme="light"]) .maison .ligne{--c:#8ea6ff}:root:not([data-theme="light"]) .maison .faite{--c:#5f6a92}:root:not([data-theme="light"]) .maison .prete{--c:#4cc27a}:root:not([data-theme="light"]) .maison .retard{--c:var(--rouge)}}
+/* réglages communs aux autres pages du poste */
 body.poste .toolbar .btn{white-space:nowrap;flex:0 0 auto}
 body.poste .temp-list,body.poste .temp-card{max-width:1180px}
-.chiffres{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.chiffre{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;min-height:112px}
-.chiffre b{font-family:var(--font-display);font-weight:400;font-size:2.1rem;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chiffre span{font-weight:700;font-size:1rem}
-.chiffre small{color:var(--fg-2);font-size:.9rem;line-height:1.25}
-.chiffre.alerte{border-color:#f3c200;background:#fffbe6}
-.chiffre.alerte b{color:#b42318}
 
 /* ---------- Commandes (poste) : la tringle à bons — une colonne par étape, un bon par commande ---------- */
 .tringle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
@@ -821,7 +885,7 @@ body:has(.alarm) .clavier{display:none}   /* l'alerte jaune passe devant tout */
 /* état de la connexion dans la pastille du haut */
 .mode-pill.horsligne{background:#ffd60a;color:#111;animation:none}
 @media (prefers-reduced-motion:reduce){.mode-pill.nosync,.alarm,.alarm-ico svg,.voice-btn.rec{animation:none}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chiffre.alerte{background:#3c2a10;border-color:#b8860b}:root:not([data-theme="light"]) .appareil.demande{background:#3c2a10}:root:not([data-theme="light"]) .bon::before{background:radial-gradient(circle at 9px 0,var(--bg) 6px,transparent 6.5px) 0 0/18px 9px repeat-x}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .appareil.demande{background:#3c2a10}:root:not([data-theme="light"]) .bon::before{background:radial-gradient(circle at 9px 0,var(--bg) 6px,transparent 6.5px) 0 0/18px 9px repeat-x}}
 
 /* ===================== FLUIDITÉ ET FINITIONS (version 3) =====================
    Règles suivies : mêmes durées partout, on ralentit en arrivant et on accélère en partant, chaque chose qu'on
@@ -832,23 +896,23 @@ html.sans-anim{--t-rapide:0ms;--t-base:0ms;--t-lent:0ms}
 @media (prefers-reduced-motion:reduce){:root{--t-rapide:0ms;--t-base:0ms;--t-lent:0ms}}
 
 /* ---------- tout ce qui se touche réagit sous le doigt ---------- */
-.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod,.chiffre,.mode-pill,.pave button,.temp-ctl button,.check{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
-.btn,.icon-btn,.chip,.nav a,.home-btn,.bell,.seg button,.tabs button,.tile,.pave button{user-select:none;-webkit-user-select:none}
-.btn,.icon-btn,.chip,.tile,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod,.chiffre,.pave button{transition:transform var(--t-rapide) var(--e-std),background-color var(--t-base) var(--e-std),border-color var(--t-base) var(--e-std),color var(--t-base) var(--e-std),box-shadow var(--t-base) var(--e-std),opacity var(--t-base) var(--e-std)}
+.btn,.icon-btn,.chip,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod,.gestes>*,.rubriques a,.mode-pill,.pave button,.temp-ctl button,.check{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+.btn,.icon-btn,.chip,.nav a,.home-btn,.bell,.seg button,.tabs button,.gestes>*,.rubriques a,.pave button{user-select:none;-webkit-user-select:none}
+.btn,.icon-btn,.chip,.nav a,.home-btn,.bell,.seg button,.tabs button,.prod,.gestes>*,.pave button{transition:transform var(--t-rapide) var(--e-std),background-color var(--t-base) var(--e-std),border-color var(--t-base) var(--e-std),color var(--t-base) var(--e-std),box-shadow var(--t-base) var(--e-std),opacity var(--t-base) var(--e-std)}
 .btn:active,.chip:active,.seg button:active,.tabs button:active,.home-btn:active,.pave button:active{transform:scale(.96)}
 .icon-btn:active,.bell:active{transform:scale(.9)}
-.tile:active,.prod:active,.chiffre:active,.nav a:active{transform:scale(.975)}
+.prod:active,.gestes>*:active,.nav a:active{transform:scale(.975)}
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 /* action en cours (enregistrement, impression) : le bouton le montre et ne se déclenche pas deux fois */
 [data-occupe]{opacity:.6;pointer-events:none;cursor:progress}
 @media (hover:hover){
-  .tile:hover,.chiffre:hover,.prod:hover{border-color:var(--accent)}
+  .prod:hover{border-color:var(--accent)}
   .btn-primary:hover{filter:brightness(1.08)}
   .table tbody tr:hover{background:var(--surface-2)}
   body.poste .nav a:not(.active):hover{background:rgba(255,255,255,.12);color:#fff}
 }
 .input,select,textarea{transition:border-color var(--t-base) var(--e-std),box-shadow var(--t-base) var(--e-std)}
-.temp-row,.bon,.tache,.order,.card{transition:border-color var(--t-lent) var(--e-std),background-color var(--t-lent) var(--e-std)}
+.temp-row,.bon,.order,.card{transition:border-color var(--t-lent) var(--e-std),background-color var(--t-lent) var(--e-std)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 body.poste .nav a:focus-visible,.masthead :focus-visible{outline-color:#ffd60a}
 
@@ -904,10 +968,10 @@ html.sans-anim .overlay,html.sans-anim .overlay .modal,html.sans-anim .toast,htm
 /* ---------- finitions générales ---------- */
 html{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-.page-head h1,.jour h2,.tringle-col>h2{text-wrap:balance}
-.lead,.help,.tache .quoi span{text-wrap:pretty}
+.page-head h1,.tringle-col>h2{text-wrap:balance}
+.lead,.help{text-wrap:pretty}
 .card{box-shadow:none}
-.num,.table td.num,.chiffre b,.tache .quand,.bon .heure{font-variant-numeric:tabular-nums}
+.num,.table td.num,.bon .heure{font-variant-numeric:tabular-nums}
 
 /* ---------- poste de travail : disposition ---------- */
 /* le titre de la page et ses boutons restent en haut quand on fait défiler une longue liste */
@@ -938,9 +1002,8 @@ body.poste .temp-row{min-height:92px;padding:14px 20px}
 /* tableaux et listes : lignes plus hautes, plus lisibles debout derrière le comptoir */
 body.poste .table th{font-size:.82rem;letter-spacing:.04em}
 body.poste .card-pad{padding:20px 22px}
-body.poste .tache{transition:border-color var(--t-lent) var(--e-std)}
 body.poste .bon{box-shadow:0 1px 0 rgba(20,18,16,.05),0 6px 14px -10px rgba(20,18,16,.35)}
-body.poste .afaire,body.poste .tringle-col{contain:layout}
+body.poste .tringle-col{contain:layout}
 
 /* ===================== ZONES TACTILES (nuit du 27/12, mission 3) =====================
    Sur Affichage des prix, Évolution des prix, Recettes et Stocks (et leurs fenêtres), tout ce qui se touche fait au moins
@@ -1495,71 +1558,6 @@ async function logJournal(entry) {
   const entries = (doc.entries || []).concat([Object.assign({ t: nowTime() }, entry)]).slice(-400);
   await Store.set('journal', day, { entries, date: day });
 }
-/* ===================== accueil : Ma journée ===================== */
-Views.accueil = function () {
-  const s = Store.settings(); const t = todayStr(); const b = navBadges();
-  const nbProd = Store.count('produits');
-  const cmds = Store.all('commandes').filter(c => c.date === t && c.statut !== 'retiree' && c.statut !== 'annulee').sort((a, b2) => (a.heure || '').localeCompare(b2.heure || ''));
-  const dlcs = dlcItems().filter(x => !x.traite && x.jours <= 1);
-  const factDue = b.factures || 0; const stockLow = b.stocks || 0;
-  const factAPayer = Store.all('factures').filter(f => f.type === 'facture' && !f.ecarte && f.statut !== 'payee'); const factMontant = factAPayer.reduce((a, f) => a + (num(f.ttc) || 0), 0);
-  const factRelier = Store.all('factures').reduce((a, f) => a + aRelier(f), 0);
-  const enStock = Store.all('stock').filter(x => num(x.qte) > 0); const valStock = enStock.reduce((a, x) => a + (num(x.achatHT) != null ? num(x.qte) * num(x.achatHT) : 0), 0);
-  const v7 = Store.all('ventes').filter(v => (v.date || '') >= addDays(t, -6)); const marge7 = v7.reduce((a, v) => a + (num(v.margeHT) || 0), 0); const ca7 = v7.reduce((a, v) => a + (num(v.caTTC) || 0), 0);
-  const lots = Store.all('fabrications').filter(f => f.date === t).length;
-  const since7 = new Date(Date.now() - 7 * 86400000).toISOString();
-  const tempDone = ['matin', 'soir'].filter(m => releveFait(t, m)).length; const tempHors = Sondes.horsPlage().length;
-  const priceChanges = Store.all('produits').flatMap(p => (p.historique || []).filter(h => h.t >= since7).map(h => ({ p, h }))).sort((a, b) => b.h.t.localeCompare(a.h.t));
-  const recs = Store.all('receptions').filter(r => r.date >= addDays(t, -2)).sort((a, b2) => b2.date.localeCompare(a.date)).slice(0, 5);
-  const journal = Store.all('journal').sort((a, b2) => b2.date.localeCompare(a.date)).slice(0, 2).flatMap(d => (d.entries || []).slice(-4).reverse().map(e => Object.assign({ date: d.date }, e))).slice(0, 5);
-  const mods = [
-    { id: 'prix', t: 'Affichage des prix', d: 'Touchez un produit, il part sur la feuille. Formats A4 à A8 pour la HP, 62 mm pour la Brother.', tag: `${nbProd} produits`, alert: b.prix ? `${b.prix} en attente` : '' },
-    { id: 'evolution', t: 'Évolution des prix', d: 'Courbe du prix de chaque produit dans le temps, export CSV et impression.', tag: `${priceChanges.length} changement${priceChanges.length > 1 ? 's' : ''} sur 7 jours` },
-    { id: 'trace', t: 'Traçabilité', d: 'Réceptions, lots fabriqués avec code recette, étiquettes 62 mm, registre.', tag: `${lots} lot${lots > 1 ? 's' : ''} fabriqué${lots > 1 ? 's' : ''} aujourd'hui` },
-    { id: 'dlc', t: 'Calendrier DLC / DDM', d: 'Les dates de tous les lots sur un calendrier, du plus urgent au plus lointain.', tag: 'Mois · liste', alert: dlcs.length ? `${dlcs.length} à traiter` : '' },
-    { id: 'commandes', t: 'Commandes clients', d: 'Date, heure, nom, texte libre et rappel.', tag: 'Préparation · retrait', alert: cmds.length ? `${cmds.length} aujourd'hui` : '' },
-    { id: 'factures', t: 'Factures & BL', d: 'Photo du document, fournisseur, échéance et statut.', tag: 'Photo · échéances', alert: factDue ? `${factDue} échue${factDue > 1 ? 's' : ''}` : '' },
-    { id: 'stocks', t: 'Stocks et pertes', d: 'Entrées automatiques par les factures, prix d\'achat, marge, sorties, pertes, inventaire et seuils.', tag: `${enStock.length} en stock`, alert: stockLow ? `${stockLow} sous le seuil` : '' },
-    { id: 'ventes', t: 'Ventes & marges', d: 'Achats, stock, ventes et marges en un coup d\'œil, avec graphiques.', tag: 'Vision 360°' },
-    { id: 'recettes', t: 'Recettes', d: 'Fiches codées 001, 002… reprises sur les étiquettes de traçabilité.', tag: `${Store.count('recettes')} fiche${Store.count('recettes') > 1 ? 's' : ''}` },
-    { id: 'gestion', t: 'Prix BHVA Gestion', d: 'Application à part pour le téléphone du responsable : produits, prix, offres, origines. Synchronisée avec le comptoir.', tag: 'Application séparée · à installer sur le téléphone' }
-  ];
-  const big = [
-    { id: 'prix', t: 'Affichage des prix', n: b.prix || 0, k: b.prix ? 'étiquettes en attente' : `${nbProd} produits`, alert: !!b.prix },
-    { id: 'trace', t: 'Traçabilité', n: lots, k: `lot${lots > 1 ? 's' : ''} fabriqué${lots > 1 ? 's' : ''} aujourd'hui`, alert: false },
-    { id: 'commandes', t: 'Commandes', n: cmds.length, k: 'à préparer ou remettre', alert: cmds.length > 0 },
-    { id: 'dlc', t: 'Dates DLC / DDM', n: dlcs.length, k: 'à traiter', alert: dlcs.length > 0 },
-    Sondes.connu()
-      ? { id: 'temperatures', t: 'Températures', n: tempHors ? tempHors : Sondes.muet() ? '!' : Sondes.liste().length, k: [tempHors ? (tempHors > 1 ? 'salles hors plage' : 'salle hors plage') : '', Sondes.muet() ? 'les sondes ne remontent plus' : '', !tempHors && !Sondes.muet() ? (Sondes.liste().length > 1 ? 'sondes en direct' : 'sonde en direct') + ' · relevés automatiques' : ''].filter(Boolean).join(' · '), alert: tempHors > 0 || Sondes.muet() }
-      : { id: 'temperatures', t: 'Températures', n: tempDone, k: tempDone === 2 ? 'matin et soir relevés' : tempDone === 1 ? 'relevé sur 2 fait' : 'relevé sur 2 fait aujourd\'hui', alert: tempDone < (Number(nowTime().slice(0, 2)) >= 14 ? 2 : 1) },
-    { id: 'ventes', t: 'Ventes & marges', n: fmtMoney(marge7).replace(',00', ''), k: v7.length ? `marge HT sur 7 jours · CA ${fmtMoney(ca7)}` : 'marge sur 7 jours · touchez pour noter les ventes', alert: false }
-  ];
-  const small = [
-    { id: 'evolution', t: 'Évolution des prix', n: priceChanges.length, k: 'sur 7 jours', alert: false },
-    { id: 'stocks', t: 'Stocks', n: enStock.length, k: stockLow ? `${stockLow} sous le seuil` : (stockParCategorie().filter(x => x.n).map(x => `${x.l} ${fmtMoney(x.v).replace(/,\d\d /, ' ')}`).join(' · ') || 'produits en stock'), alert: stockLow > 0 },
-    { id: 'factures', t: 'Factures & BL', n: factAPayer.length, k: factDue ? `${factDue} échue${factDue > 1 ? 's' : ''}` : factRelier ? `${factRelier} référence${factRelier > 1 ? 's' : ''} à relier` : `à payer${factMontant ? ' · ' + fmtMoney(factMontant) : ''}`, alert: factDue > 0 || factRelier > 0 },
-    { id: 'recettes', t: 'Recettes', n: Store.count('recettes'), k: 'fiches', alert: false },
-    { id: 'gestion', t: 'Prix BHVA', n: '', k: 'application téléphone', alert: false },
-    { id: 'reglages', t: 'Réglages', n: '', k: '', alert: false }
-  ];
-  const tile = (m, cls) => `<a class="tile ${cls} ${m.alert ? 'alert' : ''}" href="#${m.id}"><span class="ico">${I[(ROUTES.find(r => r.id === m.id) || { icon: 'list' }).icon]}</span><span class="t">${m.t}</span>${m.n !== '' ? `<span class="n num">${m.n}</span>` : ''}<span class="k">${esc(m.k)}</span></a>`;
-  const last = priceChanges[0];
-  return `
-  <div class="home-top">
-    <div><div class="eyebrow">${esc(fmtDate(t, 'long'))}</div><h1>Ma journée</h1></div>
-    <div class="home-summary">
-      <a href="#commandes" class="sum ${cmds.length ? 'alert' : ''}"><b class="num">${cmds.length}</b> commande${cmds.length > 1 ? 's' : ''} aujourd'hui</a>
-      <a href="#dlc" class="sum ${dlcs.length ? 'alert' : ''}"><b class="num">${dlcs.length}</b> date${dlcs.length > 1 ? 's' : ''} à traiter</a>
-      <a href="#evolution" class="sum ${priceChanges.length ? 'alert' : ''}"><b class="num">${priceChanges.length}</b> prix modifié${priceChanges.length > 1 ? 's' : ''}${last ? ` · ${esc(last.p.name)} ${fmtMoney(last.h.a)}` : ''}</a>
-      <a href="#factures" class="sum ${factDue ? 'alert' : ''}"><b class="num">${factDue}</b> facture${factDue > 1 ? 's' : ''} échue${factDue > 1 ? 's' : ''}</a>
-    </div>
-  </div>
-  <div class="quick"><button class="btn btn-xl btn-primary" data-act="newreception">${I.download} Recevoir une livraison</button><button class="btn btn-xl" data-act="newfab">${I.cleaver} Fabriquer un lot</button><button class="btn btn-xl" data-act="newfact" data-type="facture">${I.camera} Joindre une facture</button></div>
-  <div class="tiles">${big.map(m => tile(m, 'big')).join('')}</div>
-  <div class="tiles small">${small.map(m => tile(m, 'sm')).join('')}</div>
-  ${nbProd === 0 && !ESPACE ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les 246 produits et les 6 recettes de départ</button></div>` : ''}`;
-};
-
 /* ===================== étiquettes prix : file, feuilles HP, rouleau Brother ===================== */
 const PriceQueue = {
   items: LS.get('queue', []),
@@ -4463,7 +4461,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'a9a22bbc68';
+const APP_VERSION = 'c6495e6dbf';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4943,73 +4941,208 @@ const Poste = {
 };
 (function () { const f = () => { if (UI.ready) render(); }; if (Poste.mq.addEventListener) Poste.mq.addEventListener('change', f); else if (Poste.mq.addListener) Poste.mq.addListener(f); })();
 
-function accueilPoste() {
-  const t = todayStr(); const H = Number(nowTime().slice(0, 2)); const b = navBadges(); const taches = [];
-  const pl = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-  /* 0. une salle hors de sa plage (sondes) : avant tout le reste */
-  Sondes.horsPlage().forEach(l => { const e = Sondes.equip(l); taches.push({ cle: 'sonde-' + l.sn, cls: 'urgent', quand: degTxt(l.temp) + '°', sous: 'hors plage', titre: `${e.nom} hors plage`, detail: `${fmtTemp(l.temp)} mesurés · ${plageTxt(e)}${l.hors ? ' · depuis ' + heureDe(l.hors) : ''}`, action: `<a class="btn btn-primary" href="#temperatures">Voir les températures</a>` }); });
-  /* 1. relevés de températures */
-  const nbEq = equipList().length;
-  if (Sondes.connu() && Sondes.muet()) { const d = Sondes.direct; taches.push({ cle: 'sondes-muet', cls: 'urgent', quand: heureDe(d.t) || '—', sous: 'dernière lecture', titre: 'Les sondes ne remontent plus', detail: (d.ok === false && d.err ? d.err + ' · ' : '') + 'Les relevés ne se remplissent plus tout seuls. En secours : relevé manuel dans Températures.', action: `<a class="btn btn-primary" href="#temperatures">Voir</a>` }); }
-  if (!Sondes.connu()) [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {   // les relevés ne sont à faire à la main que sans sondes
-    if (m !== momentAuto() || H < debut || releveFait(t, m)) return; const dejaAuto = releveManque(Store.get('temperatures', releveId(t, m)));   // seulement le relevé du moment (matin avant 14 h, soir ensuite)
-    taches.push({ cle: 'temp-' + m, cls: H >= tard ? 'urgent' : 'bientot', quand: m === 'matin' ? 'Matin' : 'Soir', sous: 'relevé à faire', titre: `Températures du ${m}`, detail: Store.get('temperatures', releveId(t, m)) ? `Les sondes ont rempli le reste · ${pl(dejaAuto.length, 'équipement')} sans sonde à relever` : nbEq ? `${pl(nbEq, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: `<a class="btn btn-primary" href="#temperatures">Faire le relevé</a>` });
-  });
-  /* 2. commandes du jour (et en retard) */
-  Store.all('commandes').filter(c => c.statut !== 'retiree' && c.statut !== 'annulee' && c.date <= t).sort((a, x) => a.date.localeCompare(x.date) || (a.heure || '').localeCompare(x.heure || '')).forEach(c => {
-    const prete = c.statut === 'prete'; const retard = cmdLate(c);
-    taches.push({ cle: 'cmd-' + c.id, cls: retard ? 'urgent' : prete ? 'info' : 'bientot', quand: c.heure || '—', sous: c.date < t ? 'du ' + fmtDate(c.date).slice(0, 5) : retard ? 'en retard' : prete ? 'prête, à remettre' : 'à préparer', titre: c.client, detail: c.texte,
-      action: `<button class="btn btn-dark" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${prete ? 'retiree' : 'prete'}">${I.check} ${prete ? 'Retirée' : 'Prête'}</button>` });
-  });
-  /* 3. dates limites à traiter */
-  const dl = dlcItems().filter(x => !x.traite && x.jours <= 1);
-  dl.slice(0, 6).forEach(x => taches.push({ cle: 'dlc-' + x.coll + '-' + x.id, cls: x.jours <= 0 ? 'urgent' : 'bientot', quand: fmtDate(x.dlc).slice(0, 5), sous: x.jours < 0 ? 'date dépassée' : x.jours === 0 ? 'aujourd\'hui' : 'demain', titre: x.produit, detail: [x.type || 'DLC', x.source, x.lot ? 'lot ' + x.lot : '', x.qte, x.detail].filter(Boolean).join(', '),
-    action: `<button class="btn btn-dark" data-act="dlctoggle" data-coll="${esc(x.coll)}" data-id="${esc(x.id)}">${I.check} Traité</button>` }));
-  if (dl.length > 6) taches.push({ cle: 'dlc-plus', cls: 'bientot', quand: '+' + (dl.length - 6), sous: 'autres dates', titre: 'D\'autres dates limites à traiter', detail: 'Toutes les dates sont dans le calendrier.', action: `<a class="btn" href="#dlc">Voir le calendrier</a>` });
-  /* 4. factures, stock, étiquettes */
-  if (b.factures) { const due = Store.all('factures').filter(f => !f.ecarte && f.type === 'facture' && f.statut !== 'payee' && f.echeance && f.echeance <= t); taches.push({ cle: 'factures', cls: 'urgent', quand: String(b.factures), sous: b.factures > 1 ? 'factures échues' : 'facture échue', titre: 'Paiement en retard', detail: Array.from(new Set(due.map(f => f.fournisseur).filter(Boolean))).slice(0, 4).join(', ') + ' · ' + fmtMoney(due.reduce((a, f) => a + (num(f.ttc) || 0), 0)), action: `<a class="btn" href="#factures">Voir les factures</a>` }); }
-  const aRel = Store.all('factures').reduce((a, f) => a + aRelier(f), 0);
-  if (aRel) taches.push({ cle: 'relier', cls: 'info', quand: String(aRel), sous: aRel > 1 ? 'références' : 'référence', titre: 'Produits de factures à relier', detail: 'Reliez chaque référence fournisseur à un de vos produits : le stock se met ensuite à jour tout seul.', action: `<a class="btn" href="#factures">Relier</a>` });
-  Store.all('stock').filter(s => s.min != null && s.qte != null && s.qte <= s.min).slice(0, 4).forEach(s => { const p = Store.get('produits', s.id); taches.push({ cle: 'stock-' + s.id, cls: 'bientot', quand: fmtQty(s.qte), sous: (UNIT_NAME[s.unite] || s.unite || '') + ' en stock', titre: (p && p.name) || s.nom || 'Produit', detail: `Sous le seuil de ${fmtQty(s.min)} ${UNIT_NAME[s.unite] || s.unite || ''} : à recommander.`, action: `<a class="btn" href="#stocks">Voir le stock</a>` }); });
-  if (b.prix) taches.push({ cle: 'etiquettes', cls: 'info', quand: String(b.prix), sous: b.prix > 1 ? 'étiquettes' : 'étiquette', titre: 'Étiquettes prix à imprimer', detail: 'Elles attendent dans la file d\'impression.', action: `<a class="btn" href="#prix">Imprimer</a>` });
+/* ---------- MA JOURNÉE : la boutique en 3D avec les températures en direct, ce qu'il y a à faire, la frise des commandes ----------
+   Le dessin se fait tout seul : un bloc par chambre froide ou congélateur au fond, les vitrines devant. Une sonde de plus = un bloc de plus.
+   x va vers la droite, y vers le client, z vers le haut. */
+const Plan3D = {
+  S: 36, _ctx: null,
+  p(x, y, z = 0) { const S = this.S; return [Math.round((x - y) * S * 8.66) / 10, Math.round(((x + y) * S * .5 - z * S) * 10) / 10]; },
+  /* largeur réelle d'un texte, pour que rien ne se chevauche */
+  large(txt, police) { try { if (!this._ctx) this._ctx = document.createElement('canvas').getContext('2d'); this._ctx.font = police; return this._ctx.measureText(txt).width; } catch (e) { return txt.length * 13; } },
+  genre(nom, e) { const n = normStr(nom); if (/congel|surgel|negati/.test(n) || (e && e.max != null && e.max <= -10)) return 'congel'; return /vitrine|comptoir|banque|etal/.test(n) ? 'vitrine' : 'froid'; },
+  /* chaque sonde (ou chaque équipement quand il n'y a pas de sonde) avec sa mesure du moment */
+  salles() {
+    const cap = s => { s = String(s || '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+    const plage = e => e && (e.min != null || e.max != null) ? `de ${degTxt(e.min)} à ${degTxt(e.max)} °C` : '';
+    let l;
+    if (Sondes.connu()) {
+      const { parSn } = Sondes.liens();
+      l = Sondes.liste().map(s => {
+        const e = parSn[s.sn], nom = cap(e ? e.nom : s.nom), v = typeof s.temp === 'number' ? s.temp : null, vieux = v == null || Sondes.vieux(s), hors = v != null && Sondes.horsDe(s, e);
+        const sous = hors ? [e.max != null && v > e.max ? `${fmtTemp(v - e.max)} de trop` : `${fmtTemp(e.min - v)} sous la limite`, s.hors ? 'depuis ' + heureDe(s.hors) : ''].filter(Boolean).join(' ') : vieux ? (s.enLigne === false ? 'sonde hors ligne' : 'mesuré à ' + heureDe(s.maj || (Sondes.direct || {}).t)) : e ? plage(e) : 'sonde à relier';
+        return { nom, genre: this.genre(nom, e), v, etat: hors ? 'hors' : vieux ? 'vieux' : 'ok', sous };
+      });
+    } else {
+      const t = todayStr(), r = Store.get('temperatures', releveId(t, 'soir')) || Store.get('temperatures', releveId(t, 'matin'));
+      l = equipList().map(e => {
+        const x = r && r.vals ? r.vals[e.id] : null, v = x == null || x === '' ? null : num(x), hors = v != null && horsEq(e, v);
+        return { nom: cap(e.nom), genre: this.genre(e.nom, e), v, etat: hors ? 'hors' : v == null ? 'vieux' : 'ok', sous: v == null ? 'pas encore relevé' : hors ? 'attendu ' + plage(e) : 'relevé de ' + (r.heure || r.moment) };
+      });
+    }
+    /* le congélateur à gauche, puis les chambres de la plus grande à la plus petite, les vitrines devant */
+    const rang = s => s.genre === 'congel' ? 0 : s.genre === 'vitrine' ? 9 : /grand/.test(normStr(s.nom)) ? 1 : /petit/.test(normStr(s.nom)) ? 3 : 2;
+    return l.sort((a, b) => rang(a) - rang(b));
+  },
+  /* ---- les formes ---- */
+  poly(pts, cls) { return `<polygon class="${cls}" points="${pts.map(q => this.p(...q).join()).join(' ')}"/>`; },
+  boite(x, y, l, d, h, cls) { const X = x + l, Y = y + d; return this.poly([[x, Y, h], [X, Y, h], [X, Y], [x, Y]], 'fa ' + cls) + this.poly([[X, y, h], [X, Y, h], [X, Y], [X, y]], 'fc ' + cls) + this.poly([[x, y, h], [X, y, h], [X, Y, h], [x, Y, h]], 'fh ' + cls); },
+  /* une chambre froide ou un congélateur : un bloc et sa porte */
+  bloc(s) {
+    const x = s.x + s.l / 2 - .65, y = 3.6, a = this.p(x + 1.05, y, 1.25), b = this.p(x + 1.05, y, .8);
+    return this.boite(s.x, .2, s.l, 3.4, 2.7, s.etat) + this.poly([[x, y, 2.1], [x + 1.3, y, 2.1], [x + 1.3, y], [x, y]], 'porte') + `<line class="poignee" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  },
+  /* une vitrine : le socle, les plateaux, le verre penché */
+  vitrine(s) {
+    const x = s.x, X = s.x + s.l, n = Math.max(2, Math.round(s.l / 1.4)), w = s.l / n; let r = this.boite(x, 7, s.l, 1.7, .75, s.etat);
+    for (let i = 0; i < n; i++) r += this.poly([[x + i * w + .12, 7.3, .8], [x + (i + 1) * w - .12, 7.3, .8], [x + (i + 1) * w - .12, 8.4, .8], [x + i * w + .12, 8.4, .8]], 'plateau');
+    return r + this.poly([[X, 7, .75], [X, 8.7, .75], [X, 8.3, 1.75], [X, 7, 1.75]], 'verre') + this.poly([[x, 7, 1.75], [X, 7, 1.75], [X, 8.3, 1.75], [x, 8.3, 1.75]], 'verre haut') + this.poly([[x, 8.7, .75], [X, 8.7, .75], [X, 8.3, 1.75], [x, 8.3, 1.75]], 'verre');
+  },
+  sol(X, Y) {
+    const t = (a, b) => 'M' + this.p(...a).join(' ') + 'L' + this.p(...b).join(' '); let c = ''; for (let i = 1; i < X; i += 2) c += t([i, -.8], [i, Y]); for (let i = 1; i < Y; i += 2) c += t([-.8, i], [X, i]);
+    return this.poly([[-.8, Y], [X, Y], [X, Y, -.35], [-.8, Y, -.35]], 'dalle') + this.poly([[X, -.8], [X, Y], [X, Y, -.35], [X, -.8, -.35]], 'dalle ombre') + this.poly([[-.8, -.8], [X, -.8], [X, Y], [-.8, Y]], 'sol') + `<path class="carreaux" d="${c}"/>`;
+  },
+  lien(s, dedans) { return `<a href="#temperatures" class="piece" aria-label="${esc(`${s.nom} : ${s.v == null ? 'pas de mesure' : fmtTemp(s.v)}, ${s.sous}`)}">${dedans}</a>`; },
+  /* ---- les étiquettes ---- */
+  val: s => s.v == null ? '—' : fmtTemp(s.v),
+  mesurer(s) {
+    const U = 'Archivo, sans-serif', h = s.etat === 'hors', l = (t, p, f) => this.large(t, `${p}px ${f}`);
+    s.w = Math.max(l(s.nom, h ? '700 23' : '600 22', U), l(this.val(s), h ? '500 92' : '500 74', '"Barlow Condensed", sans-serif'), l(s.sous, h ? '600 19' : '500 18', U)) + (h ? 42 : 14); s.h = h ? 172 : 122;
+  },
+  /* gx : le trait ; ty : le haut du texte ; droite : le texte est à droite du trait ; b : les bords du dessin, qui s'agrandissent */
+  texte(s, gx, ty, droite, b) {
+    const h = s.etat === 'hors', x1 = droite ? gx : gx - s.w, tx = h ? x1 + 20 : droite ? gx + 14 : gx - 14, f = v => v.toFixed(1);
+    b[0] = Math.min(b[0], x1); b[2] = Math.max(b[2], x1 + s.w); b[1] = Math.min(b[1], ty); b[3] = Math.max(b[3], ty + s.h);
+    return (h ? `<rect class="carton" x="${f(x1)}" y="${f(ty)}" width="${f(s.w)}" height="${s.h}" rx="5"/>` : '') + `<g class="mesure ${s.etat}" text-anchor="${h || droite ? 'start' : 'end'}"><text class="nom" x="${f(tx)}" y="${f(ty + (h ? 34 : 18))}">${esc(s.nom)}</text><text class="deg" x="${f(tx)}" y="${f(ty + (h ? 117 : 86))}">${esc(this.val(s))}</text><text class="sous" x="${f(tx)}" y="${f(ty + (h ? 149 : 115))}">${esc(s.sous)}</text></g>`;
+  },
+  point(a, s, r = 6.5) { return (s.etat === 'hors' ? `<circle class="pouls" cx="${a[0]}" cy="${a[1]}" r="${r + 2}"/>` : '') + `<circle class="borne" cx="${a[0]}" cy="${a[1]}" r="${r}"/>`; },
+  svg(salles, etiquettes) {
+    const fond = salles.filter(s => s.genre !== 'vitrine'), devant = salles.filter(s => s.genre === 'vitrine'), p = this.p.bind(this); let x = .4, notes = '';
+    /* la place de chacun : deux étiquettes de suite ne se touchent jamais */
+    fond.forEach((s, i) => { const n = normStr(s.nom); s.l = s.genre === 'congel' ? 4 : /petit/.test(n) ? 3.8 : /grand/.test(n) ? 5.4 : 4.4; s.x = x; x += Math.max(s.l + 1.4, i ? 6.3 : 0); });
+    const der = fond[fond.length - 1], lv = devant.length ? Math.max(6.3, 11.2 / devant.length) : 0, Y = 9.7, X = Math.max(12, der ? der.x + der.l + .8 : 0, lv * devant.length + 4), x0 = Math.max(1.6, (X + .8 - lv * devant.length) / 2 - .1);
+    devant.forEach((s, i) => { s.x = x0 + i * lv; s.l = lv - (i < devant.length - 1 ? .25 : 0); });
+    const corps = this.sol(X, Y) + fond.map(s => this.lien(s, this.bloc(s))).join('') + devant.map(s => this.lien(s, this.vitrine(s))).join(''), b = [p(-.8, Y)[0], p(0, 0, 2.7)[1], p(X, -.8)[0], p(X, Y, -.35)[1]];
+    if (etiquettes) {
+      const trait = (s, x2, y2) => `<line class="rappel" x1="${s.a[0]}" y1="${s.a[1]}" x2="${x2}" y2="${y2.toFixed(1)}"/>` + this.point(s.a, s);
+      salles.forEach(s => this.mesurer(s));
+      /* le premier bloc a son étiquette à gauche ; les suivants au-dessus ; les vitrines en dessous */
+      let suite = null; for (let i = fond.length - 1; i > 0; i--) { const s = fond[i]; s.a = p(s.x + s.l * .37, 1.8, 2.7); s.ty = s.a[1] - (s.etat === 'hors' ? 280 : 225); if (suite) s.ty = Math.min(s.ty, suite.ty - (s.etat === 'hors' ? s.h + 10 : 112)); suite = s; }
+      if (fond[0]) { const s = fond[0], gx = p(0, 3.6)[0] - 4; s.a = p(s.x + s.l * .33, 1.8, 2.7); notes += trait(s, gx, s.a[1]) + this.texte(s, gx, s.a[1] - (s.etat === 'hors' ? 120 : 66), false, b); }
+      fond.slice(1).forEach(s => { notes += trait(s, s.a[0], s.ty) + this.texte(s, s.a[0], s.ty, true, b); });
+      let prec = null; devant.forEach(s => { s.a = p(s.x + Math.min(1.2, s.l / 3), 8.7, .35); s.ty = s.a[1] + 250 - s.h; if (prec) s.ty = Math.max(s.ty, prec.ty + prec.h + (s.etat === 'hors' || prec.etat === 'hors' ? 8 : -6)); prec = s; });
+      devant.forEach(s => { notes += trait(s, s.a[0], s.ty + s.h) + this.texte(s, s.a[0], s.ty, false, b); });
+    } else salles.filter(s => s.etat === 'hors').forEach(s => { notes += this.point(s.genre === 'vitrine' ? p(s.x + s.l / 2, 7.7, 1.75) : p(s.x + s.l / 2, 1.9, 2.7), s, 15); });
+    const m = 8, v = [b[0] - m, b[1] - m, b[2] - b[0] + 2 * m, b[3] - b[1] + 2 * m].map(Math.round);
+    return `<svg class="plan3d" viewBox="${v.join(' ')}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="La boutique, températures en direct">${corps}<g class="notes" aria-hidden="true">${notes}</g></svg>`;
+  }
+};
 
-  /* chiffres */
-  const v7 = Store.all('ventes').filter(v => (v.date || '') >= addDays(t, -6)); const ca7 = v7.reduce((a, v) => a + (num(v.caTTC) || 0), 0); const marge7 = v7.reduce((a, v) => a + (num(v.margeHT) || 0), 0);
-  const enStock = Store.all('stock').filter(x => num(x.qte) > 0); const valStock = enStock.reduce((a, x) => a + (num(x.achatHT) != null ? num(x.qte) * num(x.achatHT) : 0), 0);
-  const aPayer = Store.all('factures').filter(f => f.type === 'facture' && !f.ecarte && f.statut !== 'payee'); const montant = aPayer.reduce((a, f) => a + (num(f.ttc) || 0), 0);
-  const lots = Store.all('fabrications').filter(f => f.date === t).length; const recs = Store.all('receptions').filter(r => r.date === t).length;
-  const since7 = new Date(Date.now() - 7 * 86400000).toISOString(); const chg = Store.all('produits').flatMap(p => (p.historique || []).filter(h => h.t >= since7).map(h => ({ p, h }))).sort((a, x) => x.h.t.localeCompare(a.h.t));
-  const aVenir = Store.all('commandes').filter(c => c.date > t && c.statut !== 'retiree' && c.statut !== 'annulee').length;
-  const euros = n => fmtMoney(n).replace(/,00(?= €)/, '');
-  const chiffre = (href, val, titre, sous, alerte) => `<a class="chiffre ${alerte ? 'alerte' : ''}" href="#${href}"><b>${esc(val)}</b><span>${esc(titre)}</span><small>${esc(sous)}</small></a>`;
-  const vide = Store.count('produits') === 0;
-  return `
-  <div class="jour">
-    <section>
-      <h2 class="${taches.length ? '' : 'calme'}"><span class="num">${taches.length}</span> ${taches.length > 1 ? 'choses à faire' : 'chose à faire'} maintenant</h2>
-      <div class="afaire">${taches.length ? taches.map(x => `<div class="tache ${x.cls}" data-vt="t-${esc(x.cle)}"><div class="quand num">${esc(x.quand)}<small>${esc(x.sous)}</small></div><div class="quoi"><strong>${esc(x.titre)}</strong><span>${esc(x.detail || '')}</span></div>${x.action}</div>`).join('') : `<div class="calme-box"><strong>Tout est à jour</strong>Aucune commande, date limite ni relevé en attente.</div>`}</div>
-      ${vide && !ESPACE ? `<div class="notice" style="margin-top:16px">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les produits et les recettes de départ</button></div>` : ''}
-    </section>
-    <aside>
-      <div class="raccourcis">
-        <button class="btn btn-primary" data-act="newreception">${I.download}<span>Recevoir une livraison</span></button>
-        <button class="btn" data-act="newfab">${I.cleaver}<span>Fabriquer un lot</span></button>
-        <button class="btn" data-act="newcmd">${I.bag}<span>Nouvelle commande</span></button>
-        <button class="btn" data-act="newfact" data-type="facture">${I.camera}<span>Joindre une facture</span></button>
-      </div>
-      <div class="chiffres">
-        ${chiffre('ventes', euros(ca7), 'Ventes sur 7 jours', v7.length ? `marge ${euros(marge7)} HT` : 'notez les ventes dans Stocks', false)}
-        ${chiffre('stocks', euros(valStock), 'Valeur du stock', `${pl(enStock.length, 'produit')} en stock${b.stocks ? ' · ' + b.stocks + ' sous le seuil' : ''}`, !!b.stocks)}
-        ${chiffre('factures', euros(montant), 'Factures à payer', `${pl(aPayer.length, 'facture')}${b.factures ? ' · ' + b.factures + ' en retard' : ''}`, !!b.factures)}
-        ${chiffre('commandes', String(aVenir), aVenir > 1 ? 'Commandes à venir' : 'Commande à venir', 'après aujourd\'hui', false)}
-        ${chiffre('trace', String(lots), lots > 1 ? 'Lots fabriqués' : 'Lot fabriqué', `aujourd'hui · ${pl(recs, 'livraison')} reçue${recs > 1 ? 's' : ''}`, false)}
-        ${chiffre('evolution', String(chg.length), chg.length > 1 ? 'Prix modifiés' : 'Prix modifié', chg[0] ? `dernier : ${chg[0].p.name} à ${fmtMoney(chg[0].h.a)}` : 'sur 7 jours', false)}
-      </div>
-    </aside>
-  </div>`;
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+const minutes = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const cmdOuverte = c => c.statut !== 'retiree' && c.statut !== 'annulee';
+const cmdTri = (a, b) => (a.date || '').localeCompare(b.date || '') || (a.heure || '99').localeCompare(b.heure || '99');
+/* « dans 18 min », « il y a 1 h 05 » : recalculé chaque minute sans redessiner la page */
+function dansTxt(h) { const m = minutes(h); if (m == null) return ''; const d = m - minutes(nowTime()); return d === 0 ? 'maintenant' : (d > 0 ? 'dans ' : 'il y a ') + dureeTxt(Math.abs(d)); }
+
+/* À faire maintenant. Les commandes du jour qui ont une heure sont sur la frise ; ici, celles qu'elle ne peut pas montrer. */
+const tropTxt = (e, t) => { const f = /^((grande?|petite?|nouvelle|\d+e?) )*(chambre|vitrine|armoire|banque|salle|piece|cellule|reserve)/.test(normStr(e.nom)); return `${e.nom} trop ${e.max != null && t > e.max ? 'chaud' + (f ? 'e' : '') : 'froid' + (f ? 'e' : '')}`; };
+function tachesDuJour(frise) {
+  const t = todayStr(), H = Number(nowTime().slice(0, 2)), b = navBadges(), l = []; const lien = (href, txt) => `<a class="btn" href="#${href}">${txt}</a>`;
+  /* 1. une salle hors de sa plage, puis les sondes qui ne remontent plus */
+  Sondes.horsPlage().forEach(s => { const e = Sondes.equip(s); l.push({ cle: 'sonde-' + s.sn, cls: 'chaude', titre: tropTxt(e, s.temp), detail: `${fmtTemp(s.temp)}, ${plageTxt(e)}${s.hors ? ', depuis ' + heureDe(s.hors) : ''}`, action: lien('temperatures', 'Voir') }); });
+  if (Sondes.connu() && Sondes.muet()) { const d = Sondes.direct; l.push({ cle: 'sondes-muet', cls: 'chaude', titre: 'Les sondes ne remontent plus', detail: `Dernière lecture ${heureDe(d.t) ? 'à ' + heureDe(d.t) : 'inconnue'}. En attendant, relevé à la main.`, action: lien('temperatures', 'Voir') }); }
+  if (!Sondes.connu()) [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {   // les relevés ne sont à faire à la main que sans sondes
+    if (m !== momentAuto() || H < debut || releveFait(t, m)) return; const nb = equipList().length;
+    l.push({ cle: 'temp-' + m, cls: H >= tard ? 'grave' : '', titre: `Températures du ${m}`, detail: nb ? `${pluriel(nb, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: lien('temperatures', 'Relever') });
+  });
+  /* 2. commandes que la frise du jour ne montre pas : jours passés, ou sans heure */
+  if (frise) Store.all('commandes').filter(c => cmdOuverte(c) && (c.date < t || (c.date === t && minutes(c.heure) == null))).sort(cmdTri).forEach(c => {
+    const prete = c.statut === 'prete', passe = c.date < t; l.push({ cle: 'cmd-' + c.id, cls: passe ? 'grave' : '', titre: `Commande de ${c.client}`, detail: `${passe ? 'Du ' + fmtDate(c.date).slice(0, 5) : 'Aujourd\'hui, sans heure'} : ${c.texte}`, action: `<button class="btn" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${prete ? 'retiree' : 'prete'}">${prete ? 'Retirée' : 'Prête'}</button>` });
+  });
+  /* 3. dates limites */
+  const dl = dlcItems().filter(x => !x.traite && x.jours <= 1);
+  dl.slice(0, 6).forEach(x => l.push({ cle: 'dlc-' + x.coll + '-' + x.id, cls: x.jours < 0 ? 'grave' : '', titre: x.produit, detail: [x.jours < 0 ? `${x.type || 'DLC'} dépassée depuis le ${fmtDate(x.dlc).slice(0, 5)}` : x.jours === 0 ? 'Date limite aujourd\'hui' : 'Date limite demain', x.lot ? 'lot ' + x.lot : '', x.qte].filter(Boolean).join(', '), action: `<button class="btn" data-act="dlctoggle" data-coll="${esc(x.coll)}" data-id="${esc(x.id)}">Traité</button>` }));
+  if (dl.length > 6) l.push({ cle: 'dlc-plus', cls: '', titre: `${dl.length - 6} autres dates limites`, detail: 'Toutes les dates sont dans le calendrier.', action: lien('dlc', 'Voir') });
+  /* 4. factures, stock, étiquettes */
+  if (b.factures) { const due = Store.all('factures').filter(f => !f.ecarte && f.type === 'facture' && f.statut !== 'payee' && f.echeance && f.echeance <= t); l.push({ cle: 'factures', cls: '', titre: b.factures > 1 ? `${b.factures} factures échues` : '1 facture échue', detail: `${fmtMoney(due.reduce((a, f) => a + (num(f.ttc) || 0), 0))} à régler : ${Array.from(new Set(due.map(f => f.fournisseur).filter(Boolean))).slice(0, 4).join(', ')}`, action: lien('factures', 'Voir') }); }
+  Store.all('stock').filter(s => s.min != null && s.qte != null && s.qte <= s.min).slice(0, 4).forEach(s => { const p = Store.get('produits', s.id), u = UNIT_NAME[s.unite] || s.unite || ''; l.push({ cle: 'stock-' + s.id, cls: '', titre: (p && p.name) || s.nom || 'Produit', detail: `Reste ${fmtQty(s.qte)} ${u}, seuil ${fmtQty(s.min)} ${u} : à recommander`, action: lien('stocks', 'Voir') }); });
+  if (b.prix) l.push({ cle: 'etiquettes', cls: '', titre: b.prix > 1 ? `${b.prix} étiquettes de prix` : '1 étiquette de prix', detail: 'En attente d\'impression', action: lien('prix', 'Imprimer') });
+  const rel = Store.all('factures').reduce((a, f) => a + aRelier(f), 0);
+  if (rel) l.push({ cle: 'relier', cls: '', titre: rel > 1 ? `${rel} produits de factures à relier` : '1 produit de facture à relier', detail: 'Le stock se met ensuite à jour tout seul', action: lien('factures', 'Relier') });
+  return l;
 }
-const _accueilBase = Views.accueil;
-Views.accueil = function () { return Poste.actif ? accueilPoste() : _accueilBase(); };
+
+const Accueil = {
+  petit: window.matchMedia('(max-width:699px)'), etroit: window.matchMedia('(max-width:999px)'), retards: '', haut: 0,
+  enRetard() { return Store.all('commandes').filter(cmdLate).map(c => c.id).sort().join(); },
+  /* une fois par minute : l'heure de la frise avance ; la page n'est redessinée que si une commande passe en retard */
+  tic() {
+    if (!UI.ready || currentRoute() !== 'accueil' || _modal || !$('#view .maison')) return;
+    if (this.enRetard() !== this.retards) { render(); return; }
+    $$('#view [data-dans]').forEach(e => { const x = dansTxt(e.dataset.dans); if (e.textContent !== x) e.textContent = x; });
+    const p = $('#view .piste'), c = $('#view .cours'), now = nowTime(); if (!p || !c || c.textContent === now) return;
+    const h0 = Number(p.dataset.h0), x = (minutes(now) / 60 - h0) / (Number(p.dataset.h1) - h0) * 100; if (x < 0 || x > 100) { render(); return; }
+    c.textContent = now; p.style.setProperty('--x', x.toFixed(2) + '%'); $$('.bande span', p).forEach(e => e.classList.toggle('av', minutes(now) / 60 >= Number(e.dataset.h) + .35));
+  },
+  html() {
+    const cote = $('#view .maison .liste'); this.haut = cote ? cote.scrollTop : 0; this.retards = this.enRetard();
+    const t = todayStr(), b = navBadges(), frise = Poste.actif || !this.etroit.matches, petit = !Poste.actif && this.petit.matches, salles = Plan3D.salles(), taches = tachesDuJour(frise);
+    const euros = n => fmtMoney(n).replace(/,\d\d(?=\s?€)/, ''), chiffre = (href, v, titre) => `<a href="#${href}"><b>${esc(v)}</b><span>${esc(titre)}</span></a>`;
+    const ca7 = Store.all('ventes').filter(v => (v.date || '') >= addDays(t, -6)).reduce((a, v) => a + (num(v.caTTC) || 0), 0);
+    const valStock = Store.all('stock').filter(x => num(x.qte) > 0).reduce((a, x) => a + (num(x.achatHT) != null ? num(x.qte) * num(x.achatHT) : 0), 0);
+    const du = Store.all('factures').filter(f => f.type === 'facture' && !f.ecarte && f.statut !== 'payee').reduce((a, f) => a + (num(f.ttc) || 0), 0);
+    const temps = petit && salles.length ? `<ul class="temps">${salles.map(s => `<li><a href="#temperatures" class="${s.etat}"><span>${esc(s.nom)}</span><b>${esc(Plan3D.val(s))}</b><small>${esc(s.sous)}</small></a></li>`).join('')}</ul>` : '';
+    return `<div class="maison">
+      <section class="plan" aria-label="Températures en direct"><div class="titre"><h1>Ma journée</h1><span>${esc(fmtDate(t, 'long'))}</span></div><div class="scene">${Plan3D.svg(salles, !petit)}${salles.length ? '' : `<p class="vide">Aucune sonde ni équipement pour l'instant.<a class="btn" href="#temperatures">Ajouter un équipement</a></p>`}</div>${temps}</section>
+      ${frise ? '' : this.prochaines()}
+      <section class="faire" aria-label="À faire maintenant"><h2>À faire maintenant${taches.length ? ` <span class="num">${taches.length}</span>` : ''}</h2>
+        ${Store.count('produits') === 0 && !ESPACE ? `<div class="notice">Le catalogue est vide. <button class="btn btn-sm btn-primary" data-act="seed">Charger les 246 produits et les 6 recettes de départ</button></div>` : ''}
+        <div class="liste">${taches.length ? taches.map(x => `<div class="afaire ${x.cls}" data-vt="t-${esc(x.cle)}"><div><strong>${esc(x.titre)}</strong><span>${esc(x.detail)}</span></div>${x.action}</div>`).join('') : `<p class="rien"><strong>Tout est à jour.</strong> Aucune date limite, aucun paiement, aucun stock bas.</p>`}</div>
+        <div class="gestes"><button data-act="newreception">${I.download}<span>Recevoir une livraison</span></button><button data-act="newfab">${I.cleaver}<span>Fabriquer un lot</span></button><a href="#prix">${I.tag}<span>Imprimer des prix</span></a><button data-act="newfact" data-type="facture">${I.camera}<span>Joindre une facture</span></button></div>
+        <div class="sommes">${chiffre('ventes', euros(ca7), 'Ventes, 7 jours')}${chiffre('stocks', euros(valStock), 'Stock')}${chiffre('factures', euros(du), 'À payer')}</div></section>
+      ${frise ? this.frise() : ''}</div>${Poste.actif ? '' : `<nav class="rubriques" aria-label="Rubriques">${ROUTES.filter(r => r.id !== 'accueil').concat({ id: 'gestion', label: 'Prix BHVA', icon: 'tag' }).map(r => `<a href="#${r.id}">${I[r.icon] || I.list}<span>${esc(r.label)}</span>${b[r.id] ? `<em>${b[r.id]}</em>` : ''}</a>`).join('')}</nav>`}`;
+  },
+  /* la frise : les commandes du jour à leur heure ; dessous, ce qui s'est passé. Peu de commandes : de grandes cartes avec le bouton.
+     Beaucoup : des pastilles sur quatre lignes. Encore plus : celles qui ne tiennent pas sont comptées ensemble. */
+  frise() {
+    const t = todayStr(), now = minutes(nowTime()) / 60, iso = x => { const m = x ? minutes(heureDe(x)) : null; return m == null || parisParts(new Date(x)).date !== t ? null : m / 60; };
+    const cmds = Store.all('commandes').filter(c => c.date === t && c.statut !== 'annulee' && minutes(c.heure) != null).sort(cmdTri).map(c => ({ c, h: minutes(c.heure) / 60 })), demain = Store.all('commandes').filter(c => c.date === addDays(t, 1) && cmdOuverte(c)).length;
+    const faits = []; const noter = (h, k) => { if (h != null) faits.push({ h, k }); };
+    Store.all('receptions').filter(r => r.date === t).forEach(r => noter(iso(r.cree), 'livraison')); Store.all('fabrications').filter(f => f.date === t).forEach(f => noter(iso(f.cree), 'lot'));
+    ['matin', 'soir'].forEach(m => { const r = Store.get('temperatures', releveId(t, m)); if (r && minutes(r.heure) != null) noter(minutes(r.heure) / 60, 'relevé'); });
+    const tous = cmds.concat(faits).map(x => x.h), h0 = Math.min(7, Math.floor(Math.min(now, ...tous))), h1 = Math.min(24, Math.max(20, Math.ceil(Math.max(now, ...tous) + .1))), n = h1 - h0, pc = h => (h - h0) / n * 100;
+    const large = Math.max(700, window.innerWidth - (Poste.actif ? 136 + 250 : 230)), enH = px => px / large * n;
+    /* ranger : chaque commande sur la première ligne libre */
+    const ranger = (lignes, px) => { const w = enH(px), pose = Array.from({ length: lignes }, () => []); let trop = 0; cmds.forEach(x => { const g = Math.min(x.h, h1 - w); let k = pose.findIndex(l => !l.length || l[l.length - 1].g + w <= g + .001); if (k < 0) { trop++; const d = pose[lignes - 1][pose[lignes - 1].length - 1]; (d.avec = d.avec || [d.c]).push(x.c); return; } pose[k].push({ c: x.c, h: x.h, g, w }); }); return { pose, trop }; };
+    let r = ranger(2, 292), serre = false; if (r.trop) { r = ranger(4, 176); serre = true; }
+    let bleu = false; const pieces = [];
+    r.pose.forEach((l, k) => l.forEach((x, i) => { const suite = l[i + 1]; if (!serre) x.w = Math.min(enH(440), (suite ? suite.g : h1) - x.g - enH(10)); x.k = k; pieces.push(x); })); pieces.sort((a, b) => a.h - b.h);
+    const carte = x => {
+      const c = x.c, faite = c.statut === 'retiree', prete = c.statut === 'prete', pos = `left:${pc(x.g).toFixed(2)}%;width:${(x.w / n * 100).toFixed(2)}%;--k:${x.k}`, tige = cls => `<i class="tige ${cls}" style="left:${pc(x.h).toFixed(2)}%;--k:${x.k}"></i>`;
+      if (x.avec) { const cls = x.avec.some(cmdLate) ? 'retard' : x.avec.some(cmdOuverte) ? '' : 'faite'; return `${tige(cls)}<a class="carte serre ${cls}" style="${pos}" href="#commandes" title="${esc(x.avec.map(a => a.heure + ' ' + a.client).join(', '))}"><b>${esc(c.heure)}</b><strong>${x.avec.length} clients</strong></a>`; }
+      const cls = faite ? 'faite' : cmdLate(c) ? 'retard' : prete ? 'prete' : bleu ? '' : (bleu = true, 'suivante');
+      const dire = `${c.client}, ${c.heure} : ${c.texte}${faite ? ' (retirée)' : prete ? ' (prête)' : ''}`;
+      if (serre) return `${tige(cls)}<button type="button" class="carte serre ${cls}" style="${pos}" data-act="editcmd" data-id="${esc(c.id)}" data-vt="c-${esc(c.id)}" title="${esc(dire)}"><b>${esc(c.heure)}</b><strong>${esc(c.client)}</strong></button>`;
+      return `${tige(cls)}<div class="carte ${cls}" style="${pos}" data-vt="c-${esc(c.id)}"><button type="button" class="qui" data-act="editcmd" data-id="${esc(c.id)}" aria-label="${esc('Modifier : ' + dire)}"><span><b>${esc(c.heure)}</b><strong>${esc(c.client)}</strong></span><small>${esc(c.texte)}</small></button>${faite ? '<em>Retirée</em>' : `<button class="btn" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${prete ? 'retiree' : 'prete'}">${prete ? 'Retirée' : 'Prête'}</button>`}</div>`;
+    };
+    const heures = []; for (let h = h0; h < h1; h++) heures.push(`<span data-h="${h}" class="${now >= h + .35 ? 'av' : ''}" style="left:${pc(h).toFixed(2)}%">${h} h</span>`);
+    /* sous la frise : une salle hors plage en orange, puis livraisons, lots et relevés du jour, tant qu'il y a la place */
+    const chaud = Sondes.horsPlage().filter(s => s.hors)[0], ec = chaud ? Sondes.equip(chaud) : null, hc = chaud ? iso(chaud.hors) ?? h0 : null, notes = [];
+    faits.sort((a, b) => a.h - b.h).forEach(f => { const d = notes[notes.length - 1]; if (d && f.h - d.h < enH(190)) d.k[f.k] = (d.k[f.k] || 0) + 1; else notes.push({ h: f.h, k: { [f.k]: 1 } }); });
+    const nb = (n, un, des) => n > 1 ? `${n} ${des}` : un, dit = k => [k.livraison && nb(k.livraison, 'livraison reçue', 'livraisons reçues'), k.lot && nb(k.lot, 'lot fabriqué', 'lots fabriqués'), k['relevé'] && 'températures relevées'].filter(Boolean).join(', ');
+    const pris = [], poser = (h, txt, cls) => { txt = txt.charAt(0).toUpperCase() + txt.slice(1); const w = enH(Plan3D.large(txt, '700 16px Archivo, sans-serif') + 14), g = Math.min(h, h1 - w); if (pris.some(q => g < q[1] && g + w > q[0])) return ''; pris.push([g, g + w]); return `<span class="fait ${cls}" style="left:${pc(g).toFixed(2)}%">${esc(txt)}</span>`; };
+    const dessous = (chaud ? `<i class="chaud" style="left:${pc(hc).toFixed(2)}%"></i>` + poser(hc, tropTxt(ec, chaud.temp), 'alerte') : '') + notes.map(x => poser(x.h, dit(x.k), '')).join('');
+    return `<section class="frise" aria-label="Commandes du jour, à leur heure"><div class="tete"><h2>Commandes du jour</h2><button class="btn" data-act="newcmd">${I.plus}Ajouter</button>${demain ? `<a href="#commandes">${pluriel(demain, 'commande')} demain</a>` : ''}</div>
+      <div class="piste ${serre ? 'serree' : ''}" data-h0="${h0}" data-h1="${h1}" style="--x:${pc(now).toFixed(2)}%">${cmds.length ? '' : '<p class="rien">Aucune commande aujourd\'hui.</p>'}${pieces.map(carte).join('')}<div class="bande"><i></i>${heures.join('')}</div><b class="cours">${esc(nowTime())}</b>
+      ${dessous}</div></section>`;
+  },
+  /* téléphone et tablette debout : la frise serait trop serrée, les commandes sont en liste */
+  prochaines() {
+    const t = todayStr(), l = Store.all('commandes').filter(cmdOuverte).sort(cmdTri), jour = l.filter(c => c.date <= t), vues = jour.concat(l.filter(c => c.date > t).slice(0, Math.max(0, 4 - jour.length))).slice(0, 8), reste = l.length - vues.length; let bleu = false;
+    return `<section class="prochaines"><div class="tete"><h2>Prochaines commandes</h2><button class="btn" data-act="newcmd">${I.plus}Ajouter</button></div>${vues.map(c => {
+      const prete = c.statut === 'prete', retard = cmdLate(c), cls = retard ? 'retard' : prete ? 'prete' : bleu || c.date > t ? '' : (bleu = true, 'suivante'), quand = c.date < t ? 'du ' + fmtDate(c.date).slice(0, 5) : c.date > t ? relDay(c.date) : !c.heure ? 'sans heure' : prete ? 'prête' : retard ? 'en retard' : null;
+      return `<div class="ligne ${cls}" data-vt="c-${esc(c.id)}"><div class="h"><b>${esc(c.heure || '—')}</b><small${quand ? '' : ` data-dans="${esc(c.heure)}"`}>${esc(quand || dansTxt(c.heure))}</small></div><button type="button" class="qui" data-act="editcmd" data-id="${esc(c.id)}"><strong>${esc(c.client)}</strong><small>${esc(c.texte)}</small></button><button class="btn" data-act="cmdstatut" data-id="${esc(c.id)}" data-v="${prete ? 'retiree' : 'prete'}">${prete ? 'Retirée' : 'Prête'}</button></div>`;
+    }).join('') || '<p class="rien">Aucune commande en attente.</p>'}${reste > 0 ? `<a class="suite" href="#commandes">${reste > 1 ? reste + ' autres commandes' : '1 autre commande'} à venir</a>` : ''}</section>`;
+  }
+};
+Views.accueil = () => Accueil.html();
+setInterval(() => Accueil.tic(), 5000);
+{
+  const refaire = () => { if (UI.ready && currentRoute() === 'accueil' && !_modal) render(); }; let t = 0;
+  [Accueil.petit, Accueil.etroit].forEach(m => { if (m.addEventListener) m.addEventListener('change', refaire); else if (m.addListener) m.addListener(refaire); });
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(refaire, 250); });   // la frise se range selon la largeur de l'écran
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refaire);   // les étiquettes du plan sont mesurées avec la vraie police
+}
 
 function commandesPoste() {
   const t = todayStr(); const all = Store.all('commandes'); const tri = (a, b) => a.date.localeCompare(b.date) || (a.heure || '').localeCompare(b.heure || '');
@@ -5675,6 +5808,7 @@ const PremiersPas = {
 };
 const _accueilAvantComptes = Views.accueil;
 Views.accueil = function () { return PremiersPas.carte() + _accueilAvantComptes(); };
+Views.accueil.after = () => { const l = $('#view .maison .liste'); if (l) l.scrollTop = Accueil.haut; };   // la liste « À faire » garde sa place quand la page se redessine
 /* une étiquette de prix aperçue ou imprimée : le deuxième pas est fait */
 ['preview', 'print', 'printdirect', 'printpdf'].forEach(k => { const f = Actions[k]; if (f && ESPACE) Actions[k] = function (el, e) { LS.set('pp:etiquette', true); return f.call(this, el, e); }; });
 /* pas de rechargement automatique (nouvelle version) au milieu de l'assistant */

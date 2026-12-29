@@ -100,3 +100,12 @@ Dès qu'au moins une sonde est connue, l'appli ne demande plus aucun relevé :
 - **Veille** (`Sondes.veiller`, toutes les minutes sur chaque appareil ouvert) : si le robot ne donne plus signe de vie depuis 45 min (ni lecture réussie `t`, ni essai raté `tEssai`), l'appli relit `sondes/direct` en ligne puis écrit **une** alerte `notifications/n-sondes-<date heure>` (alarme sur tous les appareils, `de_: 'sondes'`) et envoie un message ntfy. Une seule alerte par arrêt. Quand X-Sense est en panne mais que le robot tourne, c'est le robot qui prévient.
 - Sans aucune sonde (autre boucherie, compte vierge), rien ne change : relevés à la main comme avant.
 
+### Nouvelle page d'accueil (29 déc. 2026, soir)
+
+« Ma journée » est redessinée pour tous les écrans (`Plan3D`, `tachesDuJour`, `Accueil` dans `index.html`, styles sous `.maison`). Les autres pages n'ont pas changé.
+
+- **Boutique en 3D** (SVG dessiné par l'appli, sans bibliothèque) : les salles froides au fond, le comptoir devant, d'après les sondes connues (à défaut, les équipements et leur dernier relevé). Plan volontairement simple : ce n'est **pas** le « Plan 2D de la boucherie », choix d'Ayoub. Bleu = dans la plage, orange = hors plage, pointillés = sonde muette. L'orange est réservé à cet usage.
+- **À faire maintenant** : sondes, commandes en retard ou sans heure, dates limites, factures échues, stock bas, étiquettes en attente, produits à relier. La liste défile seule et garde sa place quand la page se redessine.
+- **Frise** (à partir de 1000 px de large) : les commandes du jour à leur heure, grandes cartes avec le bouton « Prête » / « Retirée » ; au-delà, pastilles sur 4 lignes, puis « n clients ». L'heure avance seule (`Accueil.tic`). En dessous de 1000 px, liste « Prochaines commandes » (8 au plus).
+- **Téléphone** : les températures sont écrites sous le dessin, et toutes les rubriques sont en bas de page.
+
