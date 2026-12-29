@@ -70,3 +70,10 @@ Corrections du 29 décembre 2026 (après essai sur le vrai écran tactile) :
 
 Vérification : frappe à vitesse humaine et très rapide sur un catalogue de 370 produits, ordinateur ralenti quatre fois, deux doigts, doigt qui glisse, effacement en continu, page redessinée au milieu d'un mot.
 
+
+## Sondes de température X-Sense (en direct, courbes, relevés automatiques)
+
+- `robot/Robot-Sondes-BHVA.gs` : robot Google Apps Script (projet séparé du robot des factures). Toutes les 5 minutes il lit les thermomètres X-Sense avec un compte X-Sense réservé au robot (capteurs partagés depuis le compte principal), écrit `sondes/direct` (valeurs du moment) et `sondesj/<jour>` (points des courbes), remplit le relevé de 10 h et de 19 h (`temperatures/r-<date>-<moment>`, champ `auto: true`) et prévient par ntfy (hors plage qui dure 30 min, sonde muette, X-Sense injoignable). Installation : voir l'en-tête du fichier. Identifiants : propriétés du script `XSENSE_COMPTE` et `XSENSE_MOT_DE_PASSE`, saisies par le propriétaire, jamais dans le dépôt.
+- X-Sense n'a pas d'accès officiel : le robot parle à leurs serveurs comme leur appli (méthode du module libre python-xsense). Si X-Sense change, la lecture s'arrête ; l'appli l'affiche et le robot prévient.
+- Dans l'appli, onglet Températures → « En direct » : une tuile par sonde, une courbe par salle (24 h, 3 jours, 7 jours), lien sonde ↔ équipement (`equipements.sonde` = numéro de série, `-` = volontairement sans sonde ; sans lien choisi, le même nom suffit). `sondes` et `sondesj` ne sont pas dans `COLLS` : elles sont écoutées à part (objet `Sondes`), les courbes seulement quand l'onglet est ouvert.
+- Un relevé `auto` ne compte comme fait que si tous les équipements actifs ont leur valeur (`releveFait`) ; sinon il reste « à compléter ».

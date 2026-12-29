@@ -557,6 +557,29 @@ textarea.input{min-height:90px}
 .temp-list{display:flex;flex-direction:column;gap:8px}
 .temp-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--surface);flex-wrap:wrap}
 .temp-row.ok{border-color:#9bd4a8;background:#f2fbf4}.temp-row.out{border-color:#e0616f;background:#fff1f2}
+/* sondes en direct + courbes */
+.sondes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sonde{border:2px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sonde.out{border-color:var(--crit);background:var(--crit-soft)}.sonde.vieux{border-style:dashed}
+.sonde-nom{font-weight:700;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sonde-val{font-family:var(--font-display);font-size:2.7rem;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sonde-val small{font-family:var(--font-ui);font-size:.92rem;font-weight:600;color:var(--fg-2);margin-left:12px}
+.sonde.vieux .sonde-val{color:var(--fg-3)}
+.sonde-sous{color:var(--fg-2);font-size:.86rem}
+.pill svg,.courbe-note svg{width:14px;height:14px;flex:none}.pill-neutre{background:var(--surface-2);color:var(--fg-2)}
+.courbes{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+@media(max-width:560px){.courbes{grid-template-columns:1fr}}
+.courbe{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px 10px;min-width:0;position:relative}
+.courbe h3{margin:0;font-size:1.02rem}
+.courbe-chiffres{color:var(--fg-2);font-size:.84rem;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.courbe>svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
+.courbe .grille{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.courbe .axe{fill:var(--fg-2);font-size:12px;font-family:var(--font-ui)}
+.courbe .trait{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.courbe .trait.hors{stroke:var(--crit)}
+.courbe .limite{stroke:var(--fg-2);stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}.courbe .limite-nom{fill:var(--fg-2);font-size:12px;font-weight:600;font-family:var(--font-ui);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.courbe .point{fill:var(--accent);stroke:var(--surface);stroke-width:2}.courbe .point.hors{fill:var(--crit)}.courbe .viseur{stroke:var(--fg-2);stroke-width:1;vector-effect:non-scaling-stroke}
+.courbe-note{display:flex;align-items:center;gap:6px;color:var(--crit);font-size:.82rem;font-weight:600;margin-top:2px}.courbe-note span{color:var(--fg-2)}
+.courbe-bulle{position:absolute;pointer-events:none;background:var(--fg);color:var(--surface);border-radius:8px;padding:6px 9px;font-size:.84rem;font-weight:600;white-space:nowrap;transform:translate(-50%,-100%);z-index:2;font-variant-numeric:tabular-nums}
+.courbe-vide{color:var(--fg-3);font-size:.9rem;padding:30px 0;text-align:center}
 .temp-name{display:flex;flex-direction:column;gap:2px;font-size:1.1rem}.temp-name .muted{font-size:.85rem}
 .temp-ctl{display:flex;align-items:center;gap:8px}
 .temp-btn{width:60px;height:60px;font-size:1.8rem;border-radius:14px;padding:0}
@@ -1340,6 +1363,7 @@ function navBadges() {
   const fa = Store.all('factures').filter(f => !f.ecarte && f.type === 'facture' && f.statut !== 'payee' && f.echeance && f.echeance <= t).length; if (fa) b.factures = fa;
   const q = PriceQueue.items.reduce((s, x) => s + x.copies, 0); if (q) b.prix = q;
   const st = Store.all('stock').filter(s => s.min != null && s.qte != null && s.qte <= s.min).length; if (st) b.stocks = st;
+  const sh = Sondes.horsPlage().length; if (sh) b.temperatures = sh;
   return b;
 }
 
@@ -1474,7 +1498,7 @@ Views.accueil = function () {
   const v7 = Store.all('ventes').filter(v => (v.date || '') >= addDays(t, -6)); const marge7 = v7.reduce((a, v) => a + (num(v.margeHT) || 0), 0); const ca7 = v7.reduce((a, v) => a + (num(v.caTTC) || 0), 0);
   const lots = Store.all('fabrications').filter(f => f.date === t).length;
   const since7 = new Date(Date.now() - 7 * 86400000).toISOString();
-  const tempDone = ['matin', 'soir'].filter(m => Store.get('temperatures', `r-${t}-${m}`)).length;
+  const tempDone = ['matin', 'soir'].filter(m => releveFait(t, m)).length; const tempHors = Sondes.horsPlage().length;
   const priceChanges = Store.all('produits').flatMap(p => (p.historique || []).filter(h => h.t >= since7).map(h => ({ p, h }))).sort((a, b) => b.h.t.localeCompare(a.h.t));
   const recs = Store.all('receptions').filter(r => r.date >= addDays(t, -2)).sort((a, b2) => b2.date.localeCompare(a.date)).slice(0, 5);
   const journal = Store.all('journal').sort((a, b2) => b2.date.localeCompare(a.date)).slice(0, 2).flatMap(d => (d.entries || []).slice(-4).reverse().map(e => Object.assign({ date: d.date }, e))).slice(0, 5);
@@ -1495,7 +1519,7 @@ Views.accueil = function () {
     { id: 'trace', t: 'Traçabilité', n: lots, k: `lot${lots > 1 ? 's' : ''} fabriqué${lots > 1 ? 's' : ''} aujourd'hui`, alert: false },
     { id: 'commandes', t: 'Commandes', n: cmds.length, k: 'à préparer ou remettre', alert: cmds.length > 0 },
     { id: 'dlc', t: 'Dates DLC / DDM', n: dlcs.length, k: 'à traiter', alert: dlcs.length > 0 },
-    { id: 'temperatures', t: 'Températures', n: tempDone, k: tempDone === 2 ? 'matin et soir relevés' : tempDone === 1 ? 'relevé sur 2 fait' : 'relevé sur 2 fait aujourd\'hui', alert: tempDone < (Number(nowTime().slice(0, 2)) >= 14 ? 2 : 1) },
+    { id: 'temperatures', t: 'Températures', n: tempDone, k: tempHors ? (tempHors > 1 ? tempHors + ' salles hors plage' : '1 salle hors plage') : tempDone === 2 ? 'matin et soir relevés' : tempDone === 1 ? 'relevé sur 2 fait' : 'relevé sur 2 fait aujourd\'hui', alert: tempHors > 0 || tempDone < (Number(nowTime().slice(0, 2)) >= 14 ? 2 : 1) },
     { id: 'ventes', t: 'Ventes & marges', n: fmtMoney(marge7).replace(',00', ''), k: v7.length ? `marge HT sur 7 jours · CA ${fmtMoney(ca7)}` : 'marge sur 7 jours · touchez pour noter les ventes', alert: false }
   ];
   const small = [
@@ -2763,9 +2787,24 @@ const Actions = {
   fbdisconnect: async () => { if (await confirmDialog('Déconnecter cet appareil de la base partagée ? Les données resteront dans la base, cet appareil repassera en mode local.', { danger: true, ok: 'Déconnecter' })) { try { if (window.firebase && firebase.apps.length) await firebase.auth().signOut(); } catch (e) { } LS.del('firebase'); LS.set('fbSkip', true); location.reload(); } },
   fbreconnect: () => { LS.del('fbSkip'); location.reload(); },
   iosshare: () => iosShare(),
-  temphist: el => { TempOpts.hist = el.dataset.v === '1'; render(); },
+  temphist: el => { TempOpts.vue = el.dataset.v === '1' ? 'hist' : 'releve'; render(); },
+  tempvue: el => { TempOpts.vue = el.dataset.v; render(); },
+  tempjours: el => { TempOpts.jours = Number(el.dataset.v) || 1; render(); },
+  sondelier: el => openSondeLien(el.dataset.sn),
+  sondechoix: async el => {
+    const sn = el.dataset.sn, id = el.dataset.id, cur = Sondes.liens().parSn[sn];
+    for (const e of Store.all('equipements')) if (e.sonde === sn && e.id !== id) await Store.patch('equipements', e.id, { sonde: '' });
+    if (id) await Store.patch('equipements', id, { sonde: sn });
+    else if (cur) await Store.patch('equipements', cur.id, { sonde: '-' });   // « - » : volontairement sans sonde, même si le nom est identique
+    closeModal(); toast(id ? 'Sonde reliée' : 'Sonde détachée', 'ok'); render();
+  },
+  sondenouvel: async el => {
+    const l = Sondes.liste().find(x => x.sn === el.dataset.sn); if (!l) return; const id = 'eq-' + uid(), froid = l.temp < -10, nom = String(l.nom || 'Sonde').trim();
+    await Store.set('equipements', id, { nom: nom.charAt(0).toUpperCase() + nom.slice(1), min: froid ? -30 : 0, max: froid ? -18 : 4, ordre: equipList().length, actif: true, sonde: l.sn });
+    openEquipForm(id); render();
+  },
   tempmoment: el => { TempOpts.moment = el.dataset.v; TempOpts.vals = {}; render(); },
-  tempopen: el => { TempOpts.date = el.dataset.d; TempOpts.moment = el.dataset.m; TempOpts.vals = {}; TempOpts.hist = false; render(); },
+  tempopen: el => { TempOpts.date = el.dataset.d; TempOpts.moment = el.dataset.m; TempOpts.vals = {}; TempOpts.vue = 'releve'; render(); },
   tempstep: el => { const e = Store.get('equipements', el.dataset.id); const date = TempOpts.date || todayStr(), moment = TempOpts.moment || momentAuto(); const rel = Store.get('temperatures', releveId(date, moment)); let v = TempOpts.vals[el.dataset.id]; if (v == null) v = rel && rel.vals[el.dataset.id] != null ? rel.vals[el.dataset.id] : tempDefault(e); v = Math.round((Number(v) + Number(el.dataset.v) * 0.5) * 10) / 10; TempOpts.vals[el.dataset.id] = v; render(); },
   tempsave: () => saveTemps(),
   tempcsv: () => tempExportCsv(),
@@ -2996,13 +3035,14 @@ const Standby = {
   try {
     const pill = $('#mode-pill'); pill.textContent = 'Chargement…';
     await Store.init();
+    Sondes.init();
     initCaps().then(() => { if (UI.ready) render(); });
     const hasFb = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;
     majPastille();
     UI.ready = true;
     if (!ESPACE && Store.mode !== 'db' && Store.count('produits') === 0 && !LS.get('seeded', false) && !Store.denied && (Store.mode === 'local' || Store.serveur.produits)) { LS.set('seeded', true); for (let i = 0; i < CATALOGUE.length; i++) { const c = CATALOGUE[i]; await Store.set('produits', c.id, Object.assign({}, c, { actif: true, ordre: i, detail: {}, code: '' })); } for (const rec of RECETTES_INIT) await Store.set('recettes', 'k-' + rec.code, Object.assign({}, rec, { actif: true, cree: new Date().toISOString() })); }
     if (LS.get('gestionDevice', false) && (!location.hash || location.hash === '#' || location.hash === '#accueil')) location.hash = '#gestion';
-    window.addEventListener('hashchange', () => { closeModal(); render(); });
+    window.addEventListener('hashchange', () => { closeModal(); if (currentRoute() !== 'temperatures') Sondes.lacher(); render(); });
     Store.onChange(() => render());
     _seenNotifs = new Set(Store.all('notifications').map(n => n.id));
     render(); Standby.arm(); Wake.on(); soundHint(); Notif.init(); apresDemarrage();
@@ -3011,32 +3051,178 @@ const Standby = {
 
 /* ===================== TEMPÉRATURES DES ÉQUIPEMENTS ===================== */
 const EQUIP_INIT = [['Comptoir tour 1', -2, 4], ['Comptoir tour 2', -2, 4], ['Comptoir zone 1', -2, 4], ['Comptoir zone 2', -2, 4], ['Chambre froide', 0, 4], ['Congélateur', -30, -18]];
-const TempOpts = { date: null, moment: null, vals: {}, hist: false };
+const TempOpts = { date: null, moment: null, vals: {}, vue: null, jours: 1 };
 function equipList() { return Store.all('equipements').filter(e => e.actif !== false).sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0) || a.nom.localeCompare(b.nom, 'fr')); }
 async function seedEquip() { for (let i = 0; i < EQUIP_INIT.length; i++) { const [nom, min, max] = EQUIP_INIT[i]; await Store.set('equipements', 'eq-' + uid(), { nom, min, max, ordre: i, actif: true }); } }
 function momentAuto() { return Number(nowTime().slice(0, 2)) < 14 ? 'matin' : 'soir'; }
 function releveId(date, moment) { return `r-${date}-${moment}`; }
 function tempDefault(e) { return e.min != null && e.max != null ? Math.round((e.min + e.max) / 2) : 2; }
+/* ===================== sondes X-Sense (lues par le robot Google toutes les 5 minutes) =====================
+   Le robot écrit « sondes/direct » (valeurs du moment) et « sondesj/<jour> » (points des courbes). Ces deux
+   collections ne passent pas par Store : l'écran ne se redessine que sur Températures et l'accueil, et les
+   courbes ne sont chargées que quand on les regarde. */
+const degTxt = v => v == null ? '…' : String(v).replace('.', ',').replace('-', '−');
+const plageTxt = e => `attendu ${degTxt(e.min)} à ${degTxt(e.max)} °C`;
+const fmtTemp = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',').replace('-', '−') + ' °C';
+const Sondes = {
+  direct: null, jours: new Map(), _courbes: {}, _unJours: null, _depuis: '',
+  init() {
+    if (Store.mode === 'firebase' && Store.fb) {
+      try { Store.fb.collection('sondes').doc('direct').onSnapshot(d => { this.direct = d.exists ? d.data() : null; this.maj(); }, () => { }); } catch (e) { }
+    } else if (Store.mode === 'local') {
+      const lire = () => { this.direct = (LS.get('coll:sondes', {}) || {}).direct || null; const j = LS.get('coll:sondesj', {}) || {}; this.jours = new Map(Object.keys(j).map(k => [k, j[k]])); };
+      lire(); window.addEventListener('storage', e => { if (e.key && /coll:sondes/.test(e.key)) { lire(); this.maj(); } });
+    }
+    setInterval(() => { if (UI.ready && currentRoute() === 'temperatures' && tempVue() === 'direct' && !document.querySelector('.courbe-bulle:not([hidden])')) render(); }, 60000);
+  },
+  /* les courbes des derniers jours ne sont écoutées que pendant qu'on regarde l'onglet */
+  suivre(nb) {
+    if (Store.mode !== 'firebase' || !Store.fb) return;
+    const depuis = addDays(todayStr(), -nb); if (this._depuis === depuis) return;
+    this.lacher(); this._depuis = depuis;
+    try { this._unJours = Store.fb.collection('sondesj').where('date', '>=', depuis).onSnapshot(s => { this.jours = new Map(s.docs.map(d => [d.id, d.data()])); this.maj(); }, () => { }); } catch (e) { }
+  },
+  lacher() { if (this._unJours) { try { this._unJours(); } catch (e) { } } this._unJours = null; this._depuis = ''; },
+  maj() { if (!UI.ready) return; const r = currentRoute(); if (r === 'temperatures' || r === 'accueil') render(); else renderNav(); },
+  liste() { return (this.direct && Array.isArray(this.direct.liste) && this.direct.liste) || []; },
+  connu() { return this.liste().length > 0; },
+  /* quelle sonde mesure quel équipement : le lien choisi ici, sinon le même nom (même règle que le robot) */
+  liens() {
+    const eqs = equipList(), cle = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''); const parSn = {}, parEq = {};
+    this.liste().slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom))).forEach(l => {
+      let e = eqs.find(x => x.sonde === l.sn);
+      if (!e) e = eqs.find(x => !x.sonde && !parEq[x.id] && cle(x.nom) && cle(x.nom) === cle(l.nom));
+      if (e) { parEq[e.id] = l; parSn[l.sn] = e; }
+    });
+    return { parSn, parEq };
+  },
+  equip(l) { return this.liens().parSn[l.sn] || null; },
+  de(e) { return this.liens().parEq[e.id] || null; },
+  age(l) { const t = Date.parse(l.maj || (this.direct && this.direct.t) || ''); return isFinite(t) ? (Date.now() - t) / 60000 : 0; },
+  vieux(l) { return l.enLigne === false || this.age(l) > 90; },
+  horsDe(l, e) { return !!e && !this.vieux(l) && ((e.min != null && l.temp < e.min) || (e.max != null && l.temp > e.max)); },
+  horsPlage() { const { parSn } = this.liens(); return this.liste().filter(l => this.horsDe(l, parSn[l.sn])); },
+  /* survol / doigt sur une courbe : un repère vertical se cale sur la mesure la plus proche */
+  brancher() {
+    document.querySelectorAll('.courbe[data-sn]').forEach(box => {
+      const svg = box.querySelector('svg[role="img"]'), c = this._courbes[box.dataset.sn]; if (!svg || !c || !c.pts.length) return;
+      const viseur = svg.querySelector('.viseur'), rond = svg.querySelector('.survol'), bulle = box.querySelector('.courbe-bulle');
+      const montrer = ev => {
+        const r = svg.getBoundingClientRect(); if (!r.width) return; const xv = (ev.clientX - r.left) / r.width * c.W;
+        let p = c.pts[0], dmin = Infinity; for (const q of c.pts) { const d = Math.abs(c.x(q.t) - xv); if (d < dmin) { dmin = d; p = q; } }
+        const px = c.x(p.t), py = c.y(p.v), k = r.width / c.W, d = new Date(p.t);
+        viseur.setAttribute('x1', px); viseur.setAttribute('x2', px); viseur.style.display = ''; rond.setAttribute('cx', px); rond.setAttribute('cy', py); rond.style.display = '';
+        bulle.textContent = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · ' + fmtTemp(p.v) + (p.h != null ? ' · ' + p.h + ' %' : '');
+        bulle.hidden = false; const demi = bulle.offsetWidth / 2 + 4;
+        bulle.style.left = Math.min(box.clientWidth - demi, Math.max(demi, svg.offsetLeft + px * k)) + 'px'; bulle.style.top = (svg.offsetTop + py * k - 12) + 'px';
+      };
+      const cacher = () => { viseur.style.display = 'none'; rond.style.display = 'none'; bulle.hidden = true; };
+      svg.addEventListener('pointermove', montrer); svg.addEventListener('pointerdown', montrer); svg.addEventListener('pointerleave', cacher); svg.addEventListener('pointercancel', cacher);
+    });
+  }
+};
+function tempVue() { const v = TempOpts.vue || (Sondes.connu() ? 'direct' : 'releve'); return v === 'direct' && !Sondes.connu() ? 'releve' : v; }
+/* un relevé rempli par les sondes ne compte comme fait que si tous les équipements ont leur valeur */
+function releveManque(r) { return r ? equipList().filter(e => !r.vals || r.vals[e.id] == null || r.vals[e.id] === '') : []; }
+function releveFait(date, moment) { const r = Store.get('temperatures', releveId(date, moment)); return !!r && (!r.auto || !releveManque(r).length); }
+function dureeTxt(min) { min = Math.max(0, Math.round(min)); return min < 1 ? 'à l\'instant' : min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : ''); }
+function heureDe(iso) { const d = new Date(iso); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function sondePoints(sn, t0, t1) {
+  const cle = 'k' + String(sn).replace(/[^A-Za-z0-9]/g, '_'), pts = [];
+  Sondes.jours.forEach((doc, date) => {
+    const [y, mo, da] = String(date).split('-').map(Number); if (!y || !mo || !da) return;
+    (((doc || {}).s || {})[cle] || []).forEach(p => {
+      const a = String(p).split(';'), t = new Date(y, mo - 1, da, Number(a[0].slice(0, 2)), Number(a[0].slice(2, 4))).getTime(), v = parseFloat(a[1]);
+      if (isFinite(v) && isFinite(t) && t >= t0 && t <= t1) pts.push({ t, v, h: a[2] === '' || a[2] == null ? null : Number(a[2]) });
+    });
+  });
+  return pts.sort((a, b) => a.t - b.t);
+}
+function courbeBloc(l, e, t0, t1, nbJ) {
+  const pts = sondePoints(l.sn, t0, t1), nom = esc(e ? e.nom : l.nom), id = String(l.sn).replace(/[^A-Za-z0-9]/g, '_');
+  const plage = e && (e.min != null || e.max != null) ? ' · ' + plageTxt(e) : '';
+  if (!pts.length) { delete Sondes._courbes[l.sn]; return `<div class="courbe"><h3>${nom}</h3><div class="courbe-vide">Pas encore de mesure sur cette période.</div></div>`; }
+  const W = 480, H = 190, G = 40, D = 12, T = 16, B = 24;
+  const dLo = Math.min(...pts.map(p => p.v)), dHi = Math.max(...pts.map(p => p.v)); let lo = dLo, hi = dHi; const lims = [];
+  /* la limite est tracée si la courbe s'en approche ou la dépasse */
+  if (e) [['max', e.max], ['min', e.min]].forEach(([k, v]) => { if (v == null) return; const franchi = k === 'max' ? dHi > v : dLo < v; if (franchi || (v >= dLo - 3 && v <= dHi + 3)) { lims.push({ k, v }); lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  const marge = Math.max(0.5, (hi - lo) * 0.14); lo -= marge; hi += marge;
+  const pas = [0.5, 1, 2, 5, 10, 20].find(s => (hi - lo) / s <= 5) || 50; const yt = []; for (let v = Math.ceil(lo / pas) * pas; v <= hi + 1e-9; v += pas) yt.push(Math.round(v * 10) / 10);
+  const x = t => G + (t - t0) / (t1 - t0) * (W - G - D), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const xt = []; const d0 = new Date(t0);
+  if (nbJ === 1) { d0.setMinutes(0, 0, 0); d0.setHours(Math.floor(d0.getHours() / 4) * 4 + 4); for (let t = d0.getTime(); t <= t1; t += 4 * 3600e3) xt.push([t, String(new Date(t).getHours()).padStart(2, '0') + ' h']); }
+  else { d0.setHours(24, 0, 0, 0); for (; d0.getTime() <= t1; d0.setDate(d0.getDate() + 1)) xt.push([d0.getTime(), d0.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })]); }
+  let trait = ''; pts.forEach((p, i) => { const suite = i && p.t - pts[i - 1].t <= 90 * 60000; trait += (suite ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1) + (suite ? '' : 'l0.01 0'); });   // un trou de plus de 1 h 30 coupe le trait
+  const der = pts[pts.length - 1]; const zones = [];
+  if (e && e.max != null && y(e.max) > 0) zones.push(`<rect x="0" y="0" width="${W}" height="${y(e.max).toFixed(1)}"/>`);
+  if (e && e.min != null && y(e.min) < H) zones.push(`<rect x="0" y="${y(e.min).toFixed(1)}" width="${W}" height="${(H - y(e.min)).toFixed(1)}"/>`);
+  const depasse = e && ((e.max != null && dHi > e.max) || (e.min != null && dLo < e.min));
+  Sondes._courbes[l.sn] = { pts, W, x, y };
+  const deg = v => degTxt(v) + '°';
+  return `<div class="courbe" data-sn="${esc(l.sn)}"><h3>${nom}</h3>
+    <div class="courbe-chiffres">mini ${fmtTemp(dLo)} · maxi ${fmtTemp(dHi)} · dernière ${fmtTemp(der.v)} à ${heureDe(der.t)}${plage}</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Température de ${nom} : mini ${fmtTemp(dLo)}, maxi ${fmtTemp(dHi)}, dernière mesure ${fmtTemp(der.v)}">
+      <defs><clipPath id="hors-${id}">${zones.join('')}</clipPath></defs>
+      ${yt.map(v => `<line class="grille" x1="${G}" x2="${W - D}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="axe" x="${G - 7}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${deg(v)}</text>`).join('')}
+      ${xt.map(([t, txt]) => `<text class="axe" x="${x(t).toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(txt)}</text>`).join('')}
+      ${lims.map(m => `<line class="limite" x1="${G}" x2="${W - D}" y1="${y(m.v).toFixed(1)}" y2="${y(m.v).toFixed(1)}"/><text class="limite-nom" x="${G + 4}" y="${(y(m.v) - 5).toFixed(1)}">${m.k === 'max' ? 'maxi' : 'mini'} ${fmtTemp(m.v)}</text>`).join('')}
+      <path class="trait" d="${trait}"/>${zones.length ? `<path class="trait hors" d="${trait}" clip-path="url(#hors-${id})"/>` : ''}
+      <circle class="point${Sondes.horsDe(l, e) ? ' hors' : ''}" cx="${x(der.t).toFixed(1)}" cy="${y(der.v).toFixed(1)}" r="4"/>
+      <line class="viseur" y1="${T}" y2="${H - B}" style="display:none"/><circle class="point survol" r="5" style="display:none"/>
+    </svg>${depasse ? `<div class="courbe-note">${I.alert}<span>En rouge : hors de la plage attendue</span></div>` : ''}
+    <div class="courbe-bulle" hidden></div></div>`;
+}
+function sondesVue() {
+  const d = Sondes.direct || {}, liste = Sondes.liste(), { parSn } = Sondes.liens(), tRobot = Date.parse(d.t || ''), silence = isFinite(tRobot) ? (Date.now() - tRobot) / 60000 : null;
+  const nbJ = TempOpts.jours || 1; Sondes.suivre(nbJ);
+  const avis = [];
+  if (d.ok === false) avis.push(`<div class="notice warn"><strong>Le robot n'arrive plus à lire X-Sense${d.depuis ? ' depuis ' + heureDe(d.depuis) : ''}.</strong> ${esc(d.err || '')}${isFinite(tRobot) ? ' Les valeurs affichées datent de ' + heureDe(d.t) + '.' : ''} L'appli X-Sense du téléphone continue de marcher.</div>`);
+  else if (silence != null && silence > 15) avis.push(`<div class="notice warn"><strong>Aucune nouvelle du robot des sondes depuis ${dureeTxt(silence)}.</strong> Les valeurs affichées datent de ${heureDe(d.t)}. L'appli X-Sense du téléphone continue de marcher.</div>`);
+  const mo = momentAuto(), rel = Store.get('temperatures', releveId(todayStr(), mo)), manque = rel && rel.auto ? releveManque(rel) : [];
+  if (manque.length) avis.push(`<div class="notice"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><strong>Relevé du ${mo} rempli par les sondes à ${esc(rel.heure || '')}.</strong> Reste à relever : ${esc(manque.map(e => e.nom).join(', '))}.</span><button class="btn btn-primary" data-act="tempvue" data-v="releve">Compléter le relevé</button></div></div>`);
+  const tuile = l => {
+    const e = parSn[l.sn], vieux = Sondes.vieux(l), hors = Sondes.horsDe(l, e), age = Sondes.age(l);
+    const etat = l.enLigne === false ? `<span class="pill pill-warn">${I.alert}Sonde hors ligne</span>` : vieux ? `<span class="pill pill-warn">${I.alert}Pas de mesure depuis ${dureeTxt(age)}</span>` : hors ? `<span class="pill pill-crit">${I.alert}Hors plage${l.hors ? ' depuis ' + heureDe(l.hors) : ''}</span>` : e ? `<span class="pill pill-ok">${I.check}Dans la plage</span>` : `<span class="pill">Pas encore reliée</span>`;
+    return `<div class="sonde ${hors ? 'out' : ''} ${vieux ? 'vieux' : ''}"><div class="sonde-nom">${esc(e ? e.nom : l.nom)}</div>
+      <div class="sonde-val">${fmtTemp(l.temp)}${l.hum != null ? `<small>${l.hum} % d'humidité</small>` : ''}</div><div>${etat}</div>
+      <div class="sonde-sous">${e ? plageTxt(e) + ' · ' : ''}${vieux ? 'dernière mesure à ' + heureDe(l.maj || d.t) : (age < 1 ? 'mesuré à l\'instant' : 'mesuré il y a ' + dureeTxt(age))}</div>
+      <div><button class="btn btn-sm ${e ? '' : 'btn-primary'}" data-act="sondelier" data-sn="${esc(l.sn)}">${e ? 'Régler' : 'Relier à un équipement'}</button></div></div>`;
+  };
+  const t1 = Date.now(), t0 = t1 - nbJ * 24 * 3600e3; Sondes._courbes = {};
+  return `<div class="card card-pad stack">${avis.join('')}<div class="sondes">${liste.map(tuile).join('')}</div>
+      <p class="help" style="margin:0">Le robot lit les sondes X-Sense toutes les 5 minutes${isFinite(tRobot) ? ' · dernière lecture à ' + heureDe(d.t) : ''}. Le relevé du matin (10 h) et du soir (19 h) se remplit tout seul pour les équipements reliés.</p></div>
+    <div class="card card-pad stack"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Courbes</h2>
+      <div class="seg">${[[1, '24 h'], [3, '3 jours'], [7, '7 jours']].map(([n, t]) => `<button class="${nbJ === n ? 'on' : ''}" data-act="tempjours" data-v="${n}">${t}</button>`).join('')}</div></div>
+      <div class="courbes">${liste.map(l => courbeBloc(l, parSn[l.sn], t0, t1, nbJ)).join('')}</div></div>`;
+}
+function openSondeLien(sn) {
+  const l = Sondes.liste().find(x => x.sn === sn); if (!l) return; const { parSn, parEq } = Sondes.liens(), cur = parSn[sn], eqs = equipList();
+  openModal({ title: `Sonde « ${l.nom} »`, narrow: true,
+    body: `<p class="help">Quel équipement cette sonde mesure-t-elle ? Son relevé du matin et du soir sera rempli tout seul, et une alerte part si la température reste hors de sa plage.</p>
+      <div class="list">${eqs.map(e => { const autre = parEq[e.id] && parEq[e.id].sn !== sn ? parEq[e.id] : null; return `<button type="button" class="list-item" style="width:100%;text-align:left;background:${cur && cur.id === e.id ? 'var(--accent-soft)' : 'transparent'};border-left:0;border-right:0;border-top:0;cursor:pointer" data-act="sondechoix" data-sn="${esc(sn)}" data-id="${e.id}"><div class="main"><div class="title">${esc(e.nom)}${cur && cur.id === e.id ? ' ✓' : ''}</div><div class="sub">${degTxt(e.min)} à ${degTxt(e.max)} °C${autre ? ' · déjà reliée à la sonde « ' + esc(autre.nom) + ' »' : ''}</div></div></button>`; }).join('') || '<div class="empty small"><span>Aucun équipement pour l\'instant.</span></div>'}</div>`,
+    footer: `<button class="btn" data-close="1">Fermer</button>${cur ? `<button class="btn" data-act="equipedit" data-id="${cur.id}">Changer la plage</button><button class="btn" data-act="sondechoix" data-sn="${esc(sn)}" data-id="">Ne plus relier</button>` : `<button class="btn btn-primary" data-act="sondenouvel" data-sn="${esc(sn)}">${I.plus} Créer « ${esc(l.nom)} »</button>`}` });
+}
 Views.temperatures = function () {
-  const eqs = equipList(); const t = todayStr(); const date = TempOpts.date || t; const moment = TempOpts.moment || momentAuto();
+  const eqs = equipList(); const t = todayStr(); const date = TempOpts.date || t; const moment = TempOpts.moment || momentAuto(); const vue = tempVue(); if (vue !== 'direct') Sondes.lacher();
   const rel = Store.get('temperatures', releveId(date, moment));
   const vals = Object.assign({}, rel ? rel.vals : {}, TempOpts.vals);
-  const todayDone = ['matin', 'soir'].map(m => !!Store.get('temperatures', releveId(t, m)));
+  const todayDone = ['matin', 'soir'].map(m => releveFait(t, m)); const manque = rel && rel.auto ? releveManque(rel) : [];
   const row = e => { const v = vals[e.id]; const has = v != null && v !== ''; const out = has && ((e.min != null && v < e.min) || (e.max != null && v > e.max));
-    return `<div class="temp-row ${out ? 'out' : has ? 'ok' : ''}"><div class="temp-name"><strong>${esc(e.nom)}</strong><span class="muted">${e.min != null || e.max != null ? `attendu ${e.min ?? '…'} à ${e.max ?? '…'} °C` : ''}${out ? ' · <b style="color:#b42318">HORS PLAGE</b>' : ''}</span></div>
+    return `<div class="temp-row ${out ? 'out' : has ? 'ok' : ''}"><div class="temp-name"><strong>${esc(e.nom)}</strong><span class="muted">${e.min != null || e.max != null ? `attendu ${e.min ?? '…'} à ${e.max ?? '…'} °C` : ''}${out ? ' · <b style="color:#b42318">HORS PLAGE</b>' : ''}${(sd => sd && !Sondes.vieux(sd) ? ' · sonde : ' + fmtTemp(sd.temp) : '')(Sondes.de(e))}</span></div>
       <div class="temp-ctl"><button class="btn temp-btn" data-act="tempstep" data-id="${e.id}" data-v="-1">−</button><input class="input temp-in num" type="text" inputmode="decimal" enterkeyhint="done" data-on="tempval" data-commit="change" data-id="${e.id}" id="temp-${e.id}" value="${has ? String(v).replace('.', ',') : ''}" placeholder="— °C"><button class="btn temp-btn" data-act="tempstep" data-id="${e.id}" data-v="1">+</button><span class="temp-unit">°C</span></div></div>`; };
   const hist = () => { const days = {}; Store.all('temperatures').forEach(r => { (days[r.date] = days[r.date] || {})[r.moment] = r; }); const list = Object.keys(days).sort().reverse().slice(0, 60);
-    return `<div class="card"><div class="card-head"><h2>Historique</h2><div class="row"><button class="btn btn-sm" data-act="tempcsv">${I.download} CSV</button><button class="btn btn-sm" data-act="tempprint">${I.print} Imprimer</button></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Relevé</th>${eqs.map(e => `<th class="right">${esc(e.nom)}</th>`).join('')}<th></th></tr></thead><tbody>${list.flatMap(d => ['matin', 'soir'].filter(m => days[d][m]).map(m => { const r = days[d][m]; return `<tr><td>${esc(fmtDate(d))}</td><td>${m === 'matin' ? 'Matin' : 'Soir'} ${esc((r.heure || ''))}</td>${eqs.map(e => { const v = r.vals[e.id]; const out = v != null && ((e.min != null && v < e.min) || (e.max != null && v > e.max)); return `<td class="right num" style="${out ? 'color:#b42318;font-weight:700' : ''}">${v == null ? '—' : String(v).replace('.', ',') + ' °C'}</td>`; }).join('')}<td><button class="btn btn-sm" data-act="tempopen" data-d="${d}" data-m="${m}">Ouvrir</button></td></tr>`; })).join('') || `<tr><td colspan="${eqs.length + 3}" class="muted">Aucun relevé.</td></tr>`}</tbody></table></div></div>`; };
+    return `<div class="card"><div class="card-head"><h2>Historique</h2><div class="row"><button class="btn btn-sm" data-act="tempcsv">${I.download} CSV</button><button class="btn btn-sm" data-act="tempprint">${I.print} Imprimer</button></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Relevé</th>${eqs.map(e => `<th class="right">${esc(e.nom)}</th>`).join('')}<th></th></tr></thead><tbody>${list.flatMap(d => ['matin', 'soir'].filter(m => days[d][m]).map(m => { const r = days[d][m]; return `<tr><td>${esc(fmtDate(d))}</td><td>${m === 'matin' ? 'Matin' : 'Soir'} ${esc((r.heure || ''))}${r.auto ? ' · sondes' : ''}</td>${eqs.map(e => { const v = r.vals[e.id]; const out = v != null && ((e.min != null && v < e.min) || (e.max != null && v > e.max)); return `<td class="right num" style="${out ? 'color:#b42318;font-weight:700' : ''}">${v == null ? '—' : String(v).replace('.', ',') + ' °C'}</td>`; }).join('')}<td><button class="btn btn-sm" data-act="tempopen" data-d="${d}" data-m="${m}">Ouvrir</button></td></tr>`; })).join('') || `<tr><td colspan="${eqs.length + 3}" class="muted">Aucun relevé.</td></tr>`}</tbody></table></div></div>`; };
   return `
-  <div class="page-head"><div><div class="eyebrow">Autocontrôle · HACCP</div><h1>Températures</h1><p class="lead">Matin et soir : une valeur par équipement, puis Valider. Tout est conservé.</p></div>
-    <div class="toolbar"><div class="seg"><button class="${!TempOpts.hist ? 'on' : ''}" data-act="temphist" data-v="0">Relevé</button><button class="${TempOpts.hist ? 'on' : ''}" data-act="temphist" data-v="1">Historique</button></div><button class="btn btn-xl" data-act="equipmanage">${I.gear} Équipements</button></div></div>
-  ${TempOpts.hist ? hist() : `
+  <div class="page-head"><div><div class="eyebrow">Autocontrôle · HACCP</div><h1>Températures</h1><p class="lead">${Sondes.connu() ? 'Les sondes remplissent le relevé du matin et du soir. Il reste à saisir les équipements sans sonde.' : 'Matin et soir : une valeur par équipement, puis Valider. Tout est conservé.'}</p></div>
+    <div class="toolbar"><div class="seg">${Sondes.connu() ? `<button class="${vue === 'direct' ? 'on' : ''}" data-act="tempvue" data-v="direct">En direct</button>` : ''}<button class="${vue === 'releve' ? 'on' : ''}" data-act="tempvue" data-v="releve">Relevé</button><button class="${vue === 'hist' ? 'on' : ''}" data-act="tempvue" data-v="hist">Historique</button></div><button class="btn btn-xl" data-act="equipmanage">${I.gear} Équipements</button></div></div>
+  ${vue === 'hist' ? hist() : vue === 'direct' ? sondesVue() : `
   <div class="card card-pad stack">
-    <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div class="seg"><button class="${moment === 'matin' ? 'on' : ''}" data-act="tempmoment" data-v="matin">☀️ Matin ${todayDone[0] && date === t ? '✓' : ''}</button><button class="${moment === 'soir' ? 'on' : ''}" data-act="tempmoment" data-v="soir">🌙 Soir ${todayDone[1] && date === t ? '✓' : ''}</button></div><input class="input" type="date" value="${date}" data-on="tempdate" style="max-width:190px">${rel ? `<span class="pill pill-ok">Validé à ${esc(rel.heure || '')}${rel.par ? ' · ' + esc(rel.par) : ''}</span>` : `<span class="pill pill-warn">À renseigner</span>`}</div>
+    <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div class="seg"><button class="${moment === 'matin' ? 'on' : ''}" data-act="tempmoment" data-v="matin">☀️ Matin ${todayDone[0] && date === t ? '✓' : ''}</button><button class="${moment === 'soir' ? 'on' : ''}" data-act="tempmoment" data-v="soir">🌙 Soir ${todayDone[1] && date === t ? '✓' : ''}</button></div><input class="input" type="date" value="${date}" data-on="tempdate" style="max-width:190px">${rel ? (manque.length ? `<span class="pill pill-warn">Sondes à ${esc(rel.heure || '')} · ${manque.length} à compléter</span>` : `<span class="pill pill-ok">${rel.auto ? 'Rempli par les sondes à ' + esc(rel.heure || '') : 'Validé à ' + esc(rel.heure || '') + (rel.par ? ' · ' + esc(rel.par) : '')}</span>`) : `<span class="pill pill-warn">À renseigner</span>`}</div>
     ${eqs.length ? `<div class="temp-list">${eqs.map(row).join('')}</div>` : `<div class="empty"><strong>Aucun équipement.</strong><button class="btn btn-primary" data-act="equipseed">Ajouter les équipements de départ</button></div>`}
-    <div class="row" style="gap:10px"><input class="input" id="temp-par" placeholder="Relevé par (initiales)" value="${esc(rel ? rel.par || '' : LS.get('tempPar', ''))}" style="max-width:220px"><button class="btn btn-xl btn-primary fill" data-act="tempsave" ${eqs.length ? '' : 'disabled'}>${I.check} Valider le relevé ${moment === 'matin' ? 'du matin' : 'du soir'}</button></div>
+    <div class="row" style="gap:10px"><input class="input" id="temp-par" placeholder="Relevé par (initiales)" value="${esc(rel && !rel.auto ? rel.par || '' : LS.get('tempPar', ''))}" style="max-width:220px"><button class="btn btn-xl btn-primary fill" data-act="tempsave" ${eqs.length ? '' : 'disabled'}>${I.check} Valider le relevé ${moment === 'matin' ? 'du matin' : 'du soir'}</button></div>
   </div>`}`;
 };
+Views.temperatures.after = () => { if (tempVue() === 'direct') Sondes.brancher(); };
 async function saveTemps() {
   const eqs = equipList(); const t = todayStr(); const date = TempOpts.date || t; const moment = TempOpts.moment || momentAuto();
   const prev = Store.get('temperatures', releveId(date, moment)); const vals = Object.assign({}, prev ? prev.vals : {}, TempOpts.vals);
@@ -4178,7 +4364,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '6a036316da';
+const APP_VERSION = '4950a21067';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4661,11 +4847,13 @@ const Poste = {
 function accueilPoste() {
   const t = todayStr(); const H = Number(nowTime().slice(0, 2)); const b = navBadges(); const taches = [];
   const pl = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  /* 0. une salle hors de sa plage (sondes) : avant tout le reste */
+  Sondes.horsPlage().forEach(l => { const e = Sondes.equip(l); taches.push({ cle: 'sonde-' + l.sn, cls: 'urgent', quand: 'Maintenant', sous: 'hors plage', titre: `${e.nom} : ${fmtTemp(l.temp)}`, detail: `${plageTxt(e).replace('attendu', 'Attendu')}${l.hors ? ' · hors plage depuis ' + heureDe(l.hors) : ''}`, action: `<a class="btn btn-primary" href="#temperatures">Voir les températures</a>` }); });
   /* 1. relevés de températures */
   const nbEq = equipList().length;
   [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {
-    if (m !== momentAuto() || H < debut || Store.get('temperatures', releveId(t, m))) return;   // seulement le relevé du moment (matin avant 14 h, soir ensuite)
-    taches.push({ cle: 'temp-' + m, cls: H >= tard ? 'urgent' : 'bientot', quand: m === 'matin' ? 'Matin' : 'Soir', sous: 'relevé à faire', titre: `Températures du ${m}`, detail: nbEq ? `${pl(nbEq, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: `<a class="btn btn-primary" href="#temperatures">Faire le relevé</a>` });
+    if (m !== momentAuto() || H < debut || releveFait(t, m)) return; const dejaAuto = releveManque(Store.get('temperatures', releveId(t, m)));   // seulement le relevé du moment (matin avant 14 h, soir ensuite)
+    taches.push({ cle: 'temp-' + m, cls: H >= tard ? 'urgent' : 'bientot', quand: m === 'matin' ? 'Matin' : 'Soir', sous: 'relevé à faire', titre: `Températures du ${m}`, detail: Store.get('temperatures', releveId(t, m)) ? `Les sondes ont rempli le reste · ${pl(dejaAuto.length, 'équipement')} sans sonde à relever` : nbEq ? `${pl(nbEq, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: `<a class="btn btn-primary" href="#temperatures">Faire le relevé</a>` });
   });
   /* 2. commandes du jour (et en retard) */
   Store.all('commandes').filter(c => c.statut !== 'retiree' && c.statut !== 'annulee' && c.date <= t).sort((a, x) => a.date.localeCompare(x.date) || (a.heure || '').localeCompare(x.heure || '')).forEach(c => {
