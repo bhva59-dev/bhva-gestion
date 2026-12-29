@@ -2306,7 +2306,7 @@ Views.commandes = function () {
 };
 function openCmdForm(id) {
   const c = id ? Store.get('commandes', id) : { client: '', tel: '', date: todayStr(), heure: '', texte: '', statut: 'a_preparer', rappel: '30', montant: '', acompte: '' };
-  const body = `<form id="cmd-form" class="form-grid">${fld('Date de retrait', inp('date', c.date, 'type="date" required'))}${fld('Heure', inp('heure', c.heure, 'type="time"'))}${fld('Nom du client', inp('client', c.client, 'required autocomplete="off"'), 'span2')}<div class="field span2"><label>Commande (texte libre)</label><textarea class="input" name="texte" id="f-texte" required placeholder="2 kg de merguez, 1 gigot ficelé, 4 côtes de veau…">${esc(c.texte)}</textarea></div>${fld('Rappel', sel('rappel', RAPPELS, c.rappel || ''))}${fld('Statut', sel('statut', Object.keys(STATUT_CMD).map(k => [k, STATUT_CMD[k][0]]), c.statut))}<details class="adv span2"><summary>Téléphone, montant, acompte (facultatif)</summary><div class="form-grid" style="margin-top:8px">${fld('Téléphone', inp('tel', c.tel, 'type="tel" inputmode="tel"'))}${fld('Montant total (€)', inp('montant', c.montant ?? '', 'type="number" step="0.01" min="0" inputmode="decimal"'))}${fld('Acompte (€)', inp('acompte', c.acompte ?? '', 'type="number" step="0.01" min="0" inputmode="decimal"'))}</div></details></form>`;
+  const body = `<form id="cmd-form" class="form-grid">${fld('Date de retrait', inp('date', c.date, 'type="date" required'))}${fld('Heure', inp('heure', c.heure, 'type="time"'))}${fld('Nom du client', inp('client', c.client, 'required autocomplete="off"'))}${fld('Téléphone du client', inp('tel', c.tel, 'type="tel" inputmode="tel" required minlength="8" autocomplete="off" placeholder="06 12 34 56 78"'))}<div class="field span2"><label>Commande (texte libre)</label><textarea class="input" name="texte" id="f-texte" required placeholder="2 kg de merguez, 1 gigot ficelé, 4 côtes de veau…">${esc(c.texte)}</textarea></div>${fld('Rappel', sel('rappel', RAPPELS, c.rappel || ''))}${fld('Statut', sel('statut', Object.keys(STATUT_CMD).map(k => [k, STATUT_CMD[k][0]]), c.statut))}<details class="adv span2"><summary>Montant, acompte (facultatif)</summary><div class="form-grid" style="margin-top:8px">${fld('Montant total (€)', inp('montant', c.montant ?? '', 'type="number" step="0.01" min="0" inputmode="decimal"'))}${fld('Acompte (€)', inp('acompte', c.acompte ?? '', 'type="number" step="0.01" min="0" inputmode="decimal"'))}</div></details></form>`;
   openModal({ title: id ? 'Modifier la commande' : 'Nouvelle commande', narrow: true, body, footer: `${id ? `<button class="btn btn-danger" data-act="delcmd" data-id="${id}" style="margin-right:auto">${I.trash} Supprimer</button>` : ''}<button class="btn" data-close="1">Annuler</button><button class="btn btn-primary" data-act="savecmd" data-id="${id || ''}">${I.check} Enregistrer</button>` });
   $('#cmd-form').addEventListener('submit', e => { e.preventDefault(); saveCmdForm(id); });
 }
@@ -4438,7 +4438,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '9a3f3e4821';
+const APP_VERSION = 'ebe33251b3';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -5019,6 +5019,14 @@ const Tactile = {
   visible(x) { return x.offsetParent !== null && (typeof x.checkVisibility !== 'function' || x.checkVisibility()); },   // pas dans un bloc replié
   mobile: isIOS() || /Android/i.test(navigator.userAgent),
   recent() { return this.suite || performance.now() - this.t < 1500; },
+  /* Certains écrans tactiles de PC arrivent au navigateur comme une souris (aucun « doigt » détecté) : le clavier ne sortait alors jamais.
+     Sur un écran de comptoir (affichage poste de travail, ou case cochée dans Réglages), un clic de souris compte donc comme un appui,
+     tant que personne ne tape sur un vrai clavier. Une douchette qui « tape » un code-barres très vite ne compte pas comme un vrai clavier. */
+  tm: -1e9, dernier: '', frappe: Number(LS.get('frappe', 0)) || 0, _k: 0, _n: 0,
+  vraiClavier() { return Date.now() - this.frappe < 20 * 60000; },
+  borne() { return document.body.classList.contains('poste') || LS.get('sansClavier', false) === true; },
+  appui() { return this.recent() || (performance.now() - this.tm < 1500 && this.borne() && !this.vraiClavier()); },
+  diag() { return `fenêtre ${window.innerWidth} × ${window.innerHeight} · affichage ${document.body.classList.contains('poste') ? 'poste de travail' : 'tablette'} · écran tactile vu par le navigateur : ${navigator.maxTouchPoints > 0 ? 'oui' : 'non'} · dernier appui : ${this.dernier || 'aucun'} · vrai clavier utilisé depuis 20 min : ${this.vraiClavier() ? 'oui' : 'non'} · pavé : ${LS.get('pave', null) === false ? 'coupé' : 'activé'} · clavier : ${LS.get('clavier', null) === false ? 'coupé' : 'activé'}`; },
   pc() { return !this.mobile && window.innerWidth >= 760 && window.innerHeight >= 420; },   // une fenêtre non agrandie sur un écran réglé à 150 % ne fait que 1280 × 560 environ
   /* donne le curseur à une case comme si on venait de la toucher (touche OK : case suivante) */
   passer(el) { this.suite = true; try { el.focus(); } catch (e) { } this.suite = false; },
@@ -5037,8 +5045,8 @@ document.addEventListener('pointerdown', () => { Tactile.bas = true; }, true);
 document.addEventListener('click', () => { if (Tactile.attente.length) Tactile.vider(); });   // après les actions de l'appli, enregistrées plus haut
 ['pointerdown', 'pointerup'].forEach(ev => document.addEventListener(ev, e => {
   const el = e.target; if (!el || !el.closest || el.closest('.clavier,.pave')) return;
-  if (e.pointerType !== 'touch' && e.pointerType !== 'pen') { Tactile.t = -1e9; return; }   // souris : le dernier geste n'est plus un appui au doigt
-  Tactile.t = performance.now();
+  if (e.pointerType !== 'touch' && e.pointerType !== 'pen') { Tactile.t = -1e9; Tactile.tm = performance.now(); Tactile.dernier = 'souris'; return; }   // souris : le dernier geste n'est plus un appui au doigt
+  Tactile.t = performance.now(); Tactile.dernier = 'doigt';
   if (ev === 'pointerdown' && Clavier.concerne(el) && Clavier.actif()) Clavier.preparer(el);   // avant que la case ne prenne le curseur
 }, true));
 
@@ -5049,8 +5057,8 @@ const Pave = {
   el: null, cible: null, tampon: '', neuf: true, id: '', _ok: null, _okT: 0,
   actif() {
     const r = LS.get('pave', null); if (r === false) return false;
-    if (document.body.classList.contains('poste')) return r === true || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer:coarse)').matches;
-    return Tactile.pc() && (Tactile.recent() || !!this.el);   // écran tactile de PC sans l'affichage poste de travail : seulement si la case est touchée au doigt
+    if (document.body.classList.contains('poste')) return r === true || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer:coarse)').matches || !Tactile.vraiClavier();
+    return Tactile.pc() && (Tactile.appui() || !!this.el);   // écran tactile de PC sans l'affichage poste de travail : seulement si la case est touchée
   },
   concerne(el) { return !!el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && (el.dataset.pave === '1' || el.type === 'number' || /^(decimal|numeric)$/.test(el.getAttribute('inputmode') || '') || el.dataset.on === 'price'); },
   libelle(el) { const f = el.closest('.field,.fld,.temp-row,.gest-row,label'); let s = el.getAttribute('aria-label') || ''; if (f) { const l = f.querySelector('label,.temp-name,.n'); if (l) s = (l.firstChild && l.firstChild.textContent || l.textContent || '').trim(); } return (s || el.placeholder || '').slice(0, 42); },
@@ -5100,12 +5108,20 @@ const Pave = {
   },
   fermer() { clearTimeout(this._okT); this._ok = null; if (this.el) { this.el.remove(); this.el = null; } this.cible = null; this.id = ''; document.body.classList.remove('pave-ouvert'); }
 };
+document.addEventListener('keydown', e => {
+  if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey || !e.key || (e.key.length !== 1 && e.key !== 'Backspace')) return;
+  const n = performance.now(), dt = n - Tactile._k; Tactile._k = n;
+  if (dt < 70 || dt > 4000) { Tactile._n = 0; return; }           // douchette (très rapide) ou touche isolée : pas une frappe
+  if (++Tactile._n < 2) return;
+  Tactile.frappe = Date.now(); LS.set('frappe', Tactile.frappe);
+  if (Tactile.dernier !== 'doigt') { if (Pave.el) Pave.fermer(); if (typeof Clavier !== 'undefined' && Clavier.el) Clavier.fermer(); }
+}, true);
 /* la case avait déjà le curseur (pavé rangé, ou curseur posé par l'appli) : la toucher rouvre le pavé */
 Pave.surAppui = function (el) { if (!el || !this.concerne(el) || this.cible === el || !document.body.contains(el) || !this.actif()) return; if (document.activeElement !== el) Tactile.passer(el); if (this.cible !== el) this.ouvrir(el); };
 document.addEventListener('click', e => Pave.surAppui(e.target));
 document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; const el = e.target; if (Pave.concerne(el)) setTimeout(() => Pave.surAppui(el), 380); });   // filet : écran qui n'envoie pas de « click »
 /* dates et heures : au doigt, toucher la case n'importe où ouvre le calendrier (sans clavier, on ne peut pas taper les chiffres) */
-document.addEventListener('click', e => { const el = e.target; if (!el || !el.matches || !el.matches('input[type=date],input[type=time],input[type=month],input[type=datetime-local]') || el.readOnly || el.disabled || !Tactile.pc() || !Tactile.recent() || typeof el.showPicker !== 'function') return; if (e.offsetX > el.clientWidth - 38) return; try { el.showPicker(); } catch (err) { } });
+document.addEventListener('click', e => { const el = e.target; if (!el || !el.matches || !el.matches('input[type=date],input[type=time],input[type=month],input[type=datetime-local]') || el.readOnly || el.disabled || !Tactile.pc() || !Tactile.appui() || typeof el.showPicker !== 'function') return; if (e.offsetX > el.clientWidth - 38) return; try { el.showPicker(); } catch (err) { } });
 /* si on tape aussi au clavier, le pavé suit ce qui est dans la case */
 document.addEventListener('input', e => { if (e.isTrusted && e.target === Pave.cible) { Pave.tampon = String(e.target.value || '').replace('.', ','); Pave.neuf = false; Pave.aff(); } });
 document.addEventListener('focusin', e => {
@@ -5305,11 +5321,11 @@ const Clavier = {
 /* on ne sort le clavier que si la case vient d'être touchée au doigt (ou si le clavier est déjà là et qu'on change de case) */
 document.addEventListener('focusin', e => {
   const el = e.target;
-  if (Clavier.concerne(el) && Clavier.actif() && (Tactile.recent() || Clavier.el)) { if (Clavier.el) Clavier.ouvrir(el); else setTimeout(() => { if (document.activeElement === el && document.body.contains(el)) Clavier.ouvrir(el); }, 0); }   // premier appui : le clavier sort une fois l'appui terminé, pour que la fenêtre ne bouge pas sous le doigt
+  if (Clavier.concerne(el) && Clavier.actif() && (Tactile.appui() || Clavier.el)) { if (Clavier.el) Clavier.ouvrir(el); else setTimeout(() => { if (document.activeElement === el && document.body.contains(el)) Clavier.ouvrir(el); }, 0); }   // premier appui : le clavier sort une fois l'appui terminé, pour que la fenêtre ne bouge pas sous le doigt
   else if (Clavier.el && !(el.closest && el.closest('.clavier'))) Tactile.ranger(el, () => { if (Clavier.el && document.activeElement !== Clavier.cible) Clavier.fermer(); });   // on a touché un bouton : le clavier se range après, sans faire bouger le bouton
 });
 /* la case avait déjà le curseur (clavier rangé, ou curseur posé par l'appli) : la toucher rouvre le clavier */
-document.addEventListener('click', e => { const el = e.target; if (el === document.activeElement && Clavier.cible !== el && Clavier.concerne(el) && Clavier.actif() && Tactile.recent()) Clavier.ouvrir(el); });
+document.addEventListener('click', e => { const el = e.target; if (el === document.activeElement && Clavier.cible !== el && Clavier.concerne(el) && Clavier.actif() && Tactile.appui()) Clavier.ouvrir(el); });
 document.addEventListener('focusout', e => { if (e.target === Clavier.cible) setTimeout(() => Tactile.apresAppui(() => { const a = document.activeElement; if (Clavier.el && Clavier.cible && a !== Clavier.cible && !(Clavier.id && a && a.id === Clavier.id)) Clavier.fermer(); }, true), 140); });
 /* si on tape aussi sur un vrai clavier, ou si on déplace le curseur dans la case, l'aperçu suit */
 document.addEventListener('input', e => { if (e.isTrusted && e.target === Clavier.cible) { Clavier.aff(); const m = Clavier.maj; Clavier.autoMaj(); if (m !== Clavier.maj) Clavier.dessiner(); } });
@@ -5381,6 +5397,8 @@ function carteEcran() {
     <label class="check"><input type="checkbox" data-on="optposte" ${LS.get('poste', true) !== false ? 'checked' : ''}> Affichage « poste de travail » sur grand écran (rubriques à gauche, heure en haut)</label>
     <label class="check"><input type="checkbox" data-on="optpave" ${LS.get('pave', null) !== false ? 'checked' : ''}> Pavé numérique à l'écran pour les poids, les prix et les températures</label>
     <label class="check"><input type="checkbox" data-on="optclavier" ${LS.get('clavier', null) !== false ? 'checked' : ''}> Clavier à l'écran pour écrire dans les cases de texte (il s'ouvre quand on touche une case au doigt, sur un écran tactile de PC)</label>
+    <label class="check"><input type="checkbox" data-on="optsansclavier" ${LS.get('sansClavier', false) === true ? 'checked' : ''}> Cet écran n'a pas de vrai clavier : ouvrir le clavier et le pavé à chaque case touchée, même si l'ordinateur voit l'écran tactile comme une souris</label>
+    <p class="help" style="margin:0">Diagnostic du toucher : ${esc(Tactile.diag())}</p>
     <label class="check"><input type="checkbox" data-on="optanim" ${LS.get('animations', true) !== false ? 'checked' : ''}> Animations (passages d'un écran à l'autre, fenêtres) : à décocher si l'appareil est lent</label>
     <p class="help">${grand ? 'Cet écran est assez grand : l\'affichage poste de travail est disponible.' : 'L\'affichage poste de travail s\'active tout seul sur un écran d\'au moins 1500 points de large (l\'écran tactile 27 pouces).'} Ces choix ne concernent que cet appareil.</p></div>`;
 }
@@ -5400,6 +5418,7 @@ Object.assign(Inputs, {
   optposte: el => { LS.set('poste', el.checked); render(); },
   optpave: el => { LS.set('pave', el.checked ? null : false); if (!el.checked) Pave.fermer(); },
   optclavier: el => { LS.set('clavier', el.checked ? null : false); if (!el.checked) Clavier.fermer(); },
+  optsansclavier: el => { LS.set('sansClavier', el.checked ? true : false); if (el.checked) { Tactile.frappe = 0; LS.set('frappe', 0); } },
   optanim: el => { LS.set('animations', el.checked); Fluide.reglage(); }
 });
 

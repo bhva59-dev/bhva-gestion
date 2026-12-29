@@ -87,3 +87,6 @@ Corrections du 29 décembre 2026 (après-midi), cases de chiffres sur l'écran t
 - **Petites flèches.** Les flèches des cases de chiffres sont retirées partout : au doigt elles faisaient avancer la valeur centime par centime.
 - **Dates et heures.** Au doigt, toucher la case n'importe où ouvre le calendrier.
 - **Accueil « Ma journée ».** La ligne d'une salle hors plage affiche la température à gauche (le mot « Maintenant » débordait sur le titre).
+- **Écran tactile vu comme une souris.** Sur certains PC, le navigateur ne voit pas l'écran tactile comme un « doigt » : ni clavier ni pavé ne sortaient. En affichage poste de travail (ou avec la case « Cet écran n'a pas de vrai clavier » dans Réglages → Écran), un clic compte maintenant comme un appui, tant que personne ne tape sur un vrai clavier (3 touches à vitesse humaine le coupent pour 20 minutes ; une douchette ne compte pas). Réglages → Écran affiche un diagnostic du toucher.
+- **Commandes.** Le téléphone du client est obligatoire et placé à côté du nom.
+- **Robot des sondes.** « tester » pose lui-même le déclencheur ; à chaque lecture le robot demande aux thermomètres une mesure en direct (`2nd_apptempdata`, réglage `DIRECT_MIN`), sinon X-Sense ne rafraîchit une sonde qu'environ une fois par heure.

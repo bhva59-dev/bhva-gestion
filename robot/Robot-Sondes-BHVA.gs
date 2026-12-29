@@ -19,8 +19,8 @@
  *        XSENSE_COMPTE         l'adresse du compte X-Sense réservé au robot
  *        XSENSE_MOT_DE_PASSE   son mot de passe (il reste dans Google, personne d'autre ne le voit)
  *   3. Retour dans l'éditeur : choisir la fonction « tester » → Exécuter → accepter les autorisations.
- *      Le journal doit afficher les capteurs avec leur température.
- *   4. Choisir la fonction « installer » → Exécuter. C'est fini : le robot tourne toutes les 5 minutes.
+ *      Le journal doit afficher les capteurs avec leur température, puis « Le robot est en route ».
+ *      C'est fini : « tester » met lui-même le robot en route, il relit les sondes toutes les 5 minutes.
  *
  * Pour arrêter le robot : fonction « arreter ».
  */
@@ -34,6 +34,9 @@ const CONFIG = {
   FRAICHEUR_MIN: 90,          // une mesure plus vieille que ça n'est pas utilisée pour les relevés ni pour les alertes
   MUET_MIN: 180,              // une sonde sans nouvelle mesure depuis 3 heures : on prévient
   PANNE_MIN: 30,              // X-Sense injoignable depuis 30 minutes : on prévient
+  DIRECT_MIN: 2,              // à chaque lecture, on demande aux sondes d'envoyer leurs mesures en direct pendant 2 minutes (comme quand l'appli X-Sense
+                              // est ouverte). Sans cette demande, X-Sense ne rafraîchit une sonde qu'environ une fois par heure. 0 = ne pas demander.
+  ATTENTE_DIRECT_S: 6,        // secondes laissées aux sondes pour répondre avant de lire
   PROJET: 'bhva-gestion',
   CLE_API: 'AIzaSyAuEx9IUK0JdWXJeLgFj86IB0-KCdwaf4U',  // clé publique de l'appli (déjà visible dans le site)
   NTFY_SUJET: 'bhva-factures-bxq7cn',                   // même sujet ntfy que le robot des factures → téléphone d'Adam
@@ -49,7 +52,7 @@ const CONFIG = {
 /* Vérifie tout, étape par étape, sans rien installer. Le journal dit exactement où ça bloque. */
 function tester() {
   const p = PropertiesService.getScriptProperties();
-  ['xs_service', 'xs_jetons', 'xs_rafraichir', 'xs_aws', 'xs_plan', 'xs_pause'].forEach(k => p.deleteProperty(k));
+  ['xs_service', 'xs_jetons', 'xs_rafraichir', 'xs_aws', 'xs_plan', 'xs_pause', 'xs_moi'].forEach(k => p.deleteProperty(k));
   Logger.log('1/6 Identifiants…');
   if (!compte_() || !p.getProperty('XSENSE_MOT_DE_PASSE')) throw new Error('Il manque XSENSE_COMPTE ou XSENSE_MOT_DE_PASSE dans Paramètres du projet → Propriétés du script.');
   Logger.log('     présents.');
@@ -67,15 +70,21 @@ function tester() {
   Logger.log('6/6 Températures…');
   const r = relever_(true);
   r.liste.forEach(x => Logger.log('     ' + x.nom + ' : ' + virgule_(x.temp) + ' °C' + (x.hum == null ? '' : ' · ' + Math.round(x.hum) + ' %') + (x.maj ? ' · mesure de ' + heure_(new Date(x.maj)) : '') + (x.eqNom ? ' · relié à « ' + x.eqNom + ' »' : ' · pas encore relié à un équipement de l\'appli')));
-  Logger.log('Tout marche : ' + r.liste.length + ' sonde(s) lue(s), écrites dans l\'appli. Lance maintenant la fonction « installer ».');
+  poser_();
+  Logger.log('Tout marche : ' + r.liste.length + ' sonde(s) lue(s), écrites dans l\'appli.');
+  Logger.log('Le robot est en route : il relit les sondes tout seul toutes les ' + CONFIG.MINUTES + ' minutes. Tu peux fermer cette page.');
 }
 
 /* Met le robot en route : une lecture toutes les 5 minutes. */
 function installer() {
-  arreter();
-  ScriptApp.newTrigger('toutesLes5Minutes').timeBased().everyMinutes(CONFIG.MINUTES).create();
+  poser_();
   const r = relever_(true);
   Logger.log('Robot des sondes installé (lecture toutes les ' + CONFIG.MINUTES + ' minutes). ' + r.liste.length + ' sonde(s) lue(s) à l\'instant.');
+}
+
+function poser_() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'toutesLes5Minutes') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('toutesLes5Minutes').timeBased().everyMinutes(CONFIG.MINUTES).create();
 }
 
 /* Arrête le robot (les mesures déjà enregistrées restent dans l'appli). */
@@ -227,6 +236,7 @@ function panne_(e) {
    ====================================================================================================== */
 function lire_() {
   const s = session_(); const pl = plan_(s, false);
+  demanderDirect_(s, pl);
   const lots = demandes_(s, pl, false);
   lots.demandes.push({ url: url_('equipements') + '?pageSize=300', headers: { Authorization: 'Bearer ' + jeton_() }, muteHttpExceptions: true });
   const reps = UrlFetchApp.fetchAll(lots.demandes);
@@ -257,6 +267,31 @@ function lire_() {
       .filter(e => e.actif !== false && e.nom).sort((a, b) => (a.ordre || 0) - (b.ordre || 0));
   } else if (rEq.getResponseCode() === 403) inscrire_(true);
   return { pl: pl, releves: releves, eqs: eqs };
+}
+
+/* Demande aux thermomètres d'envoyer leurs mesures tout de suite, comme le fait l'appli X-Sense quand on l'ouvre.
+   Sans cela X-Sense garde une valeur vieille de près d'une heure. Si la demande échoue, on lit quand même. */
+function demanderDirect_(s, pl) {
+  if (!CONFIG.DIRECT_MIN) return;
+  const date = new Date(), envois = [];
+  pl.pages.forEach(pg => {
+    if (!pg.sn) return;
+    const sondes = Object.keys(pl.ent).filter(sn => pl.ent[sn].station === pg.sn && /^STH(51|0A|0B)$/i.test(pl.ent[sn].type || '')); if (!sondes.length) return;
+    const corps = JSON.stringify({ state: { desired: { shadow: 'appTempData', deviceSN: sondes, source: '1', report: '1', reportDst: '1', timeoutM: String(CONFIG.DIRECT_MIN), userId: moi_(s), time: Utilities.formatDate(date, 'UTC', 'yyyyMMddHHmmss'), stationSN: pg.sn } } });
+    const hote = pg.region + '.x-sense-iot.com', chemin = '/things/' + encodeURIComponent(pg.chose) + '/shadow', requete = 'name=2nd_apptempdata';
+    envois.push({ url: 'https://' + hote + chemin + '?' + requete, method: 'post', contentType: 'application/x-amz-json-1.0', payload: corps, headers: signer_(s.aws, pg.region, hote, chemin, requete, date, 'POST', corps), muteHttpExceptions: true });
+  });
+  if (!envois.length) return;
+  try {
+    const reps = UrlFetchApp.fetchAll(envois);
+    if (reps.some(r => r.getResponseCode() === 200)) Utilities.sleep(CONFIG.ATTENTE_DIRECT_S * 1000);
+    else Logger.log('Demande de mesures en direct refusée (' + reps.map(r => r.getResponseCode()).join(', ') + ') : on lit la dernière valeur connue.');
+  } catch (e) { Logger.log('Demande de mesures en direct impossible : ' + e.message); }
+}
+/* l'identifiant du compte chez X-Sense (noté à la connexion) */
+function moi_(s) {
+  const p = PropertiesService.getScriptProperties().getProperty('xs_moi'); if (p) return p;
+  try { let x = String(s.j.acces).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; const j = JSON.parse(Utilities.newBlob(Utilities.base64Decode(x)).getDataAsString()); return j.username || j.sub || compte_(); } catch (e) { return compte_(); }
 }
 
 /* Les lectures à faire chez X-Sense (une « page » par station ou par maison), signées. */
@@ -384,6 +419,7 @@ function connecter_(c) {
   const defi = r.j.ChallengeParameters;
   const rep = srpReponse_(c.pool, mdp, d.a, d.A, defi, horodatage_(new Date()));
   rep.USERNAME = defi.USERNAME || qui; rep.SECRET_HASH = hache(rep.USERNAME + c.id);
+  p.setProperty('xs_moi', String(defi.USER_ID_FOR_SRP || defi.USERNAME || qui));
   r = cognito_(c.region, 'RespondToAuthChallenge', { ChallengeName: 'PASSWORD_VERIFIER', ClientId: c.id, ChallengeResponses: rep });
   if (r.code !== 200 || !r.j.AuthenticationResult || !r.j.AuthenticationResult.AccessToken) throw refus(r);
   p.deleteProperty('xs_pause');
@@ -418,10 +454,10 @@ function mac_(params, secret) {
 }
 
 /* Signature des lectures (AWS Signature V4, service iotdata). */
-function signer_(aws, region, hote, chemin, requete, date) {
+function signer_(aws, region, hote, chemin, requete, date, methode, corps) {
   const amz = Utilities.formatDate(date, 'UTC', "yyyyMMdd'T'HHmmss'Z'"), jour = amz.slice(0, 8);
   const portee = jour + '/' + region + '/iotdata/aws4_request', entetes = 'host;x-amz-date;x-amz-security-token';
-  const canon = ['GET', chemin, requete, 'host:' + hote, 'x-amz-date:' + amz, 'x-amz-security-token:' + aws.jeton, '', entetes, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'].join('\n');
+  const canon = [methode || 'GET', chemin, requete, 'host:' + hote, 'x-amz-date:' + amz, 'x-amz-security-token:' + aws.jeton, '', entetes, corps ? hex_(sha_(oct_(corps))) : 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'].join('\n');
   const aSigner = ['AWS4-HMAC-SHA256', amz, portee, hex_(sha_(oct_(canon)))].join('\n');
   let k = hmac_(oct_(jour), oct_('AWS4' + aws.secret));
   k = hmac_(oct_(region), k); k = hmac_(oct_('iotdata'), k); k = hmac_(oct_('aws4_request'), k);
