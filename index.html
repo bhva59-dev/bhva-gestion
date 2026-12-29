@@ -795,6 +795,60 @@ body.poste.is-home .sound-hint{left:63%;top:12px;bottom:auto;min-height:52px;max
 body.poste .toolbar .btn{white-space:nowrap;flex:0 0 auto}
 body.poste .temp-list,body.poste .temp-card{max-width:1180px}
 
+/* ---------- carte Evolis : la liste, la carte en vrai, les étapes ---------- */
+.cevo-onglets{max-width:640px}
+.cevo-page{display:grid;gap:16px}
+.cevo-page h2{font-size:1.2rem}.cevo-page h3{margin:16px 0 8px;font-size:1rem}
+.cevo-liste,.cevo-carte{padding:18px;min-width:0}
+.cevo-liste{display:flex;flex-direction:column;gap:12px;min-height:0}
+.cevo-liste h2 label{font:inherit}
+.cevo-liste .rangs{overflow-y:auto;overscroll-behavior:contain;max-height:46vh;margin:0 -18px;border-top:1px solid var(--line)}
+.cevo-liste .rangs>p{padding:18px}
+.cevo-liste .rangs button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:8px 18px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:1.02rem;font-weight:600;touch-action:manipulation}
+.cevo-liste .rangs b{font-weight:500}.cevo-liste .rangs button:disabled{color:var(--fg-3);cursor:default}
+.cevo-liste .rangs i{width:26px;height:26px;border:2px solid var(--line-strong);border-radius:6px;display:grid;place-items:center}.cevo-liste .rangs i svg{width:18px;height:18px}
+.cevo-liste .rangs .on{background:var(--accent-soft);color:var(--accent)}.cevo-liste .rangs .on i{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.cevo-liste .bilan{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;color:var(--fg-2);font-weight:600}
+.cevo-carte .tete,.cevo-pas .tete{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cevo-carte .tour{display:flex;align-items:center;gap:10px;font-weight:600}.cevo-carte .tour .icon-btn{width:44px;height:44px}.cevo-carte .suiv svg{transform:scaleX(-1)}
+.cevo-vue{margin:14px 0}.cevo-vue .preview-sheet{border-radius:14px;box-shadow:0 0 0 1px var(--line-strong);margin:0 auto}
+.cevo-carte .opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.cevo-carte .opts button{min-height:62px;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--surface);line-height:1.2;touch-action:manipulation}
+.cevo-carte .opts .on{border-color:var(--accent)}.cevo-carte .opts strong,.cevo-carte .opts small{display:block}.cevo-carte .opts strong{font-size:1rem}.cevo-carte .opts small{margin-top:2px;font-size:.86rem;color:var(--fg-2)}
+.cevo-carte .field{margin-top:12px}
+.cevo-pas{display:flex;flex-direction:column;min-width:0;padding:20px 22px;border-radius:10px;background:#0d1536;color:#fff}
+.cevo-pas .tete span{white-space:nowrap}
+.cevo-pas ol{list-style:none;margin:14px 0 0;padding:0}.cevo-pas li{border-top:1px solid #33406f}
+.cevo-pas li>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:0;border:0;background:none;color:#fff;text-align:left;font-size:1.05rem;font-weight:600;touch-action:manipulation}.cevo-pas li>button.fait{color:#9fb0ea}
+.cevo-pas li b{font-family:var(--font-display);font-weight:400;font-size:1.6rem;line-height:1}.cevo-pas li small{font-size:.92rem}
+.cevo-pas .ici{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:18px 0 20px}.cevo-pas .ici>b{font-size:3.1rem;color:#ffd60a}
+.cevo-pas .ici strong{display:block;font-size:1.5rem;line-height:1.15}.cevo-pas .ici p{margin-top:8px;font-size:1.05rem;line-height:1.4;color:#d5dcf5}
+.cevo-pas .ici .btn{width:100%;margin-top:14px;justify-content:center;border:1.5px solid #8390c4;background:none;color:#fff}.cevo-pas .ici .go{min-height:62px;border-color:#2a4bea;background:#2a4bea;font-size:1.2rem;font-weight:700}.cevo-pas .ici .go:disabled{border-color:#33406f;background:#1d2750;color:#9fb0ea;opacity:1}
+.cevo-pas .pied{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:auto;padding-top:14px;border-top:1px solid #33406f}.cevo-pas .pied button{min-height:44px;padding:0;border:0;background:none;color:#c9d3fa;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.cevo-pas :focus-visible{outline-color:#ffd60a}
+/* la carte elle-même, en millimètres : la même à l'écran et à l'imprimante */
+.cevo{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#14161c;color:#fff;font-family:Archivo,sans-serif;font-size:3mm;line-height:1.1}
+.cevo.blanche{background:#fff;color:#101114}.cevo.encre{background:#fff;color:#000}.cevo.encre.inverse{background:#000;color:#fff}
+.cevo .cv-n{font-weight:700;line-height:1.02;white-space:nowrap}
+.cevo .cv-s{margin-top:1mm;font-size:3.5mm;font-weight:500}
+.cevo .cv-a{margin-top:1.4mm;font-size:3.5mm;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.cevo .cv-a b{font-weight:700}
+.cevo .cv-p{margin-top:auto;display:flex;justify-content:flex-end;align-items:flex-end;font-family:Anton,sans-serif;line-height:.86;font-weight:400}
+.cevo .cv-p i{display:flex;flex-direction:column;align-self:stretch;justify-content:space-between;padding-left:.06em;font-style:normal}.cevo .cv-p em{font-style:normal;font-size:.46em;line-height:1.12;white-space:nowrap}
+.cevo .cv-p small{font:700 4.2mm/1 Archivo,sans-serif;padding:0 0 .4mm .8mm}
+.cevo .cv-p s{align-self:flex-end;margin-right:auto;line-height:1.1;text-decoration:none;white-space:nowrap}.cevo .cv-p u{display:inline-block;position:relative;text-decoration:none}.cevo .cv-p u::after{content:"";position:absolute;left:-.1em;right:-.1em;top:48%;height:.08em;background:currentColor;transform:rotate(-9deg)}
+.cevo .cv-b{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;margin-top:2.2mm;font-size:3mm;font-weight:600;white-space:nowrap}
+.cevo.longue{display:grid;grid-template-columns:53% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.cevo.longue .cv-p{align-self:center;margin-top:0;flex-wrap:wrap}.cevo.longue .cv-b{grid-column:1/-1}.cevo.longue .cv-p s{flex-basis:100%;text-align:right;margin:0 0 1.5mm}
+@media (min-width:1000px){
+  .cevo-page{grid-template-columns:minmax(260px,400fr) minmax(0,640fr) minmax(330px,600fr);align-items:stretch}
+  .cevo-liste .rangs{flex:1 1 0;max-height:none;min-height:300px}
+}
+@media (min-width:1500px){.cevo-carte .cote{display:grid;grid-template-columns:3.3fr 2fr;gap:0 18px}}
+@media (min-width:700px) and (max-width:999px){.cevo-page{grid-template-columns:repeat(2,minmax(0,1fr))}.cevo-pas{grid-column:1/-1}}
+@media (max-width:699px){.cevo-carte .opts button{padding:8px 4px}.cevo-carte .opts strong{font-size:.92rem}.cevo-carte .opts small{font-size:.78rem}.cevo-liste .rangs{max-height:330px}}
+body.poste .cevo-onglets button{min-height:58px}
+body.poste .cevo-liste,body.poste .cevo-carte{padding:20px}body.poste .cevo-liste .rangs{margin:0 -20px}body.poste .cevo-liste .rangs button{padding:8px 20px}
+body.poste .cevo-page{min-height:calc(100vh - var(--barre) - 250px)}
 /* ---------- Commandes (poste) : la tringle à bons — une colonne par étape, un bon par commande ---------- */
 .tringle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
 .tringle-col>h2{display:flex;align-items:baseline;gap:10px;font-size:1.3rem;margin:0;padding:0 4px 12px;border-bottom:6px solid var(--fg)}
@@ -1574,7 +1628,7 @@ const PriceQueue = {
   hp() { return this.items.filter(x => !isBrotherFmt(x.format)); },
   brother() { return this.items.filter(x => isBrotherFmt(x.format)); }
 };
-const PriceOpts = { fmt: LS.get('fmt', null), bg: LS.get('bg', null), guides: LS.get('guides', true), marge: LS.get('marge', true), promos: LS.get('promos', true), cat: 'tous', q: '' };
+const PriceOpts = { fmt: LS.get('fmt', null), bg: LS.get('bg', null), guides: LS.get('guides', true), marge: LS.get('marge', true), promos: LS.get('promos', true), cat: 'tous', q: '', vue: '' };
 function formatFor(p) { if (PriceOpts.fmt) return PriceOpts.fmt; return (p && p.cat === 'epicerie') ? BROTHER_FMT : (Store.settings().formatDefaut || 'A6'); }
 function curBg() { return PriceOpts.bg || Store.settings().fondDefaut || 'habituel'; }
 
@@ -1747,6 +1801,7 @@ function filteredProducts(cat, q) {
   return Store.all('produits').filter(p => p.actif !== false && (cat === 'tous' || p.cat === cat) && (!nq || normStr(p.name).includes(nq) || normStr(p.code || '').includes(nq))).sort((a, b) => (isRecent(b) ? 1 : 0) - (isRecent(a) ? 1 : 0) || (isRecent(a) ? (b.majPrix || '').localeCompare(a.majPrix || '') : 0) || (a.ordre ?? 9999) - (b.ordre ?? 9999) || a.name.localeCompare(b.name, 'fr'));
 }
 Views.prix = function () {
+  if (PriceOpts.vue === 'evolis') return Evolis.html();
   const prods = Store.all('produits'); const cats = ['viande', 'fruits', 'epicerie', 'autre'].filter(c => prods.some(p => p.cat === c));
   const cat = (cats.includes(PriceOpts.cat) || PriceOpts.cat === 'tous') ? PriceOpts.cat : (cats[0] || 'tous');
   const list = filteredProducts(cat, PriceOpts.q); const s = Store.settings();
@@ -1766,6 +1821,7 @@ Views.prix = function () {
   <div class="page-head"><div><div class="eyebrow">HP : feuilles A4 · Brother : rouleau 62 mm</div><h1>Affichage des prix</h1><p class="lead">Touchez un produit : il part dans la file. Viande et fruits & légumes → feuille A4 (HP), épicerie → rouleau Brother.</p></div>
     <div class="toolbar"><button class="btn" data-act="preview" ${total ? '' : 'disabled'}>${I.eye} Aperçu</button></div>
   </div>
+  ${ongletsPrix()}
   ${(() => { const un = unreadNotifs().filter(n => n.type === 'prix' || n.type === 'message' || n.type === 'vocal'); if (!un.length) return ''; const n0 = un[0]; return `<div class="notif-banner">${I.bell}<span class="fill">${un.length === 1 ? ((n0.type === 'message' || n0.type === 'vocal') ? `Message : <strong>${esc(n0.texte)}</strong>${n0.type === 'vocal' ? ` <button class="btn btn-sm" data-act="vocplay" data-id="${esc(n0.vocalId || '')}">▶ Écouter</button>` : ''}` : `Prix modifié : <strong>${esc(n0.nom)}</strong> ${esc(fmtMoney(n0.de))} → <strong>${esc(fmtMoney(n0.a))}</strong>`) : `${un.length} nouvelles alertes`} · ${esc(fmtDateTime(n0.t))}</span><button class="btn btn-sm" data-act="notifs">Voir</button><button class="btn btn-sm" data-act="notifsread">OK, vu</button></div>`; })()}
   <div class="grid-2">
     <div>
@@ -1804,7 +1860,7 @@ function queuePanelHTML(ctx) {
         </div>
       </div>`;
 }
-Views.prix.after = function () { $('#view').classList.add('has-bar'); };
+Views.prix.after = function () { if (PriceOpts.vue === 'evolis') Evolis.apres(); else $('#view').classList.add('has-bar'); };
 function openPreview() {
   const sheets = buildSheets(PriceQueue.hp()); const br = brotherPricePages(PriceQueue.brother());
   if (!sheets.length && !br.pages.length) return;
@@ -1812,6 +1868,123 @@ function openPreview() {
   const body = `<div class="preview-sheets">${sheets.map((sh, i) => { const F = FORMATS[sh.format]; const land = F.orient === 'landscape'; const W = land ? 297 : 210, H = land ? 210 : 297; return `<div><div class="preview-cap">HP · feuille ${i + 1} / ${sheets.length} · ${F.label} · ${sh.labels.length} / ${F.per}</div>${scaledSheet(sheetHTML(sh, i), W, H, land ? w : Math.round(w * 0.72))}</div>`; }).join('')}${br.pages.slice(0, 12).map((pg, i) => `<div><div class="preview-cap">Brother · ${i + 1} / ${br.pages.length} · ${br.W} × ${br.H} mm</div>${scaledSheet(pg.html, br.W, br.H, Math.min(360, w))}</div>`).join('')}${br.pages.length > 12 ? `<div class="preview-cap">+${br.pages.length - 12} étiquettes 62 mm</div>` : ''}</div>`;
   openModal({ title: 'Aperçu avant impression', body, footer: `<button class="btn" data-close="1">Fermer</button>${sheets.length ? (canDirectPrint() ? `<button class="btn btn-primary" data-act="printdirect">${I.print} Imprimer · HP</button>` : `<button class="btn btn-primary" data-act="printpdf">${I.print} PDF · HP</button>`) : ''}${br.pages.length ? (canDirectPrint() ? `<button class="btn btn-dark" data-act="bprintdirect">${I.print} Imprimer · Brother</button>` : `<button class="btn btn-dark" data-act="bprintpdf">${I.print} PDF · Brother</button>`) : ''}` });
 }
+
+/* ===================== carte Evolis (Edikio Flex) =====================
+   Une carte PVC par produit, imprimée depuis le PC relié à l'imprimante par son pilote Windows, à la taille exacte de la carte.
+   Avec un ruban d'une seule couleur (blanc sur carte noire, noir sur carte blanche), le pilote dépose le ruban là où l'image est noire :
+   on envoie donc toujours du noir pur sur fond blanc, et l'écran montre la carte finie. « inverse » : au cas où le pilote ferait le contraire.
+   Réglages gardés sur cet appareil : c'est lui qui est relié à l'imprimante. */
+const CARTES = {
+  '86x54': { w: 86, h: 54, nom: '86 × 54 mm', note: 'standard', jauge: '0,76 mm' },
+  '120x50': { w: 120, h: 50, nom: '120 × 50 mm', note: 'longue', jauge: '0,50 mm' },
+  '150x50': { w: 150, h: 50, nom: '150 × 50 mm', note: 'très longue', jauge: '0,50 mm' }
+};
+const MODELES_CARTE = { simple: ['Prix simple', 'nom, prix, origine'], promo: ['Promo', 'ancien prix barré'], allergenes: ['Allergènes', 'nom, prix, allergènes'] };
+const Evolis = {
+  o: Object.assign({ fmt: '86x54', modele: 'simple', couleur: 'noire', inverse: false, prete: false }, LS.get('evolis', null)),
+  choix: LS.get('evolis:choix', []), vu: null, q: '', cat: 'tous', etape: 0, essai: false, sorties: 0, ancien: {}, allerg: {},
+  garder() { LS.set('evolis', this.o); LS.set('evolis:choix', this.choix); },
+  /* les cartes à imprimer : seulement des produits qui existent encore et qui ont un prix */
+  produits() { return this.choix.map(id => Store.get('produits', id)).filter(p => p && p.price != null); },
+  courant() { const l = this.produits(); return l.find(p => p.id === this.vu) || l[l.length - 1] || null; },
+  modele() { return { id: '', name: 'Nom du produit', price: 12.9, unit: 'kg', cat: 'viande', origin: 'France' }; },
+  allergenes(p) { if (this.allerg[p.id] != null) return this.allerg[p.id]; const r = p.id && Store.all('recettes').find(r => r.produitId === p.id && r.actif !== false && (r.allergenes || []).length); return r ? r.allergenes.join(', ') : ''; },
+  /* une carte incomplète ne part pas : pas de carte « allergènes » sans allergènes, ni de promo sans un ancien prix plus haut */
+  incompletes(l) { const m = this.o.modele; return m === 'simple' ? [] : l.filter(p => m === 'promo' ? !(num(this.ancien[p.id]) > p.price) : !this.allergenes(p).trim()); },
+  /* la plus grande taille (mm) qui tient dans la largeur, sur une ou deux lignes */
+  tenir(txt, police, largeur, max1, max2) {
+    const em = t => Math.max(.1, Plan3D.large(t, `${police[0]} 100px ${police[1]}, sans-serif`) / 100), une = Math.min(max1, largeur / em(txt)), mots = txt.split(' ');
+    if (!max2 || mots.length < 2) return { t: une, l: [txt] };
+    let mieux = null; for (let i = 1; i < mots.length; i++) { const a = mots.slice(0, i).join(' '), b = mots.slice(i).join(' '), w = Math.max(em(a), em(b)); if (!mieux || w < mieux.w) mieux = { w, l: [a, b] }; }
+    const deux = Math.min(max2, largeur / mieux.w); return une >= deux ? { t: une, l: [txt] } : { t: deux, l: mieux.l };
+  },
+  /* encre = ce qui part à l'imprimante (noir pur sur blanc) ; sinon, la carte telle qu'elle sortira */
+  carte(p, encre) {
+    const F = CARTES[this.o.fmt] || CARTES['86x54'], long = F.w > 100, m = 3.8, s = Store.settings(), mod = this.o.modele, U = ['700', 'Archivo'], A = ['400', 'Anton'];
+    const lg = long ? F.w * .53 - m : F.w - 2 * m, n = this.tenir(p.name || '', U, lg, long ? 10 : 8.4, long ? 7.6 : 6.3), orig = productLabelOrigin(p).lines[0] || '';
+    const pp = priceParts(p.price), cents = pp.cents === ',00' ? '' : pp.cents, lp = long ? F.w * .47 - m - 2 : F.w - 2 * m;
+    /* prix : l'entier en grand, les centimes et l'euro à côté, à la moitié de la hauteur */
+    const large = Plan3D.large(pp.int, `400 100px Anton, sans-serif`) / 100 + Plan3D.large(cents + ' €', `400 100px Anton, sans-serif`) / 100 * .46 + .06;
+    const haut = mod === 'simple' ? (long ? 30 : n.l.length > 1 ? 22 : 25) : mod === 'promo' ? (long ? 26 : 20) : (long ? 22 : 15), prix = Math.min(haut, (mod === 'allergenes' && !long ? lp * .62 : lp) / large);
+    const offre = (p.promos || [])[0], euros = v => fmtMoney(v).replace(',00', ''), espece = p.cat === 'viande' && p.espece && p.espece !== 'prepa' ? ESPECE_TAG[p.espece] || '' : '';
+    const sous = mod === 'simple' && offre && offre.q && offre.p != null ? (offre.k === 'lot' ? `${promoQty(p, offre)} : ${euros(offre.p)}` : `Dès ${promoQty(p, offre)} : ${euros(offre.p)} ${unitWord(p.unit)}`) : espece && !normStr(p.name).includes(normStr(espece)) ? espece : '';
+    const al = mod === 'allergenes' ? this.allergenes(p).trim() : '', av = mod === 'promo' ? num(this.ancien[p.id]) : null;
+    const ligne = (txt, t, max) => `font-size:${this.tenir(txt, ['600', 'Archivo'], max, t).t.toFixed(2)}mm`, bas = (F.w - 2 * m) * (s.nom ? .6 : 1);
+    return `<div class="sheet cevo ${long ? 'longue' : ''} ${encre ? 'encre' + (this.o.inverse ? ' inverse' : '') : this.o.couleur}" style="width:${F.w}mm;height:${F.h}mm;padding:${m - .6}mm ${m}mm ${m - .4}mm">
+      <div class="cv-t"><div class="cv-n" style="font-size:${n.t.toFixed(2)}mm">${n.l.map(esc).join('<br>')}</div>${sous ? `<div class="cv-s">${esc(sous)}</div>` : ''}${mod === 'allergenes' ? `<div class="cv-a"><b>Allergènes :</b> ${esc(al || 'à compléter')}</div>` : ''}</div>
+      <div class="cv-p" style="font-size:${prix.toFixed(2)}mm">${av ? `<s style="font-size:${(prix * .34).toFixed(2)}mm"><u>${esc(euros(av))}</u></s>` : ''}<span>${esc(pp.int)}</span><i><em>${esc(cents)} €</em><small>${esc(unitWord(p.unit))}</small></i></div>
+      <div class="cv-b"><span style="${ligne(orig || ' ', 3, bas)}">${esc(orig)}</span><span>${esc(s.nom || '')}</span></div>
+    </div>`;
+  },
+  vue(p, l) { const F = CARTES[this.o.fmt] || CARTES['86x54']; return `<div class="cevo-vue">${scaledSheet(this.carte(p, false), F.w, F.h, l)}</div>`; },
+  etapes() {
+    const n = this.produits().length, inc = this.incompletes(this.produits()), F = CARTES[this.o.fmt] || CARTES['86x54'], ruban = this.o.couleur === 'noire' ? 'Ruban blanc pour vos cartes noires.' : 'Ruban noir pour vos cartes blanches.', charge = `Ouvrez le chargeur, posez les cartes vierges bien à plat (50 au maximum), puis refermez. Pour des cartes ${F.nom}, la réglette d'épaisseur sous le capot doit être sur ${F.jauge}.`;
+    if (!this.o.prete) return [
+      ['Branchez le courant', 'Reliez l\'imprimante à son bloc d\'alimentation Evolis, puis à la prise. Ne branchez pas encore le câble USB.', 'C\'est branché'],
+      ['Installez le logiciel Evolis', 'Sur ce PC, mettez la clé USB livrée avec l\'imprimante et lancez l\'installation. Sans la clé, téléchargez « Edikio Printer Suite » : site Evolis, Support, puis Edikio Flex.', 'C\'est installé', `<a class="btn" href="https://myplace.evolis.com" target="_blank" rel="noopener">Ouvrir le site Evolis</a>`],
+      ['Branchez le câble USB', 'Quand l\'installation le demande, reliez l\'imprimante au PC, puis attendez que Windows la reconnaisse.', 'Elle est reconnue'],
+      ['Mettez le ruban et les cartes', `Ouvrez le capot, posez le ruban, refermez jusqu'au clic. ${ruban} ${charge}`, 'Tout est en place'],
+      this.essai ? ['La carte est comme à l\'écran ?', 'Si le fond est imprimé et que le texte manque, elle est à l\'envers.', 'Oui, elle est bonne', '<button class="btn" data-act="evoinverse">Non, c\'est à l\'envers</button>'] : ['Imprimez une carte d\'essai', 'Dans la fenêtre qui s\'ouvre, choisissez l\'imprimante Evolis, puis « Imprimer ».', 'Imprimer la carte d\'essai']];
+    return [
+      ['Allumez l\'imprimante', 'Elle doit être reliée au courant et au PC du comptoir.', 'Elle est allumée'],
+      ['Vérifiez le ruban', `${ruban} Ouvrez le capot, regardez qu'il est en place, puis refermez jusqu'au clic.`, 'Le ruban est en place'],
+      ['Placez les cartes', charge, 'Les cartes sont en place'],
+      ['Lancez l\'impression', inc.length ? `${this.o.modele === 'promo' ? 'Il manque un ancien prix, plus haut que le prix actuel, pour' : 'Écrivez les allergènes de'} : ${inc.slice(0, 4).map(p => p.name).join(', ')}${inc.length > 4 ? '…' : ''}. La case est sous la carte.` : n ? `${n > 1 ? `${n} cartes vont sortir.` : `Une carte « ${this.courant().name} » va sortir.`} Dans la fenêtre qui s'ouvre, choisissez l'imprimante Evolis, puis « Imprimer ».` : 'Choisissez d\'abord un produit dans la liste.', n > 1 ? `Imprimer ${n} cartes` : 'Imprimer la carte'],
+      [this.sorties > 1 ? 'Récupérez les cartes' : 'Récupérez la carte', 'La sortie est dans le bac, sous le chargeur.', 'Faire une autre carte']];
+  },
+  panneau() {
+    const T = this.etapes(), i = Math.min(this.etape, T.length - 1), poste = !isIOS() && canDirectPrint(), bloque = this.o.prete && i === 3 && (!this.produits().length || this.incompletes(this.produits()).length);
+    return `<section class="cevo-pas" aria-label="Étapes d'impression"><div class="tete"><h2>${this.o.prete ? 'Suivez les étapes' : 'Première fois : installer l\'imprimante'}</h2><span>${i + 1} sur ${T.length}</span></div>
+      <ol>${T.map((t, k) => k === i ? `<li class="ici"><b>${k + 1}</b><div><strong>${esc(t[0])}</strong><p>${esc(t[1])}</p>${poste ? '' : i === (this.o.prete ? 3 : 4) ? '<p>L\'impression se lance depuis le PC relié à l\'imprimante.</p>' : ''}<button class="btn go" data-act="evopas" ${bloque || (!poste && i === (this.o.prete ? 3 : 4)) ? 'disabled' : ''}>${esc(t[2])}</button>${t[3] || ''}</div></li>` : `<li><button data-act="evoaller" data-i="${k}" class="${k < i ? 'fait' : ''}"><b>${k + 1}</b><span>${esc(t[0])}</span>${k < i ? '<small>Fait</small>' : ''}</button></li>`).join('')}</ol>
+      <div class="pied">${this.o.prete ? `<button data-act="evoprete" data-v="">Refaire l'installation</button>` : `<button data-act="evoprete" data-v="1">Elle est déjà installée</button>`}<button data-act="evoliste">Liste des prix pour le logiciel Evolis</button></div></section>`;
+  },
+  html() {
+    const prods = Store.all('produits').filter(p => p.actif !== false), cats = ['viande', 'fruits', 'epicerie', 'autre'].filter(c => prods.some(p => p.cat === c)), cat = cats.includes(this.cat) ? this.cat : 'tous';
+    const l = filteredProducts(cat, this.q), choisis = this.produits(), p = this.courant(), k = p ? choisis.indexOf(p) : -1, choix = (act, v, on, t, s) => `<button class="${on ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}"><strong>${t}</strong><small>${s}</small></button>`;
+    const champ = !p ? '' : this.o.modele === 'promo' ? `<div class="field"><label for="evo-ancien">Ancien prix (€), barré sur la carte</label><input class="input" id="evo-ancien" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(this.ancien[p.id] ?? '')}" data-on="evoancien" data-commit="change"></div>` : this.o.modele === 'allergenes' ? `<div class="field"><label for="evo-allerg">Allergènes écrits sur la carte</label><input class="input" id="evo-allerg" value="${esc(this.allergenes(p))}" placeholder="Gluten, lait, œuf…" autocomplete="off" data-on="evoallerg" data-commit="change"></div>` : '';
+    return `<div class="page-head"><div><h1>Affichage des prix</h1></div></div>${ongletsPrix()}
+    <div class="cevo-page">
+      <section class="card cevo-liste"><h2><label for="evo-q">Quels produits ?</label></h2><div class="search">${I.search}<input class="input" id="evo-q" placeholder="Rechercher un produit" value="${esc(this.q)}" data-on="evosearchcarte" autocomplete="off"></div>
+        ${cats.length > 1 ? `<div class="chips">${['tous', ...cats].map(c => `<button class="chip ${cat === c ? 'on' : ''}" data-act="evocat" data-v="${c}">${c === 'tous' ? 'Tous' : CAT_LABEL[c]}</button>`).join('')}</div>` : ''}
+        <div class="rangs" id="evo-rangs">${l.map(x => { const on = this.choix.includes(x.id); return `<button data-act="evochoix" data-id="${esc(x.id)}" class="${on ? 'on' : ''}" aria-pressed="${on}" ${x.price == null ? 'disabled' : ''}><i>${on ? I.check : ''}</i><span>${esc(x.name)}</span><b class="num">${x.price == null ? 'sans prix' : esc(fmtMoney(x.price))}</b></button>`; }).join('') || '<p class="muted">Aucun produit trouvé.</p>'}</div>
+        <div class="bilan"><span>${choisis.length ? pluriel(choisis.length, 'carte') + ' à imprimer' : 'Touchez les produits à imprimer.'}</span>${choisis.length ? '<button class="btn btn-sm" data-act="evovider">Tout décocher</button>' : ''}</div></section>
+      <section class="card cevo-carte"><div class="tete"><h2>${p ? 'La carte' : 'Exemple de carte'}</h2>${choisis.length > 1 ? `<div class="tour"><button class="icon-btn" data-act="evovoir" data-v="-1" aria-label="Carte précédente">${I.back}</button><span class="num">${k + 1} sur ${choisis.length}</span><button class="icon-btn suiv" data-act="evovoir" data-v="1" aria-label="Carte suivante">${I.back}</button></div>` : ''}</div>
+        ${this.vue(p || this.modele(), this.largeur || 560)}${champ}
+        <h3>Modèle</h3><div class="opts">${Object.keys(MODELES_CARTE).map(m => choix('evomodele', m, this.o.modele === m, ...MODELES_CARTE[m])).join('')}</div>
+        <div class="cote"><div><h3>Taille de la carte, en mm</h3><div class="opts">${Object.keys(CARTES).map(f => choix('evofmt', f, this.o.fmt === f, CARTES[f].nom.replace(' mm', ''), CARTES[f].note)).join('')}</div></div>
+        <div><h3>Couleur de la carte</h3><div class="opts">${choix('evocouleur', 'noire', this.o.couleur === 'noire', 'Noire', 'ruban blanc')}${choix('evocouleur', 'blanche', this.o.couleur === 'blanche', 'Blanche', 'ruban noir')}</div></div></div></section>
+      ${this.panneau()}
+    </div>`;
+  },
+  apres() {
+    /* la carte prend toute la largeur de son cadre ; la liste garde sa place quand la page se redessine */
+    const v = $('.cevo-vue'), r = $('#evo-rangs'); if (r) { r.scrollTop = this.haut || 0; r.onscroll = () => { this.haut = r.scrollTop; }; }
+    if (v) { const F = CARTES[this.o.fmt] || CARTES['86x54'], w = Math.round(Math.min(v.clientWidth, (window.innerHeight >= 1000 ? 350 : 280) * F.w / F.h)); if (w > 100 && Math.abs(w - (this.largeur || 560)) > 3) { this.largeur = w; const p = this.courant() || this.modele(); v.outerHTML = this.vue(p, w); } }
+    if (!this.polices) ensureFonts().then(() => { this.polices = true; if (PriceOpts.vue === 'evolis' && currentRoute() === 'prix') render(); });
+  },
+  async imprimer(produits, modele) {
+    const F = CARTES[this.o.fmt] || CARTES['86x54']; await ensureFonts();
+    const garde = this.o.modele; if (modele) this.o.modele = modele; const pages = produits.map(p => ({ html: this.carte(p, true), w: F.w, h: F.h })); this.o.modele = garde;
+    await directPrint(pages, { w: F.w, h: F.h }, `cartes-Evolis-${todayStr()}.pdf`);
+  },
+  async suivant() {
+    if (!this.o.prete) {
+      if (this.etape < 4) this.etape++; else if (!this.essai) { await this.imprimer([Object.assign(this.modele(), { name: 'Carte d\'essai' })], 'simple'); this.essai = true; }
+      else { this.o.prete = true; this.essai = false; this.etape = 3; this.garder(); toast('Imprimante prête', 'ok'); }
+    } else if (this.etape === 3) {
+      const l = this.produits(); if (!l.length || this.incompletes(l).length) return; await this.imprimer(l); this.sorties = l.length; this.etape = 4;
+      try { await logJournal({ type: 'prix', detail: `${pluriel(l.length, 'carte')} de prix ${(CARTES[this.o.fmt] || CARTES['86x54']).nom} (Evolis)` }); } catch (e) { console.error(e); }
+    } else if (this.etape >= 4) { this.choix = []; this.vu = null; this.etape = 3; this.garder(); } else this.etape++;
+    render();
+  },
+  /* le logiciel Edikio importe un tableau : noms de colonnes sur la première ligne, prix sans le signe € */
+  liste() {
+    const l = this.produits().length ? this.produits() : filteredProducts('tous', '').filter(p => p.price != null), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    if (!l.length) { toast('Aucun produit avec un prix.'); return; }
+    deliverText('\ufeff' + [['Nom', 'Prix', 'Unite', 'Origine', 'Allergenes'].join(';')].concat(l.map(p => [p.name, Number(p.price).toFixed(2).replace('.', ','), unitWord(p.unit), (productLabelOrigin(p).lines[0] || '').replace(/^Origine : /, ''), this.allergenes(p)].map(q).join(';'))).join('\r\n'), `prix-evolis-${todayStr()}.csv`);
+  }
+};
+function ongletsPrix() { const e = PriceOpts.vue === 'evolis'; return `<div class="tabs cevo-onglets"><button class="${e ? '' : 'on'}" data-act="prixvue" data-v="">Affiches et étiquettes</button><button class="${e ? 'on' : ''}" data-act="prixvue" data-v="evolis">Carte Evolis</button></div>`; }
 
 /* ===================== fiche produit (partagée) ===================== */
 function openProductEditor(id, defaults = {}) {
@@ -2696,6 +2869,19 @@ const Actions = {
   newp: () => openProductEditor(null, { cat: PriceOpts.cat === 'tous' ? 'viande' : PriceOpts.cat }),
   setfmt: el => { PriceOpts.fmt = el.dataset.v || null; LS.set('fmt', PriceOpts.fmt); render(); },
   setbg: el => { PriceOpts.bg = el.dataset.v; LS.set('bg', el.dataset.v); render(); },
+  prixvue: el => { PriceOpts.vue = el.dataset.v; render(); },
+  evochoix: el => { const id = el.dataset.id, on = Evolis.choix.includes(id); Evolis.choix = on ? Evolis.choix.filter(x => x !== id) : Evolis.choix.concat(id); if (!on) Evolis.vu = id; if (Evolis.o.prete && Evolis.etape === 4) Evolis.etape = 3; Evolis.garder(); render(); },
+  evovider: () => { Evolis.choix = []; Evolis.vu = null; Evolis.garder(); render(); },
+  evocat: el => { Evolis.cat = el.dataset.v; Evolis.haut = 0; render(); },
+  evovoir: el => { const l = Evolis.produits(), i = l.indexOf(Evolis.courant()); if (l.length) Evolis.vu = l[(i + Number(el.dataset.v) + l.length) % l.length].id; render(); },
+  evomodele: el => { Evolis.o.modele = el.dataset.v; Evolis.garder(); render(); },
+  evofmt: el => { Evolis.o.fmt = el.dataset.v; Evolis.garder(); render(); },
+  evocouleur: el => { Evolis.o.couleur = el.dataset.v; Evolis.garder(); render(); },
+  evoaller: el => { Evolis.etape = Number(el.dataset.i); render(); },
+  evopas: () => Evolis.suivant(),
+  evoinverse: () => { Evolis.o.inverse = !Evolis.o.inverse; Evolis.essai = false; Evolis.garder(); toast('C\'est corrigé. Imprimez une nouvelle carte d\'essai.', 'ok', 5000); render(); },
+  evoprete: el => { Evolis.o.prete = !!el.dataset.v; Evolis.etape = 0; Evolis.essai = false; Evolis.garder(); render(); },
+  evoliste: () => Evolis.liste(),
   setcat: el => { PriceOpts.cat = el.dataset.v; LS.set('cat', el.dataset.v); render(); },
   pcat: el => { ProdOpts.cat = el.dataset.v; render(); },
   qplus: el => { const it = PriceQueue.items.find(x => x.id === el.dataset.id); if (it) PriceQueue.setCopies(it.id, it.copies + 1); render(); },
@@ -2860,6 +3046,9 @@ const Actions = {
 };
 const Inputs = {
   search: el => { PriceOpts.q = el.value; render(); },
+  evosearchcarte: el => { Evolis.q = el.value; Evolis.haut = 0; render(); },
+  evoancien: el => { const p = Evolis.courant(); if (p) { Evolis.ancien[p.id] = el.value; render(); } },
+  evoallerg: el => { const p = Evolis.courant(); if (p) { Evolis.allerg[p.id] = el.value; render(); } },
   psearch: el => { ProdOpts.q = el.value; render(); },
   stsearch: el => { StockOpts.q = el.value; render(); },
   relcalc: () => apercuReleve(),
@@ -4460,7 +4649,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'c6495e6dbf';
+const APP_VERSION = '25af910445';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
