@@ -580,6 +580,10 @@ textarea.input{min-height:90px}
 .courbe-note{display:flex;align-items:center;gap:6px;color:var(--crit);font-size:.82rem;font-weight:600;margin-top:2px}.courbe-note span{color:var(--fg-2)}
 .courbe-bulle{position:absolute;pointer-events:none;background:var(--fg);color:var(--surface);border-radius:8px;padding:6px 9px;font-size:.84rem;font-weight:600;white-space:nowrap;transform:translate(-50%,-100%);z-index:2;font-variant-numeric:tabular-nums}
 .courbe-vide{color:var(--fg-3);font-size:.9rem;padding:30px 0;text-align:center}
+.fiche th small{display:block;font-weight:500;color:var(--fg-3);font-size:.72rem;letter-spacing:0;text-transform:none}
+.fiche th.fiche-eq{text-align:center;border-left:1px solid var(--line)}.fiche td{white-space:nowrap}.fiche td:nth-child(2n){border-left:1px solid var(--line)}
+.fiche-hors{color:var(--crit)!important;font-weight:800}
+.fiche-jour{cursor:pointer}.fiche-jour:hover td,.fiche-jour:active td{background:var(--surface-2)}
 .temp-name{display:flex;flex-direction:column;gap:2px;font-size:1.1rem}.temp-name .muted{font-size:.85rem}
 .temp-ctl{display:flex;align-items:center;gap:8px}
 .temp-btn{width:60px;height:60px;font-size:1.8rem;border-radius:14px;padding:0}
@@ -2790,6 +2794,18 @@ const Actions = {
   tempvue: el => { TempOpts.vue = el.dataset.v; render(); },
   tempjours: el => { TempOpts.jours = Number(el.dataset.v) || 1; render(); },
   sondelier: el => openSondeLien(el.dataset.sn),
+  sondesgarder: () => { LS.set('sondesGarder', true); render(); },
+  sondesaligner: async () => {
+    const { aCreer, aRetirer } = sondesEcart(); if (!aCreer.length && !aRetirer.length) return;
+    const msg = (aCreer.length ? 'Créer et relier : ' + aCreer.map(l => l.nom).join(', ') + '. ' : '') + (aRetirer.length ? 'Retirer de la liste : ' + aRetirer.map(e => e.nom).join(', ') + ' (leurs relevés passés restent dans la fiche).' : '');
+    if (!(await confirmDialog(msg, { ok: 'Oui, faire la liste', title: 'Équipements d\'après les sondes' }))) return;
+    let ordre = Store.all('equipements').reduce((n, e) => Math.max(n, (e.ordre ?? 0) + 1), 0);
+    for (const l of aCreer) { const froid = l.temp < -10, nom = String(l.nom || 'Sonde').trim(); await Store.set('equipements', 'eq-' + uid(), { nom: nom.charAt(0).toUpperCase() + nom.slice(1), min: froid ? -30 : -2, max: froid ? -18 : 4, ordre: ordre++, actif: true, sonde: l.sn }); }
+    for (const e of aRetirer) await Store.patch('equipements', e.id, { actif: false });
+    toast('Liste des équipements mise à jour', 'ok'); render();
+  },
+  tempmois: el => { const [y, m] = tempMois().split('-').map(Number), d = new Date(y, m - 1 + Number(el.dataset.v), 1); TempOpts.mois = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); render(); },
+  tempjour: el => openTempJour(el.dataset.d),
   sondechoix: async el => {
     const sn = el.dataset.sn, id = el.dataset.id, cur = Sondes.liens().parSn[sn];
     for (const e of Store.all('equipements')) if (e.sonde === sn && e.id !== id) await Store.patch('equipements', e.id, { sonde: '' });
@@ -2799,11 +2815,11 @@ const Actions = {
   },
   sondenouvel: async el => {
     const l = Sondes.liste().find(x => x.sn === el.dataset.sn); if (!l) return; const id = 'eq-' + uid(), froid = l.temp < -10, nom = String(l.nom || 'Sonde').trim();
-    await Store.set('equipements', id, { nom: nom.charAt(0).toUpperCase() + nom.slice(1), min: froid ? -30 : 0, max: froid ? -18 : 4, ordre: equipList().length, actif: true, sonde: l.sn });
+    await Store.set('equipements', id, { nom: nom.charAt(0).toUpperCase() + nom.slice(1), min: froid ? -30 : -2, max: froid ? -18 : 4, ordre: equipList().length, actif: true, sonde: l.sn });
     openEquipForm(id); render();
   },
   tempmoment: el => { TempOpts.moment = el.dataset.v; TempOpts.vals = {}; render(); },
-  tempopen: el => { TempOpts.date = el.dataset.d; TempOpts.moment = el.dataset.m; TempOpts.vals = {}; TempOpts.vue = 'releve'; render(); },
+  tempopen: el => { TempOpts.date = el.dataset.d; TempOpts.moment = el.dataset.m; TempOpts.vals = {}; TempOpts.vue = 'releve'; closeModal(); render(); },
   tempstep: el => { const e = Store.get('equipements', el.dataset.id); const date = TempOpts.date || todayStr(), moment = TempOpts.moment || momentAuto(); const rel = Store.get('temperatures', releveId(date, moment)); let v = TempOpts.vals[el.dataset.id]; if (v == null) v = rel && rel.vals[el.dataset.id] != null ? rel.vals[el.dataset.id] : tempDefault(e); v = Math.round((Number(v) + Number(el.dataset.v) * 0.5) * 10) / 10; TempOpts.vals[el.dataset.id] = v; render(); },
   tempsave: () => saveTemps(),
   tempcsv: () => tempExportCsv(),
@@ -3050,7 +3066,7 @@ const Standby = {
 
 /* ===================== TEMPÉRATURES DES ÉQUIPEMENTS ===================== */
 const EQUIP_INIT = [['Comptoir tour 1', -2, 4], ['Comptoir tour 2', -2, 4], ['Comptoir zone 1', -2, 4], ['Comptoir zone 2', -2, 4], ['Chambre froide', 0, 4], ['Congélateur', -30, -18]];
-const TempOpts = { date: null, moment: null, vals: {}, vue: null, jours: 1 };
+const TempOpts = { date: null, moment: null, vals: {}, vue: null, jours: 1, mois: null };
 function equipList() { return Store.all('equipements').filter(e => e.actif !== false).sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0) || a.nom.localeCompare(b.nom, 'fr')); }
 async function seedEquip() { for (let i = 0; i < EQUIP_INIT.length; i++) { const [nom, min, max] = EQUIP_INIT[i]; await Store.set('equipements', 'eq-' + uid(), { nom, min, max, ordre: i, actif: true }); } }
 function momentAuto() { return Number(nowTime().slice(0, 2)) < 14 ? 'matin' : 'soir'; }
@@ -3060,11 +3076,11 @@ function tempDefault(e) { return e.min != null && e.max != null ? Math.round((e.
    Le robot écrit « sondes/direct » (valeurs du moment) et « sondesj/<jour> » (points des courbes). Ces deux
    collections ne passent pas par Store : l'écran ne se redessine que sur Températures et l'accueil, et les
    courbes ne sont chargées que quand on les regarde. */
-const degTxt = v => v == null ? '…' : String(v).replace('.', ',').replace('-', '−');
+const degTxt = v => v == null || v === '' ? '…' : String(typeof v === 'number' ? Math.round(v * 10) / 10 : v).replace('.', ',').replace('-', '−');
 const plageTxt = e => `attendu ${degTxt(e.min)} à ${degTxt(e.max)} °C`;
 const fmtTemp = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',').replace('-', '−') + ' °C';
 const Sondes = {
-  direct: null, jours: new Map(), _courbes: {}, _unJours: null, _depuis: '',
+  direct: null, jours: new Map(), archives: new Map(), _courbes: {}, _unJours: null, _depuis: '',
   init() {
     if (Store.mode === 'firebase' && Store.fb) {
       try { Store.fb.collection('sondes').doc('direct').onSnapshot(d => { this.direct = d.exists ? d.data() : null; this.maj(); }, () => { }); } catch (e) { }
@@ -3080,6 +3096,11 @@ const Sondes = {
     const depuis = addDays(todayStr(), -nb); if (this._depuis === depuis) return;
     this.lacher(); this._depuis = depuis;
     try { this._unJours = Store.fb.collection('sondesj').where('date', '>=', depuis).onSnapshot(s => { this.jours = new Map(s.docs.map(d => [d.id, d.data()])); this.maj(); }, () => { }); } catch (e) { }
+  },
+  /* un jour passé, pour la fiche : lu une fois à la demande (aujourd'hui est relu à chaque fois) */
+  async charger(date) {
+    if (Store.mode !== 'firebase' || !Store.fb || this.jours.has(date) || (date !== todayStr() && this.archives.has(date))) return false;
+    try { const d = await Store.fb.collection('sondesj').doc(date).get(); this.archives.set(date, d.exists ? d.data() : {}); return d.exists; } catch (e) { return false; }
   },
   lacher() { if (this._unJours) { try { this._unJours(); } catch (e) { } } this._unJours = null; this._depuis = ''; },
   maj() { if (!UI.ready) return; const r = currentRoute(); if (r === 'temperatures' || r === 'accueil') render(); else renderNav(); },
@@ -3128,7 +3149,7 @@ function dureeTxt(min) { min = Math.max(0, Math.round(min)); return min < 1 ? '�
 function heureDe(iso) { const d = new Date(iso); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function sondePoints(sn, t0, t1) {
   const cle = 'k' + String(sn).replace(/[^A-Za-z0-9]/g, '_'), pts = [];
-  Sondes.jours.forEach((doc, date) => {
+  new Map([...Sondes.archives, ...Sondes.jours]).forEach((doc, date) => {
     const [y, mo, da] = String(date).split('-').map(Number); if (!y || !mo || !da) return;
     (((doc || {}).s || {})[cle] || []).forEach(p => {
       const a = String(p).split(';'), t = new Date(y, mo - 1, da, Number(a[0].slice(0, 2)), Number(a[0].slice(2, 4))).getTime(), v = parseFloat(a[1]);
@@ -3179,6 +3200,8 @@ function sondesVue() {
   else if (silence != null && silence > 15) avis.push(`<div class="notice warn"><strong>Aucune nouvelle du robot des sondes depuis ${dureeTxt(silence)}.</strong> Les valeurs affichées datent de ${heureDe(d.t)}. L'appli X-Sense du téléphone continue de marcher.</div>`);
   const mo = momentAuto(), rel = Store.get('temperatures', releveId(todayStr(), mo)), manque = rel && rel.auto ? releveManque(rel) : [];
   if (manque.length) avis.push(`<div class="notice"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><strong>Relevé du ${mo} rempli par les sondes à ${esc(rel.heure || '')}.</strong> Reste à relever : ${esc(manque.map(e => e.nom).join(', '))}.</span><button class="btn btn-primary" data-act="tempvue" data-v="releve">Compléter le relevé</button></div></div>`);
+  const ec = sondesEcart();
+  if (ec.aCreer.length || (ec.aRetirer.length && !LS.get('sondesGarder', false))) avis.push(`<div class="notice"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><strong>La liste des équipements ne correspond pas encore aux sondes.</strong>${ec.aCreer.length ? ' Sans équipement : ' + esc(ec.aCreer.map(l => l.nom).join(', ')) + '.' : ''}${ec.aRetirer.length ? ' Sans sonde : ' + esc(ec.aRetirer.map(e => e.nom).join(', ')) + '.' : ''}</span><span class="row" style="gap:8px">${ec.aCreer.length ? '' : '<button class="btn" data-act="sondesgarder">Garder ma liste</button>'}<button class="btn btn-primary" data-act="sondesaligner">Faire la liste d'après mes sondes</button></span></div></div>`);
   const tuile = l => {
     const e = parSn[l.sn], vieux = Sondes.vieux(l), hors = Sondes.horsDe(l, e), age = Sondes.age(l);
     const etat = l.enLigne === false ? `<span class="pill pill-warn">${I.alert}Sonde hors ligne</span>` : vieux ? `<span class="pill pill-warn">${I.alert}Pas de mesure depuis ${dureeTxt(age)}</span>` : hors ? `<span class="pill pill-crit">${I.alert}Hors plage${l.hors ? ' depuis ' + heureDe(l.hors) : ''}</span>` : e ? `<span class="pill pill-ok">${I.check}Dans la plage</span>` : `<span class="pill">Pas encore reliée</span>`;
@@ -3201,6 +3224,48 @@ function openSondeLien(sn) {
       <div class="list">${eqs.map(e => { const autre = parEq[e.id] && parEq[e.id].sn !== sn ? parEq[e.id] : null; return `<button type="button" class="list-item" style="width:100%;text-align:left;background:${cur && cur.id === e.id ? 'var(--accent-soft)' : 'transparent'};border-left:0;border-right:0;border-top:0;cursor:pointer" data-act="sondechoix" data-sn="${esc(sn)}" data-id="${e.id}"><div class="main"><div class="title">${esc(e.nom)}${cur && cur.id === e.id ? ' ✓' : ''}</div><div class="sub">${degTxt(e.min)} à ${degTxt(e.max)} °C${autre ? ' · déjà reliée à la sonde « ' + esc(autre.nom) + ' »' : ''}</div></div></button>`; }).join('') || '<div class="empty small"><span>Aucun équipement pour l\'instant.</span></div>'}</div>`,
     footer: `<button class="btn" data-close="1">Fermer</button>${cur ? `<button class="btn" data-act="equipedit" data-id="${cur.id}">Changer la plage</button><button class="btn" data-act="sondechoix" data-sn="${esc(sn)}" data-id="">Ne plus relier</button>` : `<button class="btn btn-primary" data-act="sondenouvel" data-sn="${esc(sn)}">${I.plus} Créer « ${esc(l.nom)} »</button>`}` });
 }
+/* ---------- fiche de relevés : un mois, une ligne par jour, matin et soir pour chaque équipement ---------- */
+const horsEq = (e, v) => v != null && v !== '' && ((e.min != null && v < e.min) || (e.max != null && v > e.max));
+function tempMois() { return TempOpts.mois || todayStr().slice(0, 7); }
+function jourCourt(d) { return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' }); }
+function ficheDonnees(mois) {
+  const jours = {}; Store.all('temperatures').forEach(r => { if (String(r.date).slice(0, 7) === mois) (jours[r.date] = jours[r.date] || {})[r.moment] = r; });
+  const a = (r, e) => r && r.vals && r.vals[e.id] != null && r.vals[e.id] !== '';
+  /* un équipement retiré reste sur la fiche des mois où il a des relevés */
+  const eqs = Store.all('equipements').filter(e => e.nom && (e.actif !== false || Object.values(jours).some(j => a(j.matin, e) || a(j.soir, e)))).sort((x, y) => (x.actif === false) - (y.actif === false) || (x.ordre ?? 0) - (y.ordre ?? 0) || x.nom.localeCompare(y.nom, 'fr'));
+  const [y, mo] = mois.split('-').map(Number), nb = new Date(y, mo, 0).getDate(), t = todayStr(), dates = [];
+  for (let d = 1; d <= nb; d++) { const iso = mois + '-' + String(d).padStart(2, '0'); if (iso <= t) dates.push(iso); }
+  return { jours, eqs, dates, nb, titre: new Date(y, mo - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) };
+}
+function ficheVue() {
+  const mois = tempMois(), { jours, eqs, dates, titre } = ficheDonnees(mois), dernier = mois >= todayStr().slice(0, 7);
+  const cell = (e, r) => { const v = r && r.vals ? r.vals[e.id] : null; if (v == null || v === '') return '<td class="right num muted">—</td>'; return `<td class="right num${horsEq(e, v) ? ' fiche-hors' : ''}" title="${esc((r.heure ? 'relevé à ' + r.heure : '') + (r.auto ? ' par les sondes' : r.par ? ' par ' + r.par : ''))}">${degTxt(v)}</td>`; };
+  return `<div class="card"><div class="card-head"><div class="row" style="gap:8px;align-items:center"><button class="btn btn-sm" data-act="tempmois" data-v="-1" aria-label="Mois précédent">‹</button><h2 style="margin:0;min-width:11ch;text-align:center;text-transform:capitalize">${esc(titre)}</h2><button class="btn btn-sm" data-act="tempmois" data-v="1" ${dernier ? 'disabled' : ''} aria-label="Mois suivant">›</button></div>
+      <div class="row"><button class="btn btn-sm" data-act="tempcsv">${I.download} CSV</button><button class="btn btn-sm btn-primary" data-act="tempprint">${I.print} Imprimer la fiche</button></div></div>
+    <div class="table-wrap"><table class="table fiche"><thead><tr><th rowspan="2">Date</th>${eqs.map(e => `<th colspan="2" class="fiche-eq">${esc(e.nom)}${e.actif === false ? ' (retiré)' : ''}<small>${degTxt(e.min)} à ${degTxt(e.max)} °C</small></th>`).join('')}</tr><tr>${eqs.map(() => '<th class="right fiche-eq">Matin</th><th class="right">Soir</th>').join('')}</tr></thead>
+      <tbody>${dates.slice().reverse().map(d => { const j = jours[d] || {}; return `<tr class="fiche-jour" data-act="tempjour" data-d="${d}"><td>${esc(jourCourt(d))}</td>${eqs.map(e => cell(e, j.matin) + cell(e, j.soir)).join('')}</tr>`; }).join('') || `<tr><td colspan="${eqs.length * 2 + 1}" class="muted">Aucun relevé ce mois-ci.</td></tr>`}</tbody></table></div>
+    <p class="help" style="margin:10px 16px 14px">Températures en °C. <b class="fiche-hors">En rouge gras</b> : hors de la plage attendue. Touchez un jour pour voir le détail${Sondes.connu() ? ' et les courbes de la journée' : ''}.</p></div>`;
+}
+/* le détail d'un jour : matin, soir, mini et maxi mesurés par les sondes, courbes de la journée */
+async function openTempJour(date) {
+  const rM = Store.get('temperatures', releveId(date, 'matin')), rS = Store.get('temperatures', releveId(date, 'soir')), a = (r, e) => r && r.vals && r.vals[e.id] != null && r.vals[e.id] !== '';
+  const eqs = ficheDonnees(date.slice(0, 7)).eqs.filter(e => e.actif !== false || a(rM, e) || a(rS, e));
+  const d0 = new Date(date + 'T00:00:00').getTime(), d1 = d0 + 24 * 3600e3, sondes = Sondes.connu();
+  const entete = (nom, r) => `<th class="right">${nom}${r && r.heure ? `<small>${esc(r.heure)}${r.auto ? ' · sondes' : r.par ? ' · ' + esc(r.par) : ''}</small>` : ''}</th>`;
+  const dessiner = () => {
+    const v = (e, x) => x == null || x === '' ? '<td class="right num muted">—</td>' : `<td class="right num${horsEq(e, x) ? ' fiche-hors' : ''}">${fmtTemp(x)}</td>`;
+    const lignes = eqs.map(e => { const l = Sondes.de(e), pts = l ? sondePoints(l.sn, d0, d1) : [], lo = pts.length ? Math.min(...pts.map(p => p.v)) : null, hi = pts.length ? Math.max(...pts.map(p => p.v)) : null;
+      return `<tr><td><strong>${esc(e.nom)}</strong><div class="muted" style="font-size:.8rem">${plageTxt(e)}</div></td>${v(e, rM && rM.vals ? rM.vals[e.id] : null)}${v(e, rS && rS.vals ? rS.vals[e.id] : null)}${sondes ? v(e, lo) + v(e, hi) : ''}</tr>`; }).join('');
+    const courbes = Sondes.liste().filter(l => sondePoints(l.sn, d0, d1).length).map(l => courbeBloc(l, Sondes.equip(l), d0, d1, 1)).join('');
+    return `<div class="table-wrap"><table class="table fiche"><thead><tr><th>Équipement</th>${entete('Matin', rM)}${entete('Soir', rS)}${sondes ? '<th class="right">Mini du jour</th><th class="right">Maxi du jour</th>' : ''}</tr></thead><tbody>${lignes || '<tr><td colspan="5" class="muted">Aucun équipement.</td></tr>'}</tbody></table></div>${courbes ? `<div class="courbes" style="margin-top:14px">${courbes}</div>` : ''}`;
+  };
+  openModal({ title: new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), body: `<div id="temp-jour">${dessiner()}</div>`,
+    footer: `<button class="btn" data-close="1">Fermer</button><button class="btn" data-act="tempopen" data-d="${date}" data-m="matin">${rM ? 'Modifier' : 'Saisir'} le matin</button><button class="btn" data-act="tempopen" data-d="${date}" data-m="soir">${rS ? 'Modifier' : 'Saisir'} le soir</button>` });
+  Sondes.brancher();
+  if (sondes && await Sondes.charger(date)) { const z = document.getElementById('temp-jour'); if (z) { z.innerHTML = dessiner(); Sondes.brancher(); } }
+}
+/* mettre la liste des équipements d'accord avec les sondes, en une fois */
+function sondesEcart() { const { parSn, parEq } = Sondes.liens(); return { aCreer: Sondes.liste().filter(l => !parSn[l.sn]), aRetirer: equipList().filter(e => !parEq[e.id]) }; }
 Views.temperatures = function () {
   const eqs = equipList(); const t = todayStr(); const date = TempOpts.date || t; const moment = TempOpts.moment || momentAuto(); const vue = tempVue(); if (vue !== 'direct') Sondes.lacher();
   const rel = Store.get('temperatures', releveId(date, moment));
@@ -3209,12 +3274,10 @@ Views.temperatures = function () {
   const row = e => { const v = vals[e.id]; const has = v != null && v !== ''; const out = has && ((e.min != null && v < e.min) || (e.max != null && v > e.max));
     return `<div class="temp-row ${out ? 'out' : has ? 'ok' : ''}"><div class="temp-name"><strong>${esc(e.nom)}</strong><span class="muted">${e.min != null || e.max != null ? `attendu ${e.min ?? '…'} à ${e.max ?? '…'} °C` : ''}${out ? ' · <b style="color:#b42318">HORS PLAGE</b>' : ''}${(sd => sd && !Sondes.vieux(sd) ? ' · sonde : ' + fmtTemp(sd.temp) : '')(Sondes.de(e))}</span></div>
       <div class="temp-ctl"><button class="btn temp-btn" data-act="tempstep" data-id="${e.id}" data-v="-1">−</button><input class="input temp-in num" type="text" inputmode="decimal" enterkeyhint="done" data-on="tempval" data-commit="change" data-id="${e.id}" id="temp-${e.id}" value="${has ? String(v).replace('.', ',') : ''}" placeholder="— °C"><button class="btn temp-btn" data-act="tempstep" data-id="${e.id}" data-v="1">+</button><span class="temp-unit">°C</span></div></div>`; };
-  const hist = () => { const days = {}; Store.all('temperatures').forEach(r => { (days[r.date] = days[r.date] || {})[r.moment] = r; }); const list = Object.keys(days).sort().reverse().slice(0, 60);
-    return `<div class="card"><div class="card-head"><h2>Historique</h2><div class="row"><button class="btn btn-sm" data-act="tempcsv">${I.download} CSV</button><button class="btn btn-sm" data-act="tempprint">${I.print} Imprimer</button></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Relevé</th>${eqs.map(e => `<th class="right">${esc(e.nom)}</th>`).join('')}<th></th></tr></thead><tbody>${list.flatMap(d => ['matin', 'soir'].filter(m => days[d][m]).map(m => { const r = days[d][m]; return `<tr><td>${esc(fmtDate(d))}</td><td>${m === 'matin' ? 'Matin' : 'Soir'} ${esc((r.heure || ''))}${r.auto ? ' · sondes' : ''}</td>${eqs.map(e => { const v = r.vals[e.id]; const out = v != null && ((e.min != null && v < e.min) || (e.max != null && v > e.max)); return `<td class="right num" style="${out ? 'color:#b42318;font-weight:700' : ''}">${v == null ? '—' : String(v).replace('.', ',') + ' °C'}</td>`; }).join('')}<td><button class="btn btn-sm" data-act="tempopen" data-d="${d}" data-m="${m}">Ouvrir</button></td></tr>`; })).join('') || `<tr><td colspan="${eqs.length + 3}" class="muted">Aucun relevé.</td></tr>`}</tbody></table></div></div>`; };
   return `
   <div class="page-head"><div><div class="eyebrow">Autocontrôle · HACCP</div><h1>Températures</h1><p class="lead">${Sondes.connu() ? 'Les sondes remplissent le relevé du matin et du soir. Il reste à saisir les équipements sans sonde.' : 'Matin et soir : une valeur par équipement, puis Valider. Tout est conservé.'}</p></div>
-    <div class="toolbar"><div class="seg">${Sondes.connu() ? `<button class="${vue === 'direct' ? 'on' : ''}" data-act="tempvue" data-v="direct">En direct</button>` : ''}<button class="${vue === 'releve' ? 'on' : ''}" data-act="tempvue" data-v="releve">Relevé</button><button class="${vue === 'hist' ? 'on' : ''}" data-act="tempvue" data-v="hist">Historique</button></div><button class="btn btn-xl" data-act="equipmanage">${I.gear} Équipements</button></div></div>
-  ${vue === 'hist' ? hist() : vue === 'direct' ? sondesVue() : `
+    <div class="toolbar"><div class="seg">${Sondes.connu() ? `<button class="${vue === 'direct' ? 'on' : ''}" data-act="tempvue" data-v="direct">En direct</button>` : ''}<button class="${vue === 'releve' ? 'on' : ''}" data-act="tempvue" data-v="releve">Relevé</button><button class="${vue === 'hist' ? 'on' : ''}" data-act="tempvue" data-v="hist">Fiche de relevés</button></div><button class="btn btn-xl" data-act="equipmanage">${I.gear} Équipements</button></div></div>
+  ${vue === 'hist' ? ficheVue() : vue === 'direct' ? sondesVue() : `
   <div class="card card-pad stack">
     <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div class="seg"><button class="${moment === 'matin' ? 'on' : ''}" data-act="tempmoment" data-v="matin">☀️ Matin ${todayDone[0] && date === t ? '✓' : ''}</button><button class="${moment === 'soir' ? 'on' : ''}" data-act="tempmoment" data-v="soir">🌙 Soir ${todayDone[1] && date === t ? '✓' : ''}</button></div><input class="input" type="date" value="${date}" data-on="tempdate" style="max-width:190px">${rel ? (manque.length ? `<span class="pill pill-warn">Sondes à ${esc(rel.heure || '')} · ${manque.length} à compléter</span>` : `<span class="pill pill-ok">${rel.auto ? 'Rempli par les sondes à ' + esc(rel.heure || '') : 'Validé à ' + esc(rel.heure || '') + (rel.par ? ' · ' + esc(rel.par) : '')}</span>`) : `<span class="pill pill-warn">À renseigner</span>`}</div>
     ${eqs.length ? `<div class="temp-list">${eqs.map(row).join('')}</div>` : `<div class="empty"><strong>Aucun équipement.</strong><button class="btn btn-primary" data-act="equipseed">Ajouter les équipements de départ</button></div>`}
@@ -3249,13 +3312,18 @@ async function tempExportCsv() {
   await deliverText('﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n'), `temperatures-${todayStr()}.csv`);
 }
 async function tempPrint() {
-  const eqs = equipList(); const s = Store.settings(); const from = addDays(todayStr(), -31);
-  const list = Store.all('temperatures').filter(r => r.date >= from).sort((a, b) => (b.date + b.moment).localeCompare(a.date + a.moment));
-  const html = `<div class="sheet" style="width:297mm;height:210mm;padding:12mm;box-sizing:border-box;display:block;font-family:Archivo,Arial,sans-serif;color:#111;font-size:9.5pt">
-    <div style="display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:3mm;margin-bottom:4mm"><div><div style="font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#555">${esc(s.nom || 'BHVA')} · relevés de températures · 31 derniers jours</div><div style="font-size:16pt;font-weight:800">Registre des températures</div></div><div style="text-align:right;color:#555">Imprimé le ${esc(fmtDate(todayStr(), 'long'))}</div></div>
-    <table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:1px solid #111"><th style="text-align:left;padding:1.5mm">Date</th><th style="text-align:left;padding:1.5mm">Relevé</th>${eqs.map(e => `<th style="text-align:right;padding:1.5mm">${esc(e.nom)}<br><span style="font-weight:400;color:#555">${e.min ?? '…'}/${e.max ?? '…'} °C</span></th>`).join('')}<th style="text-align:left;padding:1.5mm">Par</th></tr></thead><tbody>${list.map(r => `<tr style="border-bottom:1px solid #ddd"><td style="padding:1.2mm 1.5mm">${esc(fmtDate(r.date))}</td><td style="padding:1.2mm 1.5mm">${r.moment === 'matin' ? 'Matin' : 'Soir'} ${esc(r.heure || '')}</td>${eqs.map(e => { const v = r.vals[e.id]; const out = v != null && ((e.min != null && v < e.min) || (e.max != null && v > e.max)); return `<td style="text-align:right;padding:1.2mm 1.5mm;${out ? 'color:#b42318;font-weight:700' : ''}">${v == null ? '—' : String(v).replace('.', ',')}</td>`; }).join('')}<td style="padding:1.2mm 1.5mm">${esc(r.par || '')}</td></tr>`).join('')}</tbody></table></div>`;
+  const mois = tempMois(), { jours, eqs, nb, titre } = ficheDonnees(mois), s = Store.settings();
+  const td = 'padding:.4mm 1mm;border:.2mm solid #999;';
+  const cell = (e, r) => { const v = r && r.vals ? r.vals[e.id] : null; if (v == null || v === '') return `<td style="${td}"></td>`; const out = horsEq(e, v); return `<td style="${td}text-align:right;${out ? 'color:#b42318;font-weight:800' : ''}">${degTxt(v)}${out ? '*' : ''}</td>`; };
+  let lignes = '';
+  for (let d = 1; d <= nb; d++) { const iso = mois + '-' + String(d).padStart(2, '0'), j = jours[iso] || {}; const par = [j.matin, j.soir].filter(Boolean).map(r => r.auto ? 'sondes' : (r.par || '')).filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
+    lignes += `<tr><td style="${td}white-space:nowrap">${esc(jourCourt(iso))}</td>${eqs.map(e => cell(e, j.matin) + cell(e, j.soir)).join('')}<td style="${td}font-size:7pt;color:#444">${esc(par)}</td></tr>`; }
+  const html = `<div class="sheet" style="width:297mm;height:210mm;padding:8mm 10mm;box-sizing:border-box;display:block;font-family:Archivo,Arial,sans-serif;color:#111;font-size:${eqs.length > 6 ? 7 : 7.5}pt;line-height:1.2">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:2mm;margin-bottom:3mm"><div><div style="font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#555">${esc(s.nom || '')}${s.adresse ? ' · ' + esc(s.adresse) : ''} · autocontrôle HACCP</div><div style="font-size:15pt;font-weight:800">Fiche de relevé des températures · ${esc(titre)}</div></div><div style="text-align:right;color:#555;font-size:8pt">Imprimée le ${esc(fmtDate(todayStr(), 'long'))}</div></div>
+    <table style="width:100%;border-collapse:collapse;font-size:inherit;line-height:inherit"><thead><tr><th rowspan="2" style="${td}text-align:left">Date</th>${eqs.map(e => `<th colspan="2" style="${td}">${esc(e.nom)}<br><span style="font-weight:400;color:#555">${degTxt(e.min)} à ${degTxt(e.max)} °C</span></th>`).join('')}<th rowspan="2" style="${td}text-align:left">Relevé par</th></tr><tr>${eqs.map(() => `<th style="${td}font-weight:600">Matin</th><th style="${td}font-weight:600">Soir</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table>
+    <div style="display:flex;justify-content:space-between;gap:10mm;margin-top:3mm;font-size:8pt;color:#333"><div>Températures en °C. * en rouge gras : hors de la plage attendue. « sondes » : relevé automatique des sondes (matin à partir de 10 h, soir à partir de 19 h).</div><div style="white-space:nowrap">Visa du responsable : ____________________</div></div></div>`;
   const pages = [{ html, w: 297, h: 210 }];
-  try { if (canDirectPrint()) await directPrint(pages, null, `temperatures-${todayStr()}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `temperatures-${todayStr()}.pdf`); } } catch (e) { toast('Échec : ' + e.message, 'err', 6000); }
+  try { if (canDirectPrint()) await directPrint(pages, null, `fiche-temperatures-${mois}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `fiche-temperatures-${mois}.pdf`); } } catch (e) { toast('Échec : ' + e.message, 'err', 6000); }
 }
 
 /* ===================== TRAÇABILITÉ SIMPLIFIÉE (photos d'étiquettes) =====================
@@ -4363,7 +4431,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '4950a21067';
+const APP_VERSION = 'd8c7c733a9';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
