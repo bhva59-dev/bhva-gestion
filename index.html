@@ -738,6 +738,40 @@ body.pave-ouvert .overlay{padding-right:416px}
 .pave button.outil{font-size:1.15rem;background:rgba(255,255,255,.06)}
 .pave button.ok{grid-column:span 2;background:#ffd60a;color:#111;font-size:1.3rem;font-weight:800}
 .pave button.ok:active{background:#ffe55c}
+@media (max-height:680px){.pave .ecran{min-height:60px}.pave .ecran b{font-size:2.2rem}.pave button{height:58px}}
+
+/* ---------- clavier tactile : pour écrire dans une case sans brancher de clavier (écran tactile de PC) ---------- */
+.clavier{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:950;width:min(1500px,calc(100vw - 2 * var(--rail,0px) - 40px));padding:12px 14px 14px;background:#0d1b4c;color:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(8,14,40,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none;--cl-h:clamp(44px,5.9vh,64px)}
+.clavier .cl-ecran{display:flex;align-items:center;gap:14px;height:calc(var(--cl-h) - 4px);padding:0 8px 0 18px;margin-bottom:10px;background:#fff;color:#111;border-radius:14px}
+.clavier .cl-ecran small{flex:none;max-width:32%;font-size:.9rem;font-weight:600;color:#5f5b55;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clavier .cl-texte{position:relative;flex:1;min-width:0;overflow:hidden;white-space:pre;font-size:1.55rem;font-weight:600;line-height:1.3}
+.clavier .cl-texte i{display:inline-block;width:3px;height:1.15em;margin:0 1px;vertical-align:-.18em;background:var(--accent,#163bdc);border-radius:2px;animation:cl-curseur 1.1s steps(1) infinite}
+.clavier .cl-texte .ph{color:#9a958d;font-weight:500}
+.clavier .cl-touches{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-auto-rows:var(--cl-h);gap:8px}
+.clavier button{grid-column:span var(--l,2);min-width:0;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:600 1.6rem var(--font-ui);display:grid;place-items:center;cursor:pointer}
+.clavier button.appui,.clavier button:active{background:rgba(255,255,255,.38)}
+.clavier button.outil{background:rgba(255,255,255,.07);font-size:1.05rem}
+.clavier button.espace{font-size:1rem;color:rgba(255,255,255,.72)}
+.clavier button.maj.on{background:#fff;color:#0d1b4c}
+.clavier button.ok{background:#ffd60a;color:#111;font-size:1.3rem;font-weight:800}
+.clavier button.ok.appui,.clavier button.ok:active{background:#ffe55c}
+.clavier button.cl-vider{flex:none;width:calc(var(--cl-h) - 16px);height:calc(var(--cl-h) - 16px);border-radius:50%;background:#ebe8e2;color:#111}
+.clavier button.cl-vider.appui,.clavier button.cl-vider:active{background:#d9d5cd}
+.clavier .cl-prop{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px;height:calc(var(--cl-h) - 10px);margin-bottom:10px;overflow:hidden;color:rgba(255,255,255,.62);font-size:1rem;font-weight:600}
+.clavier .cl-prop button{flex:0 0 auto;display:block;max-width:360px;height:100%;padding:0 20px;border-radius:999px;background:#fff;color:#0d1b4c;font-size:1.12rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clavier .cl-prop button.appui,.clavier .cl-prop button:active{background:#ffd60a}
+.clavier svg{width:1.7rem;height:1.7rem;pointer-events:none}
+.clavier .cl-vider svg{width:1.2rem;height:1.2rem}
+/* le clavier ouvert, la page, une fenêtre et les messages se tiennent au-dessus de lui */
+body.clavier-ouvert .page{padding-bottom:calc(var(--clavier-h,0px) + 60px)}
+body.clavier-ouvert .overlay{padding-bottom:calc(var(--clavier-h,0px) + 14px)}
+body.clavier-ouvert .overlay .modal{max-height:100%}
+body.clavier-ouvert .assistant{padding-bottom:calc(var(--clavier-h,0px) + 14px);scroll-padding-bottom:calc(var(--clavier-h,0px) + 14px)}
+body.clavier-ouvert .toast-wrap{bottom:auto;top:14px}   /* les messages passent en haut : en bas, ils tomberaient sur les boutons de la fenêtre remontée */
+body.clavier-ouvert .toast{pointer-events:none}
+html:has(body.clavier-ouvert){scroll-padding-bottom:calc(var(--clavier-h,0px) + 14px)}
+html:has(body.poste.clavier-ouvert){scroll-padding-top:96px}
+body:has(.alarm) .clavier{display:none}   /* l'alerte jaune passe devant tout */
 
 /* ---------- appareil pas encore autorisé (verrou de la base, sans mot de passe) ---------- */
 .porte{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:24px;background:#0d1b4c;color:#fff;overflow:auto}
@@ -860,6 +894,11 @@ body.poste.pave-ouvert .page{padding-right:430px}
 @keyframes pave-entre{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .pave{animation:pave-entre var(--t-base) var(--e-entree) both}
 html.sans-anim .pave{animation:none}
+@keyframes clavier-entre{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cl-curseur{50%{opacity:0}}
+.clavier{animation:clavier-entre var(--t-base) var(--e-entree) both}
+html.sans-anim .clavier,html.sans-anim .clavier .cl-texte i{animation:none}
+@media (prefers-reduced-motion:reduce){.clavier,.clavier .cl-texte i{animation:none}}
 /* températures : deux colonnes d'équipements au lieu d'une longue liste */
 body.poste .temp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:none}
 body.poste .temp-row{min-height:92px;padding:14px 20px}
@@ -1349,7 +1388,9 @@ function openModal({ title, body, footer = '', narrow = false, onClose = null })
     <div class="modal-body" id="modal-body">${body}</div>
     ${footer ? `<div class="modal-foot" id="modal-foot">${footer}</div>` : ''}</div></div>`;
   _modal = { onClose, retour: document.activeElement };
-  root.querySelector('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay' || e.target.closest('[data-close]')) closeModal(); });
+  /* toucher le fond ferme la fenêtre, mais seulement si l'appui a commencé sur le fond : quand le pavé ou le clavier s'ouvre,
+     la fenêtre se décale sous le doigt et l'appui, commencé dans une case, pouvait finir sur le fond et tout fermer */
+  { const fond = root.querySelector('#overlay'); let surFond = false; fond.addEventListener('pointerdown', e => { surFond = e.target === fond; }); fond.addEventListener('click', e => { if ((e.target === fond && surFond) || e.target.closest('[data-close]')) closeModal(); }); }
   document.body.style.overflow = 'hidden';
   const f = root.querySelector('input,select,textarea,button:not([data-close])'); if (f) setTimeout(() => f.focus(), 30);
   return root.querySelector('.modal');
@@ -4133,7 +4174,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '1c76db2738';
+const APP_VERSION = '99ca615c3c';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4703,12 +4744,48 @@ function commandesPoste() {
 const _commandesBase = Views.commandes;
 Views.commandes = function () { return (Poste.actif && CmdOpts.show === 'avenir') ? commandesPoste() : _commandesBase(); };
 
+/* ---------- ÉCRAN TACTILE DE PC ----------
+   Un iPad ou un téléphone sort son propre clavier. Un écran tactile branché sur un PC n'en a pas : l'appli fournit le sien
+   (clavier pour le texte, pavé pour les chiffres). Il ne sort que si la case vient d'être touchée au doigt ou au stylet :
+   avec une souris, on a aussi un clavier. */
+const Tactile = {
+  t: -1e9, suite: false,
+  visible(x) { return x.offsetParent !== null && (typeof x.checkVisibility !== 'function' || x.checkVisibility()); },   // pas dans un bloc replié
+  mobile: isIOS() || /Android/i.test(navigator.userAgent),
+  recent() { return this.suite || performance.now() - this.t < 1500; },
+  pc() { return !this.mobile && window.innerWidth >= 1000 && window.innerHeight >= 560; },
+  /* donne le curseur à une case comme si on venait de la toucher (touche OK : case suivante) */
+  passer(el) { this.suite = true; try { el.focus(); } catch (e) { } this.suite = false; },
+  /* Ouvrir ou ranger le pavé ou le clavier déplace la fenêtre. Si ça arrive au milieu d'un appui, le bouton touché glisse
+     sous le doigt et l'appui est perdu : ce qui range attend donc la fin de l'appui en cours (le « click »). */
+  bas: false, leve: -1e9, attente: [], _t: 0,
+  enAppui() { return this.bas || performance.now() - this.leve < 150; },
+  apresAppui(f, long) { if (this.suite || !(long ? this.bas : this.enAppui())) { f(); return; } this.attente.push(f); if (!this.bas) this.armer(); },   // « suite » : le curseur est passé à la case suivante par la touche OK, rien ne bouge sous le doigt
+  /* quand le curseur part sur « vers » : une liste déroulante s'ouvre à l'appui, il faut donc ranger tout de suite pour qu'elle s'ouvre au bon endroit */
+  ranger(vers, f) { if (vers && vers.tagName === 'SELECT') f(); else this.apresAppui(f); },
+  armer() { clearTimeout(this._t); this._t = setTimeout(() => this.vider(), 450); },   // filet : aucun « click » n'est venu
+  vider() { clearTimeout(this._t); this._t = 0; const l = this.attente; this.attente = []; l.forEach(f => { try { f(); } catch (e) { console.error(e); } }); }
+};
+document.addEventListener('pointerdown', () => { Tactile.bas = true; }, true);
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { Tactile.bas = false; Tactile.leve = performance.now(); if (Tactile.attente.length) Tactile.armer(); }, true));
+document.addEventListener('click', () => { if (Tactile.attente.length) Tactile.vider(); });   // après les actions de l'appli, enregistrées plus haut
+['pointerdown', 'pointerup'].forEach(ev => document.addEventListener(ev, e => {
+  const el = e.target; if (!el || !el.closest || el.closest('.clavier,.pave')) return;
+  if (e.pointerType !== 'touch' && e.pointerType !== 'pen') { Tactile.t = -1e9; return; }   // souris : le dernier geste n'est plus un appui au doigt
+  Tactile.t = performance.now();
+  if (ev === 'pointerdown' && Clavier.concerne(el) && Clavier.actif()) Clavier.preparer(el);   // avant que la case ne prenne le curseur
+}, true));
+
 /* ---------- PAVÉ NUMÉRIQUE TACTILE ----------
    Sur le poste, toucher une case de poids, de prix ou de température ouvre un grand pavé : pas de clavier à sortir,
    utilisable avec des gants. « OK » valide et passe à la case suivante. */
 const Pave = {
   el: null, cible: null, tampon: '', neuf: true, id: '',
-  actif() { const r = LS.get('pave', null); return document.body.classList.contains('poste') && r !== false && (r === true || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer:coarse)').matches); },
+  actif() {
+    const r = LS.get('pave', null); if (r === false) return false;
+    if (document.body.classList.contains('poste')) return r === true || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer:coarse)').matches;
+    return Tactile.pc() && (Tactile.recent() || !!this.el);   // écran tactile de PC sans l'affichage poste de travail : seulement si la case est touchée au doigt
+  },
   concerne(el) { return !!el && el.tagName === 'INPUT' && !el.readOnly && !el.disabled && (el.dataset.pave === '1' || el.type === 'number' || /^(decimal|numeric)$/.test(el.getAttribute('inputmode') || '') || el.dataset.on === 'price'); },
   libelle(el) { const f = el.closest('.field,.fld,.temp-row,.gest-row,label'); let s = el.getAttribute('aria-label') || ''; if (f) { const l = f.querySelector('label,.temp-name,.n'); if (l) s = (l.firstChild && l.firstChild.textContent || l.textContent || '').trim(); } return (s || el.placeholder || '').slice(0, 42); },
   ouvrir(el) {
@@ -4718,7 +4795,9 @@ const Pave = {
     if (!this.el) {
       const d = document.createElement('div'); d.className = 'pave'; d.id = 'pave';
       d.innerHTML = `<div class="ecran"><small id="pave-lib"></small><b id="pave-val"></b></div><div class="touches">${['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', 'retour'].map(k => `<button type="button" data-k="${k}" ${k === 'retour' ? 'class="outil" aria-label="Effacer le dernier chiffre"' : ''}>${k === 'retour' ? '⌫' : k}</button>`).join('')}<button type="button" class="outil" data-k="signe" aria-label="Plus ou moins">+ / −</button><button type="button" class="ok" data-k="ok">OK</button></div>`;
-      d.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('[data-k]'); if (b) this.touche(b.dataset.k); });
+      /* « OK » range le pavé : il agit au relâcher (click), sinon la fin de l'appui tomberait sur ce qui est derrière */
+      d.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('[data-k]'); if (b && b.dataset.k !== 'ok') this.touche(b.dataset.k); });
+      d.addEventListener('click', e => { if (e.target.closest('[data-k="ok"]')) this.touche('ok'); });
       document.body.appendChild(d); this.el = d;
     }
     document.body.classList.add('pave-ouvert');   // une fenêtre ouverte se décale pour ne pas passer sous le pavé
@@ -4744,18 +4823,207 @@ const Pave = {
   },
   valider() {
     const el = this.cible; if (!el) return;
-    const zone = el.form || el.closest('.modal') || $('#view'); const liste = () => $$('input', zone).filter(x => this.concerne(x) && x.offsetParent !== null);
+    const zone = el.form || el.closest('.modal') || $('#view'); const liste = () => $$('input', zone).filter(x => this.concerne(x) && Tactile.visible(x));
     const i = liste().indexOf(el);
     el.dispatchEvent(new Event('change', { bubbles: true }));
     this.cible = null; this.id = '';
-    setTimeout(() => { const suivant = i >= 0 ? liste()[i + 1] : null; if (suivant && document.body.contains(zone)) suivant.focus(); else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.fermer(); } }, 90);
+    setTimeout(() => { const suivant = i >= 0 ? liste()[i + 1] : null; if (suivant && document.body.contains(zone)) Tactile.passer(suivant); else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.fermer(); } }, 90);
   },
   fermer() { if (this.el) { this.el.remove(); this.el = null; } this.cible = null; this.id = ''; document.body.classList.remove('pave-ouvert'); }
 };
 /* si on tape aussi au clavier, le pavé suit ce qui est dans la case */
 document.addEventListener('input', e => { if (e.isTrusted && e.target === Pave.cible) { Pave.tampon = String(e.target.value || '').replace('.', ','); Pave.neuf = false; Pave.aff(); } });
-document.addEventListener('focusin', e => { const el = e.target; if (Pave.concerne(el) && Pave.actif()) Pave.ouvrir(el); else if (Pave.el && !(el.closest && el.closest('.pave'))) Pave.fermer(); });
-document.addEventListener('focusout', e => { if (e.target === Pave.cible) setTimeout(() => { if (Pave.el && Pave.cible && document.activeElement !== Pave.cible && !(Pave.id && document.activeElement && document.activeElement.id === Pave.id)) Pave.fermer(); }, 120); });
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (Pave.concerne(el) && Pave.actif()) { if (Pave.el) Pave.ouvrir(el); else setTimeout(() => { if (document.activeElement === el && document.body.contains(el)) Pave.ouvrir(el); }, 0); }   // premier appui : le pavé sort une fois l'appui terminé
+  else if (Pave.el && !(el.closest && el.closest('.pave'))) Tactile.ranger(el, () => { if (Pave.el && document.activeElement !== Pave.cible) Pave.fermer(); });   // on a touché un bouton : le pavé se range après, sans faire bouger le bouton
+});
+document.addEventListener('focusout', e => { if (e.target === Pave.cible) setTimeout(() => Tactile.apresAppui(() => { if (Pave.el && Pave.cible && document.activeElement !== Pave.cible && !(Pave.id && document.activeElement && document.activeElement.id === Pave.id)) Pave.fermer(); }, true), 120); });
+
+/* ---------- CLAVIER TACTILE ----------
+   Sur un écran tactile de PC, toucher une case de texte ouvre un grand clavier AZERTY en bas de l'écran : pas de clavier
+   à brancher. Ce qu'on tape se lit aussi juste au-dessus des touches. « OK » valide et passe à la case suivante,
+   la flèche range le clavier. Les cases de chiffres gardent le pavé numérique. */
+const Clavier = {
+  el: null, cible: null, id: '', maj: 0, page: 'abc', _majT: 0, _rep: 0, _veille: 0,   // maj : 0 minuscules, 1 une seule majuscule, 2 majuscules verrouillées
+  RANGS: { abc: ['1234567890', 'azertyuiopéè', 'qsdfghjklmàç', "wxcvbn'-ùê"], sym: ['1234567890', '@.,;:!?\'"()/', '-_+=*%€&#°<>', 'âêîôûëïüœæ'] },
+  ICONES: {
+    retour: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="m12.5 9.5 5 5m0-5-5 5"/></svg>',
+    maj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 11.5h4.5V18h7v-6.5H20z"/></svg>',
+    verrou: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 10.5h4.5V16h7v-5.5H20z"/><path d="M8.5 20.5h7"/></svg>',
+    entree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v8a2 2 0 0 1-2 2H6"/><path d="m10 11-4 4 4 4"/></svg>',
+    ranger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 7 7 7-7"/></svg>',
+    vider: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  },
+  actif() { return LS.get('clavier', null) !== false && Tactile.pc(); },
+  concerne(el) {
+    if (!el || !el.tagName || el.readOnly || el.disabled || (el.dataset && el.dataset.clavier === '0')) return false;
+    if (el.tagName === 'TEXTAREA') return true;
+    return el.tagName === 'INPUT' && /^(text|search|tel|email|url|password)$/.test(el.type) && !Pave.concerne(el);
+  },
+  /* le clavier de Windows ne doit pas sortir en double : la case est notée « sans clavier du système » tant que le nôtre s'en occupe */
+  preparer(el) {
+    if (el.dataset.cl == null) el.dataset.cl = el.getAttribute('inputmode') || '-'; el.setAttribute('inputmode', 'none'); el.setAttribute('virtualkeyboardpolicy', 'manual');
+    const l = el.getAttribute('list'); if (l) { el.dataset.clListe = l; el.removeAttribute('list'); }   // les propositions (fournisseurs, produits…) s'affichent au-dessus des touches, pas dans la liste du navigateur
+  },
+  rendre(el) {
+    const v = el.dataset.cl; if (v == null) return; if (v === '-') el.removeAttribute('inputmode'); else el.setAttribute('inputmode', v); delete el.dataset.cl; el.removeAttribute('virtualkeyboardpolicy');
+    if (el.dataset.clListe) { el.setAttribute('list', el.dataset.clListe); delete el.dataset.clListe; }
+  },
+  /* propositions d'une case qui en a (fournisseurs récents, produits du catalogue, unités) : celles qui commencent par ce qui est tapé, puis celles qui le contiennent */
+  propositions(el) {
+    const d = el.dataset.clListe ? document.getElementById(el.dataset.clListe) : null; if (!d || !d.options) return null;
+    const n = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); const q = n(el.value); const vus = new Set(), debut = [], milieu = [];
+    Array.from(d.options).forEach(o => { const v = o.value, k = n(v); if (!k || vus.has(k)) return; vus.add(k); if (!q || k.startsWith(q)) debut.push(v); else if (k.includes(q)) milieu.push(v); });
+    return debut.concat(milieu).slice(0, 12);
+  },
+  /* une proposition touchée remplit la case et passe à la suivante */
+  proposer(v) { if (!this.vivant()) return; const el = this.cible; el.value = v; try { el.setSelectionRange(v.length, v.length); } catch (e) { } this.signaler('insertReplacementText', v); this.valider(); },
+  libelle(el) {
+    let s = ''; const f = el.closest('.field,.fld,label'); const l = f ? (f.matches('label') ? f : f.querySelector('label')) : null;
+    if (l) { const c = l.cloneNode(true); c.querySelectorAll('small,input,select,textarea,button').forEach(x => x.remove()); s = c.textContent.replace(/\s+/g, ' ').trim(); }
+    return (s || el.getAttribute('aria-label') || el.placeholder || '').slice(0, 60);
+  },
+  courriel(el) { return el.type === 'email' || el.dataset.cl === 'email' || /mail/i.test(el.name || ''); },
+  /* majuscule automatique au début d'une case et après un point, sauf dans une recherche ou une adresse */
+  autoMaj() {
+    const el = this.cible; if (!el || this.maj === 2) return;
+    const sans = this.courriel(el) || el.type === 'url' || el.type === 'search' || el.type === 'tel' || /search/.test(el.dataset.on || '') || /^(off|none)$/.test(el.getAttribute('autocapitalize') || '');
+    const avant = el.value.slice(0, this.curseur()[0]);
+    this.maj = !sans && (avant === '' || /[.!?]\s+$/.test(avant) || /\n$/.test(avant)) ? 1 : 0;
+  },
+  curseur() { const el = this.cible; let a = el.value.length, b = a; try { if (el.selectionStart != null) { a = el.selectionStart; b = el.selectionEnd; } } catch (e) { } return [a, b]; },
+  ouvrir(el) {
+    const meme = this.cible === el && !!this.el;
+    if (this.cible && this.cible !== el) this.rendre(this.cible);
+    const suiteDeSaisie = !!this.el && !!el.id && el.id === this.id;   // la page s'est redessinée pendant la saisie : on garde les majuscules et la page de touches
+    this.cible = el; this.id = el.id || ''; this.preparer(el);
+    if (!this.el) {
+      const d = document.createElement('div'); d.className = 'clavier'; d.id = 'clavier'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Clavier à l\'écran');
+      d.innerHTML = `<div class="cl-prop" id="cl-prop" hidden></div><div class="cl-ecran"><small id="cl-lib"></small><div class="cl-texte" id="cl-val" aria-hidden="true"></div><button type="button" class="cl-vider" id="cl-vider" data-k="vider" aria-label="Tout effacer">${this.ICONES.vider}</button></div><div class="cl-touches" id="cl-touches"></div>`;
+      d.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (e.button > 0) return;   // la case garde le curseur
+        const b = e.target.closest('[data-k]'); if (!b) return;
+        b.classList.add('appui'); setTimeout(() => b.classList.remove('appui'), 150);
+        const k = b.dataset.k; if (k === 'ok' || k === 'ranger' || k === 'prop') return;   // ces touches peuvent ranger le clavier : elles agissent au relâcher (click), sinon la fin de l'appui tomberait sur ce qui est derrière
+        this.touche(k, b.dataset.c);
+        if (k === 'retour') { this.stop(); this._rep = setTimeout(() => { this._rep = setInterval(() => { if (!this.touche('retour')) this.stop(); }, 60); }, 420); }   // doigt maintenu : on continue d'effacer
+      });
+      d.addEventListener('click', e => { const b = e.target.closest('[data-k="ok"],[data-k="ranger"],[data-k="prop"]'); if (!b) return; if (b.dataset.k === 'prop') this.proposer(b.dataset.c); else this.touche(b.dataset.k); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => d.addEventListener(ev, () => this.stop()));
+      d.addEventListener('contextmenu', e => e.preventDefault());   // un appui long ne sort pas de menu
+      document.body.appendChild(d); this.el = d;
+      clearInterval(this._veille); this._veille = setInterval(() => { if (this.el && (!this.cible || !document.body.contains(this.cible))) this.vivant(); }, 500);
+    }
+    if (!meme) { if (!suiteDeSaisie) { this.page = 'abc'; this.maj = 0; this.autoMaj(); } this.dessiner(); }
+    this.aff(); this.placer();
+  },
+  /* la page laisse la place du clavier, et la case touchée reste visible au-dessus de lui */
+  placer() {
+    if (!this.el) return;
+    document.documentElement.style.setProperty('--clavier-h', (this.el.offsetHeight + 14) + 'px'); document.body.classList.add('clavier-ouvert');
+    const el = this.cible;
+    requestAnimationFrame(() => { if (this.el && this.cible === el && document.body.contains(el)) el.scrollIntoView({ block: 'nearest' }); });   // ne bouge rien si la case est déjà entièrement visible
+  },
+  dessiner() {
+    const z = this.el && $('#cl-touches', this.el); const el = this.cible; if (!z || !el) return;
+    const R = this.RANGS[this.page]; const haut = c => this.maj ? c.toLocaleUpperCase('fr-FR') : c;
+    const t = c => { c = haut(c); return `<button type="button" data-k="c" data-c="${esc(c)}">${esc(c)}</button>`; };
+    const rang = s => Array.from(s).map(t).join('');
+    const email = this.courriel(el), multi = el.tagName === 'TEXTAREA';
+    const espace = 24 - 3 - (email ? 2 : 0) - 2 - 2 - (multi ? 3 : 0) - 3 - 5;
+    z.innerHTML = rang(R[0]) + `<button type="button" class="outil" style="--l:4" data-k="retour" aria-label="Effacer">${this.ICONES.retour}</button>`
+      + rang(R[1]) + rang(R[2])
+      + `<button type="button" class="outil maj ${this.maj ? 'on' : ''}" style="--l:4" data-k="maj" aria-label="${this.maj === 2 ? 'Majuscules verrouillées' : 'Majuscule'}" aria-pressed="${this.maj ? 'true' : 'false'}">${this.maj === 2 ? this.ICONES.verrou : this.ICONES.maj}</button>` + rang(R[3])
+      + `<button type="button" class="outil" style="--l:3" data-k="page" aria-label="${this.page === 'abc' ? 'Signes et autres accents' : 'Lettres'}">${this.page === 'abc' ? '#+=' : 'ABC'}</button>`
+      + (email ? `<button type="button" data-k="c" data-c="@">@</button>` : '') + `<button type="button" data-k="c" data-c=",">,</button>`
+      + `<button type="button" class="espace" style="--l:${espace}" data-k="c" data-c=" " aria-label="Espace">espace</button><button type="button" data-k="c" data-c=".">.</button>`
+      + (multi ? `<button type="button" class="outil" style="--l:3" data-k="entree" aria-label="À la ligne">${this.ICONES.entree}</button>` : '')
+      + `<button type="button" class="outil" style="--l:3" data-k="ranger" aria-label="Ranger le clavier">${this.ICONES.ranger}</button><button type="button" class="ok" style="--l:5" data-k="ok">OK</button>`;
+  },
+  /* ce qu'on tape, répété au-dessus des touches (la ligne en cours pour un texte long), avec le curseur */
+  aff() {
+    const el = this.cible, z = this.el && $('#cl-val', this.el); if (!el || !z) return;
+    const v = el.value; const a = this.curseur()[1]; let av = v.slice(0, a), ap = v.slice(a);
+    if (el.tagName === 'TEXTAREA') { av = av.slice(av.lastIndexOf('\n') + 1); const n = ap.indexOf('\n'); if (n >= 0) ap = ap.slice(0, n); }
+    if (el.type === 'password') { av = '•'.repeat(av.length); ap = '•'.repeat(ap.length); }
+    const zp = $('#cl-prop', this.el); const props = this.propositions(el); zp.hidden = !props;
+    if (props) zp.innerHTML = props.length ? props.map(x => `<button type="button" data-k="prop" data-c="${esc(x)}">${esc(x)}</button>`).join('') : '<span>Aucune proposition pour ce début : tapez le nom en entier.</span>';
+    const lib = this.libelle(el); const exemple = el.placeholder && el.placeholder !== lib ? el.placeholder : '';
+    z.innerHTML = v === '' ? `<i></i><span class="ph">${esc(exemple)}</span>` : esc(av) + '<i></i>' + esc(ap);
+    const c = z.querySelector('i'); z.scrollLeft = Math.max(0, c.offsetLeft - z.clientWidth + 70);
+    $('#cl-lib', this.el).textContent = lib; $('#cl-vider', this.el).hidden = v === '';
+  },
+  /* la case existe-t-elle encore ? Si la page l'a redessinée, on reprend la nouvelle ; sinon le clavier se range */
+  vivant() {
+    if (this.cible && document.body.contains(this.cible)) return true;
+    const n = this.id ? document.getElementById(this.id) : null;
+    if (n && this.concerne(n)) { this.cible = n; this.preparer(n); Tactile.passer(n); return true; }
+    this.fermer(); return false;
+  },
+  signaler(type, data) { const el = this.cible; let ev; try { ev = new InputEvent('input', { bubbles: true, inputType: type, data: data == null ? null : data }); } catch (e) { ev = new Event('input', { bubbles: true }); } el.dispatchEvent(ev); this.aff(); },
+  inserer(txt) {
+    const el = this.cible; const v = el.value; const [a, b] = this.curseur();
+    if (el.maxLength > 0 && v.length - (b - a) + txt.length > el.maxLength) return;
+    el.value = v.slice(0, a) + txt + v.slice(b); try { el.setSelectionRange(a + txt.length, a + txt.length); } catch (e) { }
+    this.signaler('insertText', txt);
+  },
+  effacer() {
+    const el = this.cible; const v = el.value; let [a, b] = this.curseur();
+    if (a === b) { if (!a) return false; a--; if (a > 0 && /[\uDC00-\uDFFF]/.test(v[a])) a--; }
+    el.value = v.slice(0, a) + v.slice(b); try { el.setSelectionRange(a, a); } catch (e) { }
+    this.signaler('deleteContentBackward'); return true;
+  },
+  stop() { clearTimeout(this._rep); clearInterval(this._rep); this._rep = 0; },
+  /* renvoie false quand il n'y a plus rien à faire (pour arrêter l'effacement en continu) */
+  touche(k, c) {
+    if (!this.vivant()) return false;
+    const m0 = this.maj; let suite = true;
+    if (k === 'c') { this.inserer(c); if (this.maj === 1) this.maj = 0; }
+    else if (k === 'retour') suite = this.effacer();
+    else if (k === 'entree') this.inserer('\n');
+    else if (k === 'vider') { if (this.cible.value !== '') { this.cible.value = ''; this.signaler('deleteContent'); } }
+    else if (k === 'maj') { const t = performance.now(); this.maj = this.maj === 2 ? 0 : (t - this._majT < 380 ? 2 : (this.maj ? 0 : 1)); this._majT = t; this.dessiner(); return true; }   // deux appuis rapides : majuscules verrouillées
+    else if (k === 'page') { this.page = this.page === 'abc' ? 'sym' : 'abc'; this.dessiner(); return true; }
+    else if (k === 'ranger') { this.fermer(true); return false; }
+    else if (k === 'ok') { this.valider(); return false; }
+    if (!this.el) return false;
+    this.autoMaj(); if (this.maj !== m0) this.dessiner();
+    return suite;
+  },
+  /* OK : la touche Entrée d'abord (un écran qui l'attend, comme l'assistant, passe à la suite), sinon la case suivante */
+  valider() {
+    const el = this.cible; if (!el) return;
+    const libre = el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+    if (document.body.contains(el)) el.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!libre) { setTimeout(() => { const a = document.activeElement; if (this.concerne(a) && this.actif()) this.ouvrir(a); else if (!this.cible || !document.body.contains(this.cible) || a !== this.cible) this.fermer(); }, 160); return; }
+    const recherche = el.type === 'search' || /search/.test(el.dataset.on || '');
+    const zone = el.form || el.closest('.modal,.assistant') || $('#view'); const liste = () => zone ? $$('input,textarea', zone).filter(x => (this.concerne(x) || Pave.concerne(x)) && Tactile.visible(x)) : [];
+    const i = liste().indexOf(el);
+    setTimeout(() => { const suivant = !recherche && i >= 0 ? liste()[i + 1] : null; if (suivant && document.body.contains(suivant)) Tactile.passer(suivant); else this.fermer(true); }, 60);
+  },
+  fermer(flou) {
+    this.stop(); clearInterval(this._veille); this._veille = 0;
+    const el = this.cible; if (el) this.rendre(el);
+    if (this.el) { this.el.remove(); this.el = null; }
+    this.cible = null; this.id = ''; this.maj = 0; this.page = 'abc';
+    document.body.classList.remove('clavier-ouvert'); document.documentElement.style.removeProperty('--clavier-h');
+    if (flou && el && document.activeElement === el) el.blur();
+  }
+};
+/* on ne sort le clavier que si la case vient d'être touchée au doigt (ou si le clavier est déjà là et qu'on change de case) */
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (Clavier.concerne(el) && Clavier.actif() && (Tactile.recent() || Clavier.el)) { if (Clavier.el) Clavier.ouvrir(el); else setTimeout(() => { if (document.activeElement === el && document.body.contains(el)) Clavier.ouvrir(el); }, 0); }   // premier appui : le clavier sort une fois l'appui terminé, pour que la fenêtre ne bouge pas sous le doigt
+  else if (Clavier.el && !(el.closest && el.closest('.clavier'))) Tactile.ranger(el, () => { if (Clavier.el && document.activeElement !== Clavier.cible) Clavier.fermer(); });   // on a touché un bouton : le clavier se range après, sans faire bouger le bouton
+});
+/* la case avait déjà le curseur (clavier rangé, ou curseur posé par l'appli) : la toucher rouvre le clavier */
+document.addEventListener('click', e => { const el = e.target; if (el === document.activeElement && Clavier.cible !== el && Clavier.concerne(el) && Clavier.actif() && Tactile.recent()) Clavier.ouvrir(el); });
+document.addEventListener('focusout', e => { if (e.target === Clavier.cible) setTimeout(() => Tactile.apresAppui(() => { const a = document.activeElement; if (Clavier.el && Clavier.cible && a !== Clavier.cible && !(Clavier.id && a && a.id === Clavier.id)) Clavier.fermer(); }, true), 140); });
+/* si on tape aussi sur un vrai clavier, ou si on déplace le curseur dans la case, l'aperçu suit */
+document.addEventListener('input', e => { if (e.isTrusted && e.target === Clavier.cible) { Clavier.aff(); const m = Clavier.maj; Clavier.autoMaj(); if (m !== Clavier.maj) Clavier.dessiner(); } });
+document.addEventListener('selectionchange', () => { if (Clavier.el && Clavier.cible && document.activeElement === Clavier.cible) Clavier.aff(); });
+window.addEventListener('resize', () => { if (Clavier.el) Clavier.placer(); });
 
 /* ---------- RAPPELS DE COMMANDES ----------
    Le rappel choisi sur une commande (15 min, 30 min, 1 h, 2 h avant, ou la veille) sonne au comptoir, une fois par appareil. */
@@ -4821,8 +5089,9 @@ function carteEcran() {
   return `<div class="card card-pad stack"><h2>Cet écran</h2>
     <label class="check"><input type="checkbox" data-on="optposte" ${LS.get('poste', true) !== false ? 'checked' : ''}> Affichage « poste de travail » sur grand écran (rubriques à gauche, heure en haut)</label>
     <label class="check"><input type="checkbox" data-on="optpave" ${LS.get('pave', null) !== false ? 'checked' : ''}> Pavé numérique à l'écran pour les poids, les prix et les températures</label>
+    <label class="check"><input type="checkbox" data-on="optclavier" ${LS.get('clavier', null) !== false ? 'checked' : ''}> Clavier à l'écran pour écrire dans les cases de texte (il s'ouvre quand on touche une case au doigt, sur un écran tactile de PC)</label>
     <label class="check"><input type="checkbox" data-on="optanim" ${LS.get('animations', true) !== false ? 'checked' : ''}> Animations (passages d'un écran à l'autre, fenêtres) : à décocher si l'appareil est lent</label>
-    <p class="help">${grand ? 'Cet écran est assez grand : l\'affichage poste de travail est disponible.' : 'L\'affichage poste de travail s\'active tout seul sur un écran d\'au moins 1500 points de large (l\'écran tactile 27 pouces).'} Ces deux choix ne concernent que cet appareil.</p></div>`;
+    <p class="help">${grand ? 'Cet écran est assez grand : l\'affichage poste de travail est disponible.' : 'L\'affichage poste de travail s\'active tout seul sur un écran d\'au moins 1500 points de large (l\'écran tactile 27 pouces).'} Ces choix ne concernent que cet appareil.</p></div>`;
 }
 
 Object.assign(Actions, {
@@ -4839,6 +5108,7 @@ Object.assign(Actions, {
 Object.assign(Inputs, {
   optposte: el => { LS.set('poste', el.checked); render(); },
   optpave: el => { LS.set('pave', el.checked ? null : false); if (!el.checked) Pave.fermer(); },
+  optclavier: el => { LS.set('clavier', el.checked ? null : false); if (!el.checked) Clavier.fermer(); },
   optanim: el => { LS.set('animations', el.checked); Fluide.reglage(); }
 });
 

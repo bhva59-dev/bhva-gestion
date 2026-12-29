@@ -38,3 +38,24 @@ Réglages → Comptes → « Créer un compte vierge » ouvre, sur l'appareil, u
 - **Retour.** Réglages → Comptes → « Revenir à … », ou la pastille « Compte vierge » en haut de l'écran. « Remettre ce compte à zéro » relance le premier lancement pour une nouvelle démonstration.
 
 Vérification : `node test-comptes.mjs <dossier>` (banc d'essai, base simulée).
+
+## Clavier tactile (29 décembre 2026)
+
+Sur un écran tactile branché à un PC, il n'y a pas de clavier à sortir : toucher une case de texte ouvre un grand clavier AZERTY en bas de l'écran. Un iPad ou un téléphone garde son propre clavier, rien n'y change.
+
+- **Touches.** Chiffres, lettres, accents courants (é è à ç ù ê), apostrophe et tiret. La touche « #+= » donne les signes (@ € % / …) et les autres accents. Majuscule automatique en début de case et après un point ; deux appuis rapides sur la flèche verrouillent les majuscules. Le doigt maintenu sur « effacer » efface en continu.
+- **Aperçu.** Ce qu'on tape est répété juste au-dessus des touches, avec le nom de la case. La croix efface tout.
+- **Propositions.** Pour une case qui en a (fournisseurs récents, produits du catalogue, unités), elles s'affichent au-dessus des touches et se resserrent à chaque lettre. En toucher une remplit la case et passe à la suivante.
+- **OK et flèche.** « OK » passe à la case suivante (le pavé numérique prend le relais sur une case de chiffres) et range le clavier après la dernière. La flèche vers le bas le range tout de suite.
+- **Quand il sort.** Seulement si la case est touchée au doigt ou au stylet. À la souris, rien ne s'ouvre : on a alors un vrai clavier, qui continue de marcher en même temps.
+- **Écran plus petit que le poste de travail.** Sur un écran tactile de PC de moins de 1500 points de large (Windows réglé à 125 % ou 150 %), le clavier et le pavé numérique s'ouvrent aussi, au toucher.
+- **Réglage.** Réglages → Cet écran → « Clavier à l'écran », par appareil.
+
+Corrections faites en même temps, pour l'écran tactile :
+
+- Le pavé ou le clavier ne s'ouvrent et ne se rangent plus au milieu d'un appui. Avant, la fenêtre se décalait sous le doigt : un appui dans une case pouvait fermer la fenêtre, et un appui sur « Enregistrer » pouvait être perdu.
+- « OK » agit au relâcher du doigt : la fin de l'appui ne tombe plus sur ce qui se trouve derrière.
+- Une fenêtre ne se ferme en touchant le fond que si l'appui a commencé sur le fond.
+- « OK » ne s'arrête plus sur une case rangée dans un bloc replié.
+
+Vérification : banc d'essai dans Chrome, écrans 1920 × 1080, 1536 × 730 et 1280 × 620 tactiles, iPad, téléphone et PC à la souris, sur un compte vierge (aucune donnée de la boucherie, aucun appel vers la base).
