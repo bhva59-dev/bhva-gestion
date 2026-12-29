@@ -1528,7 +1528,9 @@ Views.accueil = function () {
     { id: 'trace', t: 'Traçabilité', n: lots, k: `lot${lots > 1 ? 's' : ''} fabriqué${lots > 1 ? 's' : ''} aujourd'hui`, alert: false },
     { id: 'commandes', t: 'Commandes', n: cmds.length, k: 'à préparer ou remettre', alert: cmds.length > 0 },
     { id: 'dlc', t: 'Dates DLC / DDM', n: dlcs.length, k: 'à traiter', alert: dlcs.length > 0 },
-    { id: 'temperatures', t: 'Températures', n: tempDone, k: tempHors ? (tempHors > 1 ? tempHors + ' salles hors plage' : '1 salle hors plage') : tempDone === 2 ? 'matin et soir relevés' : tempDone === 1 ? 'relevé sur 2 fait' : 'relevé sur 2 fait aujourd\'hui', alert: tempHors > 0 || tempDone < (Number(nowTime().slice(0, 2)) >= 14 ? 2 : 1) },
+    Sondes.connu()
+      ? { id: 'temperatures', t: 'Températures', n: tempHors ? tempHors : Sondes.muet() ? '!' : Sondes.liste().length, k: [tempHors ? (tempHors > 1 ? 'salles hors plage' : 'salle hors plage') : '', Sondes.muet() ? 'les sondes ne remontent plus' : '', !tempHors && !Sondes.muet() ? (Sondes.liste().length > 1 ? 'sondes en direct' : 'sonde en direct') + ' · relevés automatiques' : ''].filter(Boolean).join(' · '), alert: tempHors > 0 || Sondes.muet() }
+      : { id: 'temperatures', t: 'Températures', n: tempDone, k: tempDone === 2 ? 'matin et soir relevés' : tempDone === 1 ? 'relevé sur 2 fait' : 'relevé sur 2 fait aujourd\'hui', alert: tempDone < (Number(nowTime().slice(0, 2)) >= 14 ? 2 : 1) },
     { id: 'ventes', t: 'Ventes & marges', n: fmtMoney(marge7).replace(',00', ''), k: v7.length ? `marge HT sur 7 jours · CA ${fmtMoney(ca7)}` : 'marge sur 7 jours · touchez pour noter les ventes', alert: false }
   ];
   const small = [
@@ -3094,7 +3096,7 @@ const Sondes = {
       const lire = () => { this.direct = (LS.get('coll:sondes', {}) || {}).direct || null; const j = LS.get('coll:sondesj', {}) || {}; this.jours = new Map(Object.keys(j).map(k => [k, j[k]])); };
       lire(); window.addEventListener('storage', e => { if (e.key && /coll:sondes/.test(e.key)) { lire(); this.maj(); } });
     }
-    setInterval(() => { if (UI.ready && currentRoute() === 'temperatures' && tempVue() === 'direct' && !document.querySelector('.courbe-bulle:not([hidden])')) render(); }, 60000);
+    setInterval(() => { if (!UI.ready) return; this.veiller(); const r = currentRoute(); if (r === 'temperatures' && tempVue() === 'direct' && !document.querySelector('.courbe-bulle:not([hidden])')) render(); else if (r === 'accueil' && this.connu() && this.muet() && !document.querySelector('#overlay .modal') && !document.querySelector('#clavier,#pave')) render(); }, 60000);
   },
   /* les courbes des derniers jours ne sont écoutées que pendant qu'on regarde l'onglet */
   suivre(nb) {
@@ -3112,6 +3114,28 @@ const Sondes = {
   maj() { if (!UI.ready) return; const r = currentRoute(); if (r === 'temperatures' || r === 'accueil') render(); else renderNav(); },
   liste() { return (this.direct && Array.isArray(this.direct.liste) && this.direct.liste) || []; },
   connu() { return this.liste().length > 0; },
+  /* plus de nouvelles du robot depuis 30 minutes, ou le robot dit qu'il n'arrive plus à lire X-Sense */
+  muet() { const d = this.direct; if (!d || !this.connu()) return false; const t = Date.parse(d.t || ''); return d.ok === false || !isFinite(t) || Date.now() - t > 30 * 60000; },
+  /* Veille : si le robot lui-même s'est arrêté (lui ne peut alors plus prévenir), l'appli prévient une fois par arrêt : alarme sur tous les appareils + téléphone.
+     « Dernier signe de vie » = dernière lecture réussie ou dernier essai raté : si X-Sense est en panne mais que le robot tourne, c'est lui qui prévient, pas l'appli.
+     On relit d'abord la base en ligne pour ne pas crier parce que CET appareil a perdu internet. */
+  signe(d) { const t = Date.parse((d && d.t) || ''), e = Date.parse((d && d.tEssai) || ''); return Math.max(isFinite(t) ? t : 0, isFinite(e) ? e : 0); },
+  async veiller() {
+    const d = this.direct; if (this._veille || Store.mode !== 'firebase' || !Store.fb || !d || !this.connu() || !navigator.onLine) return;
+    const arret = x => { const vu = this.signe(x), age = Date.now() - vu; return vu && age >= 45 * 60000 && age < 24 * 3600e3 ? vu : 0; };
+    const vu = arret(d); if (!vu) return;
+    const id = 'n-sondes-' + new Date(vu).toISOString().slice(0, 16).replace(/[^0-9]/g, ''); if (this._prevenu === id || Store.get('notifications', id)) return;
+    this._veille = true;
+    try {
+      const frais = await Store.fb.collection('sondes').doc('direct').get({ source: 'server' });
+      if (frais.exists && arret(frais.data()) === vu) {
+        const texte = `Plus aucune lecture des sondes depuis ${heureDe(new Date(vu).toISOString())}. Les relevés ne se remplissent plus tout seuls. À faire : relancer « tester » dans Google (Robot Sondes BHVA), ou un relevé manuel de secours dans Températures.`;
+        await Store.set('notifications', id, { t: new Date().toISOString(), lu: false, de_: 'sondes', type: 'message', titre: 'SONDES DE TEMPÉRATURE', texte });
+        this._prevenu = id; sendPush('Sondes : plus de lecture', texte, { tags: ['warning'] });
+      }
+    } catch (e) { }
+    this._veille = false;
+  },
   /* quelle sonde mesure quel équipement : le lien choisi ici, sinon le même nom (même règle que le robot) */
   liens() {
     const eqs = equipList(), cle = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''); const parSn = {}, parEq = {};
@@ -3202,10 +3226,10 @@ function sondesVue() {
   const d = Sondes.direct || {}, liste = Sondes.liste(), { parSn } = Sondes.liens(), tRobot = Date.parse(d.t || ''), silence = isFinite(tRobot) ? (Date.now() - tRobot) / 60000 : null;
   const nbJ = TempOpts.jours || 1; Sondes.suivre(nbJ);
   const avis = [];
-  if (d.ok === false) avis.push(`<div class="notice warn"><strong>Le robot n'arrive plus à lire X-Sense${d.depuis ? ' depuis ' + heureDe(d.depuis) : ''}.</strong> ${esc(d.err || '')}${isFinite(tRobot) ? ' Les valeurs affichées datent de ' + heureDe(d.t) + '.' : ''} L'appli X-Sense du téléphone continue de marcher.</div>`);
-  else if (silence != null && silence > 15) avis.push(`<div class="notice warn"><strong>Aucune nouvelle du robot des sondes depuis ${dureeTxt(silence)}.</strong> Les valeurs affichées datent de ${heureDe(d.t)}. L'appli X-Sense du téléphone continue de marcher.</div>`);
+  if (d.ok === false) avis.push(`<div class="notice warn"><strong>Le robot n'arrive plus à lire X-Sense${d.depuis ? ' depuis ' + heureDe(d.depuis) : ''}.</strong> ${esc(d.err || '')}${isFinite(tRobot) ? ' Les valeurs affichées datent de ' + heureDe(d.t) + '.' : ''} L'appli X-Sense du téléphone continue de marcher. <button class="btn btn-sm" data-act="tempvue" data-v="releve" style="margin-left:8px">Relevé manuel de secours</button></div>`);
+  else if (silence != null && silence > 15) avis.push(`<div class="notice warn"><strong>Aucune nouvelle du robot des sondes depuis ${dureeTxt(silence)}.</strong> Les valeurs affichées datent de ${heureDe(d.t)}. L'appli X-Sense du téléphone continue de marcher. <button class="btn btn-sm" data-act="tempvue" data-v="releve" style="margin-left:8px">Relevé manuel de secours</button></div>`);
   const mo = momentAuto(), rel = Store.get('temperatures', releveId(todayStr(), mo)), manque = rel && rel.auto ? releveManque(rel) : [];
-  if (manque.length) avis.push(`<div class="notice"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><strong>Relevé du ${mo} rempli par les sondes à ${esc(rel.heure || '')}.</strong> Reste à relever : ${esc(manque.map(e => e.nom).join(', '))}.</span><button class="btn btn-primary" data-act="tempvue" data-v="releve">Compléter le relevé</button></div></div>`);
+  if (manque.length) avis.push(`<div class="notice"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><strong>Relevé du ${mo} rempli par les sondes à ${esc(rel.heure || '')}.</strong> Case vide sur la fiche (pas de mesure) : ${esc(manque.map(e => e.nom).join(', '))}.</span><button class="btn btn-sm" data-act="tempvue" data-v="releve">Compléter à la main</button></div></div>`);
   const ec = sondesEcart();
   if (ec.aCreer.length || (ec.aRetirer.length && !LS.get('sondesGarder', false))) avis.push(`<div class="notice"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><strong>La liste des équipements ne correspond pas encore aux sondes.</strong>${ec.aCreer.length ? ' Sans équipement : ' + esc(ec.aCreer.map(l => l.nom).join(', ')) + '.' : ''}${ec.aRetirer.length ? ' Sans sonde : ' + esc(ec.aRetirer.map(e => e.nom).join(', ')) + '.' : ''}</span><span class="row" style="gap:8px">${ec.aCreer.length ? '' : '<button class="btn" data-act="sondesgarder">Garder ma liste</button>'}<button class="btn btn-primary" data-act="sondesaligner">Faire la liste d'après mes sondes</button></span></div></div>`);
   const tuile = l => {
@@ -3218,7 +3242,8 @@ function sondesVue() {
   };
   const t1 = Date.now(), t0 = t1 - nbJ * 24 * 3600e3; Sondes._courbes = {};
   return `<div class="card card-pad stack">${avis.join('')}<div class="sondes">${liste.map(tuile).join('')}</div>
-      <p class="help" style="margin:0">Le robot lit les sondes X-Sense toutes les 5 minutes${isFinite(tRobot) ? ' · dernière lecture à ' + heureDe(d.t) : ''}. Le relevé du matin (10 h) et du soir (19 h) se remplit tout seul pour les équipements reliés.</p></div>
+      <p class="help" style="margin:0">Le robot lit les sondes X-Sense toutes les 5 minutes${isFinite(tRobot) ? ' · dernière lecture à ' + heureDe(d.t) : ''}. Le relevé du matin (10 h) et du soir (19 h) se remplit tout seul pour les équipements reliés. Si le robot s'arrête, l'appli et le téléphone sont prévenus.</p>
+      <div><button class="btn btn-sm" data-act="tempvue" data-v="releve">Relevé manuel de secours</button> <span class="muted" style="font-size:.84rem">à n'utiliser que si les sondes ne marchent plus</span></div></div>
     <div class="card card-pad stack"><div class="row" style="justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Courbes</h2>
       <div class="seg">${[[1, '24 h'], [3, '3 jours'], [7, '7 jours']].map(([n, t]) => `<button class="${nbJ === n ? 'on' : ''}" data-act="tempjours" data-v="${n}">${t}</button>`).join('')}</div></div>
       <div class="courbes">${liste.map(l => courbeBloc(l, parSn[l.sn], t0, t1, nbJ)).join('')}</div></div>`;
@@ -3281,8 +3306,8 @@ Views.temperatures = function () {
     return `<div class="temp-row ${out ? 'out' : has ? 'ok' : ''}"><div class="temp-name"><strong>${esc(e.nom)}</strong><span class="muted">${e.min != null || e.max != null ? `attendu ${e.min ?? '…'} à ${e.max ?? '…'} °C` : ''}${out ? ' · <b style="color:#b42318">HORS PLAGE</b>' : ''}${(sd => sd && !Sondes.vieux(sd) ? ' · sonde : ' + fmtTemp(sd.temp) : '')(Sondes.de(e))}</span></div>
       <div class="temp-ctl"><button class="btn temp-btn" data-act="tempstep" data-id="${e.id}" data-v="-1">−</button><input class="input temp-in num" type="text" inputmode="decimal" enterkeyhint="done" data-on="tempval" data-commit="change" data-id="${e.id}" id="temp-${e.id}" value="${has ? String(v).replace('.', ',') : ''}" placeholder="— °C"><button class="btn temp-btn" data-act="tempstep" data-id="${e.id}" data-v="1">+</button><span class="temp-unit">°C</span></div></div>`; };
   return `
-  <div class="page-head"><div><div class="eyebrow">Autocontrôle · HACCP</div><h1>Températures</h1><p class="lead">${Sondes.connu() ? 'Les sondes remplissent le relevé du matin et du soir. Il reste à saisir les équipements sans sonde.' : 'Matin et soir : une valeur par équipement, puis Valider. Tout est conservé.'}</p></div>
-    <div class="toolbar"><div class="seg">${Sondes.connu() ? `<button class="${vue === 'direct' ? 'on' : ''}" data-act="tempvue" data-v="direct">En direct</button>` : ''}<button class="${vue === 'releve' ? 'on' : ''}" data-act="tempvue" data-v="releve">Relevé</button><button class="${vue === 'hist' ? 'on' : ''}" data-act="tempvue" data-v="hist">Fiche de relevés</button></div><button class="btn btn-xl" data-act="equipmanage">${I.gear} Équipements</button></div></div>
+  <div class="page-head"><div><div class="eyebrow">Autocontrôle · HACCP</div><h1>Températures</h1><p class="lead">${Sondes.connu() ? 'Les relevés du matin (10 h) et du soir (19 h) sont automatiques : la fiche de relevés se remplit toute seule. En cas de contrôle, il suffit de l\'imprimer.' : 'Matin et soir : une valeur par équipement, puis Valider. Tout est conservé.'}</p></div>
+    <div class="toolbar"><div class="seg">${Sondes.connu() ? `<button class="${vue === 'direct' ? 'on' : ''}" data-act="tempvue" data-v="direct">En direct</button>` : ''}${!Sondes.connu() || vue === 'releve' ? `<button class="${vue === 'releve' ? 'on' : ''}" data-act="tempvue" data-v="releve">${Sondes.connu() ? 'Relevé manuel (secours)' : 'Relevé'}</button>` : ''}<button class="${vue === 'hist' ? 'on' : ''}" data-act="tempvue" data-v="hist">Fiche de relevés</button></div><button class="btn btn-xl" data-act="equipmanage">${I.gear} Équipements</button></div></div>
   ${vue === 'hist' ? ficheVue() : vue === 'direct' ? sondesVue() : `
   <div class="card card-pad stack">
     <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div class="seg"><button class="${moment === 'matin' ? 'on' : ''}" data-act="tempmoment" data-v="matin">☀️ Matin ${todayDone[0] && date === t ? '✓' : ''}</button><button class="${moment === 'soir' ? 'on' : ''}" data-act="tempmoment" data-v="soir">🌙 Soir ${todayDone[1] && date === t ? '✓' : ''}</button></div><input class="input" type="date" value="${date}" data-on="tempdate" style="max-width:190px">${rel ? (manque.length ? `<span class="pill pill-warn">Sondes à ${esc(rel.heure || '')} · ${manque.length} à compléter</span>` : `<span class="pill pill-ok">${rel.auto ? 'Rempli par les sondes à ' + esc(rel.heure || '') : 'Validé à ' + esc(rel.heure || '') + (rel.par ? ' · ' + esc(rel.par) : '')}</span>`) : `<span class="pill pill-warn">À renseigner</span>`}</div>
@@ -4437,7 +4462,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'ebe33251b3';
+const APP_VERSION = 'a9a22bbc68';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4924,7 +4949,8 @@ function accueilPoste() {
   Sondes.horsPlage().forEach(l => { const e = Sondes.equip(l); taches.push({ cle: 'sonde-' + l.sn, cls: 'urgent', quand: degTxt(l.temp) + '°', sous: 'hors plage', titre: `${e.nom} hors plage`, detail: `${fmtTemp(l.temp)} mesurés · ${plageTxt(e)}${l.hors ? ' · depuis ' + heureDe(l.hors) : ''}`, action: `<a class="btn btn-primary" href="#temperatures">Voir les températures</a>` }); });
   /* 1. relevés de températures */
   const nbEq = equipList().length;
-  [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {
+  if (Sondes.connu() && Sondes.muet()) { const d = Sondes.direct; taches.push({ cle: 'sondes-muet', cls: 'urgent', quand: heureDe(d.t) || '—', sous: 'dernière lecture', titre: 'Les sondes ne remontent plus', detail: (d.ok === false && d.err ? d.err + ' · ' : '') + 'Les relevés ne se remplissent plus tout seuls. En secours : relevé manuel dans Températures.', action: `<a class="btn btn-primary" href="#temperatures">Voir</a>` }); }
+  if (!Sondes.connu()) [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {   // les relevés ne sont à faire à la main que sans sondes
     if (m !== momentAuto() || H < debut || releveFait(t, m)) return; const dejaAuto = releveManque(Store.get('temperatures', releveId(t, m)));   // seulement le relevé du moment (matin avant 14 h, soir ensuite)
     taches.push({ cle: 'temp-' + m, cls: H >= tard ? 'urgent' : 'bientot', quand: m === 'matin' ? 'Matin' : 'Soir', sous: 'relevé à faire', titre: `Températures du ${m}`, detail: Store.get('temperatures', releveId(t, m)) ? `Les sondes ont rempli le reste · ${pl(dejaAuto.length, 'équipement')} sans sonde à relever` : nbEq ? `${pl(nbEq, 'équipement')} à relever` : 'Équipements à choisir puis relevé', action: `<a class="btn btn-primary" href="#temperatures">Faire le relevé</a>` });
   });

@@ -90,3 +90,13 @@ Corrections du 29 décembre 2026 (après-midi), cases de chiffres sur l'écran t
 - **Écran tactile vu comme une souris.** Sur certains PC, le navigateur ne voit pas l'écran tactile comme un « doigt » : ni clavier ni pavé ne sortaient. En affichage poste de travail (ou avec la case « Cet écran n'a pas de vrai clavier » dans Réglages → Écran), un clic compte maintenant comme un appui, tant que personne ne tape sur un vrai clavier (3 touches à vitesse humaine le coupent pour 20 minutes ; une douchette ne compte pas). Réglages → Écran affiche un diagnostic du toucher.
 - **Commandes.** Le téléphone du client est obligatoire et placé à côté du nom.
 - **Robot des sondes.** « tester » pose lui-même le déclencheur ; à chaque lecture le robot demande aux thermomètres une mesure en direct (`2nd_apptempdata`, réglage `DIRECT_MIN`), sinon X-Sense ne rafraîchit une sonde qu'environ une fois par heure.
+
+### Relevés automatiques (29 déc. 2026, soir)
+
+Dès qu'au moins une sonde est connue, l'appli ne demande plus aucun relevé :
+
+- **Ma journée** : plus de tâche « Températures du matin / du soir », plus de bouton « Faire le relevé ». Il ne reste que les alertes (salle hors plage, sondes qui ne remontent plus).
+- **Températures** : deux onglets, « En direct » et « Fiche de relevés ». La saisie à la main devient le bouton **« Relevé manuel de secours »** (sous les tuiles, et dans le bandeau quand le robot est muet).
+- **Veille** (`Sondes.veiller`, toutes les minutes sur chaque appareil ouvert) : si le robot ne donne plus signe de vie depuis 45 min (ni lecture réussie `t`, ni essai raté `tEssai`), l'appli relit `sondes/direct` en ligne puis écrit **une** alerte `notifications/n-sondes-<date heure>` (alarme sur tous les appareils, `de_: 'sondes'`) et envoie un message ntfy. Une seule alerte par arrêt. Quand X-Sense est en panne mais que le robot tourne, c'est le robot qui prévient.
+- Sans aucune sonde (autre boucherie, compte vierge), rien ne change : relevés à la main comme avant.
+
