@@ -59,3 +59,14 @@ Corrections faites en même temps, pour l'écran tactile :
 - « OK » ne s'arrête plus sur une case rangée dans un bloc replié.
 
 Vérification : banc d'essai dans Chrome, écrans 1920 × 1080, 1536 × 730 et 1280 × 620 tactiles, iPad, téléphone et PC à la souris, sur un compte vierge (aucune donnée de la boucherie, aucun appel vers la base).
+
+Corrections du 29 décembre 2026 (après essai sur le vrai écran tactile) :
+
+- **Aperçu qui sautait.** À chaque lettre tapée dans une recherche, la liste se redessinait et le curseur de l'aperçu sautait au début le temps d'une image. L'aperçu est maintenant refait avant l'affichage.
+- **Liste redessinée à chaque lettre.** Avec le clavier à l'écran, une recherche attend une courte pause (350 ms) avant de redessiner la liste : la frappe n'est plus interrompue. Les touches ne sont plus refabriquées quand la page se redessine.
+- **Deux doigts sur le clavier.** Le clavier et le pavé ne laissent plus passer les gestes du navigateur : poser deux doigts ne zoome plus la page, un doigt qui glisse ne la fait plus défiler.
+- **Touche éclairée.** Une touche reste éclairée tant que le doigt est posé dessus.
+- **OK et flèche.** Ces touches agissent au relâcher du doigt, même sur un écran qui n'envoie pas de « click » ; relâcher le doigt ailleurs annule.
+
+Vérification : frappe à vitesse humaine et très rapide sur un catalogue de 370 produits, ordinateur ralenti quatre fois, deux doigts, doigt qui glisse, effacement en continu, page redessinée au milieu d'un mot.
+

@@ -727,7 +727,7 @@ body.poste .temp-list,body.poste .temp-card{max-width:1180px}
 .tringle .vide{margin-top:12px;padding:26px 14px;text-align:center;color:var(--fg-3);border:1px dashed var(--line-strong);border-radius:12px}
 
 /* ---------- pavé numérique tactile : pour saisir un poids, un prix ou une température avec des gants ---------- */
-.pave{position:fixed;right:22px;bottom:22px;z-index:700;width:372px;padding:14px;background:#0d1b4c;color:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(8,14,40,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pave{position:fixed;right:22px;bottom:22px;z-index:700;width:372px;padding:14px;background:#0d1b4c;color:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(8,14,40,.45);touch-action:none;user-select:none;-webkit-user-select:none}
 body.pave-ouvert .overlay{padding-right:416px}
 .pave .ecran{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:82px;padding:8px 14px 10px;margin-bottom:12px;background:#fff;color:#111;border-radius:14px}
 .pave .ecran small{font-size:.86rem;font-weight:600;color:#5f5b55;max-width:46%;line-height:1.15;align-self:flex-start;padding-top:4px}
@@ -741,7 +741,7 @@ body.pave-ouvert .overlay{padding-right:416px}
 @media (max-height:680px){.pave .ecran{min-height:60px}.pave .ecran b{font-size:2.2rem}.pave button{height:58px}}
 
 /* ---------- clavier tactile : pour écrire dans une case sans brancher de clavier (écran tactile de PC) ---------- */
-.clavier{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:950;width:min(1500px,calc(100vw - 2 * var(--rail,0px) - 40px));padding:12px 14px 14px;background:#0d1b4c;color:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(8,14,40,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none;--cl-h:clamp(44px,5.9vh,64px)}
+.clavier{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:950;width:min(1500px,calc(100vw - 2 * var(--rail,0px) - 40px));padding:12px 14px 14px;background:#0d1b4c;color:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(8,14,40,.45);touch-action:none;user-select:none;-webkit-user-select:none;--cl-h:clamp(44px,5.9vh,64px)}
 .clavier .cl-ecran{display:flex;align-items:center;gap:14px;height:calc(var(--cl-h) - 4px);padding:0 8px 0 18px;margin-bottom:10px;background:#fff;color:#111;border-radius:14px}
 .clavier .cl-ecran small{flex:none;max-width:32%;font-size:.9rem;font-weight:600;color:#5f5b55;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clavier .cl-texte{position:relative;flex:1;min-width:0;overflow:hidden;white-space:pre;font-size:1.55rem;font-weight:600;line-height:1.3}
@@ -2837,7 +2837,10 @@ const commitOnChange = el => el.type === 'checkbox' || el.type === 'radio' || el
 document.addEventListener('input', e => {
   const el = e.target.closest('[data-on]'); if (!el) return; const fn = Inputs[el.dataset.on]; if (!fn) return;
   if (commitOnChange(el)) return;
-  clearTimeout(_inputTimer); _inputTimer = setTimeout(() => fn(el), el.dataset.on.includes('search') ? 120 : 0);
+  /* une recherche attend la fin de la frappe : 120 ms au clavier, 350 ms au clavier à l'écran (au doigt on tape moins vite, et chaque
+     redessin de la liste au milieu d'un mot faisait sauter l'affichage sous le doigt) */
+  const attente = el.dataset.on.includes('search') ? (Clavier.cible === el ? 350 : 120) : 0;
+  clearTimeout(_inputTimer); _inputTimer = setTimeout(() => fn(el.isConnected ? el : ((el.id && document.getElementById(el.id)) || el)), attente);
 });
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-on]'); if (!el) return; const fn = Inputs[el.dataset.on]; if (!fn) return;
@@ -4175,7 +4178,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '99ca615c3c';
+const APP_VERSION = '6a036316da';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4781,7 +4784,7 @@ document.addEventListener('click', () => { if (Tactile.attente.length) Tactile.v
    Sur le poste, toucher une case de poids, de prix ou de température ouvre un grand pavé : pas de clavier à sortir,
    utilisable avec des gants. « OK » valide et passe à la case suivante. */
 const Pave = {
-  el: null, cible: null, tampon: '', neuf: true, id: '',
+  el: null, cible: null, tampon: '', neuf: true, id: '', _ok: null, _okT: 0,
   actif() {
     const r = LS.get('pave', null); if (r === false) return false;
     if (document.body.classList.contains('poste')) return r === true || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer:coarse)').matches;
@@ -4797,8 +4800,11 @@ const Pave = {
       const d = document.createElement('div'); d.className = 'pave'; d.id = 'pave';
       d.innerHTML = `<div class="ecran"><small id="pave-lib"></small><b id="pave-val"></b></div><div class="touches">${['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', 'retour'].map(k => `<button type="button" data-k="${k}" ${k === 'retour' ? 'class="outil" aria-label="Effacer le dernier chiffre"' : ''}>${k === 'retour' ? '⌫' : k}</button>`).join('')}<button type="button" class="outil" data-k="signe" aria-label="Plus ou moins">+ / −</button><button type="button" class="ok" data-k="ok">OK</button></div>`;
       /* « OK » range le pavé : il agit au relâcher (click), sinon la fin de l'appui tomberait sur ce qui est derrière */
-      d.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('[data-k]'); if (b && b.dataset.k !== 'ok') this.touche(b.dataset.k); });
-      d.addEventListener('click', e => { if (e.target.closest('[data-k="ok"]')) this.touche('ok'); });
+      d.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k === 'ok') { clearTimeout(this._okT); this._ok = e.pointerId; } else this.touche(b.dataset.k); });
+      d.addEventListener('click', e => { if (e.target.closest('[data-k="ok"]')) { clearTimeout(this._okT); this._ok = null; this.touche('ok'); } });
+      /* filet : si l'écran n'envoie pas de « click » après le relâcher, OK agit quand même ; relâcher ailleurs annule */
+      d.addEventListener('pointerup', e => { if (this._ok == null || e.pointerId !== this._ok) return; const sous = document.elementFromPoint(e.clientX, e.clientY); if (!sous || !sous.closest || !sous.closest('.pave [data-k="ok"]')) { this._ok = null; return; } clearTimeout(this._okT); this._okT = setTimeout(() => { if (this._ok != null) { this._ok = null; this.touche('ok'); } }, 320); });
+      d.addEventListener('pointercancel', e => { if (e.pointerId === this._ok) this._ok = null; });
       document.body.appendChild(d); this.el = d;
     }
     document.body.classList.add('pave-ouvert');   // une fenêtre ouverte se décale pour ne pas passer sous le pavé
@@ -4830,7 +4836,7 @@ const Pave = {
     this.cible = null; this.id = '';
     setTimeout(() => { const suivant = i >= 0 ? liste()[i + 1] : null; if (suivant && document.body.contains(zone)) Tactile.passer(suivant); else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); this.fermer(); } }, 90);
   },
-  fermer() { if (this.el) { this.el.remove(); this.el = null; } this.cible = null; this.id = ''; document.body.classList.remove('pave-ouvert'); }
+  fermer() { clearTimeout(this._okT); this._ok = null; if (this.el) { this.el.remove(); this.el = null; } this.cible = null; this.id = ''; document.body.classList.remove('pave-ouvert'); }
 };
 /* si on tape aussi au clavier, le pavé suit ce qui est dans la case */
 document.addEventListener('input', e => { if (e.isTrusted && e.target === Pave.cible) { Pave.tampon = String(e.target.value || '').replace('.', ','); Pave.neuf = false; Pave.aff(); } });
@@ -4846,7 +4852,7 @@ document.addEventListener('focusout', e => { if (e.target === Pave.cible) setTim
    à brancher. Ce qu'on tape se lit aussi juste au-dessus des touches. « OK » valide et passe à la case suivante,
    la flèche range le clavier. Les cases de chiffres gardent le pavé numérique. */
 const Clavier = {
-  el: null, cible: null, id: '', maj: 0, page: 'abc', _majT: 0, _rep: 0, _veille: 0,   // maj : 0 minuscules, 1 une seule majuscule, 2 majuscules verrouillées
+  el: null, cible: null, id: '', maj: 0, page: 'abc', _majT: 0, _rep: 0, _veille: 0, _att: null, _attT: 0,   // maj : 0 minuscules, 1 une seule majuscule, 2 majuscules verrouillées
   RANGS: { abc: ['1234567890', 'azertyuiopéè', 'qsdfghjklmàç', "wxcvbn'-ùê"], sym: ['1234567890', '@.,;:!?\'"()/', '-_+=*%€&#°<>', 'âêîôûëïüœæ'] },
   ICONES: {
     retour: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="m12.5 9.5 5 5m0-5-5 5"/></svg>',
@@ -4905,12 +4911,24 @@ const Clavier = {
       d.addEventListener('pointerdown', e => {
         e.preventDefault(); if (e.button > 0) return;   // la case garde le curseur
         const b = e.target.closest('[data-k]'); if (!b) return;
-        b.classList.add('appui'); setTimeout(() => b.classList.remove('appui'), 150);
-        const k = b.dataset.k; if (k === 'ok' || k === 'ranger' || k === 'prop') return;   // ces touches peuvent ranger le clavier : elles agissent au relâcher (click), sinon la fin de l'appui tomberait sur ce qui est derrière
+        const pid = e.pointerId, t0 = performance.now(); b.classList.add('appui');
+        const lever = ev => { if (ev && ev.pointerId !== pid) return; clearTimeout(filet); d.removeEventListener('pointerup', lever); d.removeEventListener('pointercancel', lever); document.removeEventListener('pointerup', lever, true); setTimeout(() => b.classList.remove('appui'), Math.max(0, 130 - (performance.now() - t0))); };
+        d.addEventListener('pointerup', lever); d.addEventListener('pointercancel', lever); document.addEventListener('pointerup', lever, true); const filet = setTimeout(() => lever(null), 6000);   // éclairée tant que le doigt est posé (au moins 130 ms)
+        const k = b.dataset.k; if (k === 'ok' || k === 'ranger' || k === 'prop') { clearTimeout(this._attT); this._att = { k, c: b.dataset.c, pid }; return; }   // ces touches peuvent ranger le clavier : elles agissent au relâcher (click), sinon la fin de l'appui tomberait sur ce qui est derrière
         this.touche(k, b.dataset.c);
         if (k === 'retour') { this.stop(); this._rep = setTimeout(() => { this._rep = setInterval(() => { if (!this.touche('retour')) this.stop(); }, 60); }, 420); }   // doigt maintenu : on continue d'effacer
       });
-      d.addEventListener('click', e => { const b = e.target.closest('[data-k="ok"],[data-k="ranger"],[data-k="prop"]'); if (!b) return; if (b.dataset.k === 'prop') this.proposer(b.dataset.c); else this.touche(b.dataset.k); });
+      const agir = (k, c) => { if (k === 'prop') this.proposer(c); else this.touche(k); };
+      d.addEventListener('click', e => { const b = e.target.closest('[data-k="ok"],[data-k="ranger"],[data-k="prop"]'); if (!b) return; clearTimeout(this._attT); this._att = null; agir(b.dataset.k, b.dataset.c); });
+      /* filet : si l'écran n'envoie pas de « click » après le relâcher, la touche agit quand même (un tiers de seconde plus tard).
+         Relâcher le doigt ailleurs que sur la touche annule. */
+      d.addEventListener('pointerup', e => {
+        const a = this._att; if (!a || e.pointerId !== a.pid) return;
+        const sous = document.elementFromPoint(e.clientX, e.clientY); const b = sous && sous.closest ? sous.closest('[data-k]') : null;
+        if (!b || !d.contains(b) || b.dataset.k !== a.k || (a.k === 'prop' && b.dataset.c !== a.c)) { this._att = null; return; }
+        clearTimeout(this._attT); this._attT = setTimeout(() => { if (this._att === a) { this._att = null; agir(a.k, a.c); } }, 320);
+      });
+      d.addEventListener('pointercancel', e => { if (this._att && e.pointerId === this._att.pid) this._att = null; });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => d.addEventListener(ev, () => this.stop()));
       d.addEventListener('contextmenu', e => e.preventDefault());   // un appui long ne sort pas de menu
       document.body.appendChild(d); this.el = d;
@@ -4918,6 +4936,9 @@ const Clavier = {
     }
     if (!meme) { if (!suiteDeSaisie) { this.page = 'abc'; this.maj = 0; this.autoMaj(); } this.dessiner(); }
     this.aff(); this.placer();
+    /* quand la page se redessine, la nouvelle case reçoit le curseur avant qu'il soit remis à sa place : l'aperçu est refait
+       juste après, avant l'affichage (sinon le curseur sautait au début de l'aperçu le temps d'une image, à chaque lettre) */
+    Promise.resolve().then(() => { if (this.el && this.cible === el) this.aff(); });
   },
   /* la page laisse la place du clavier, et la case touchée reste visible au-dessus de lui */
   placer() {
@@ -4932,6 +4953,7 @@ const Clavier = {
     const t = c => { c = haut(c); return `<button type="button" data-k="c" data-c="${esc(c)}">${esc(c)}</button>`; };
     const rang = s => Array.from(s).map(t).join('');
     const email = this.courriel(el), multi = el.tagName === 'TEXTAREA';
+    const etat = [this.page, this.maj, email, multi].join('|'); if (z.dataset.etat === etat && z.firstChild) return; z.dataset.etat = etat;   // mêmes touches : on n'y touche pas (un doigt est peut-être posé dessus)
     const espace = 24 - 3 - (email ? 2 : 0) - 2 - 2 - (multi ? 3 : 0) - 3 - 5;
     z.innerHTML = rang(R[0]) + `<button type="button" class="outil" style="--l:4" data-k="retour" aria-label="Effacer">${this.ICONES.retour}</button>`
       + rang(R[1]) + rang(R[2])
@@ -5004,7 +5026,7 @@ const Clavier = {
     setTimeout(() => { const suivant = !recherche && i >= 0 ? liste()[i + 1] : null; if (suivant && document.body.contains(suivant)) Tactile.passer(suivant); else this.fermer(true); }, 60);
   },
   fermer(flou) {
-    this.stop(); clearInterval(this._veille); this._veille = 0;
+    this.stop(); clearInterval(this._veille); this._veille = 0; clearTimeout(this._attT); this._att = null;
     const el = this.cible; if (el) this.rendre(el);
     if (this.el) { this.el.remove(); this.el = null; }
     this.cible = null; this.id = ''; this.maj = 0; this.page = 'abc';
