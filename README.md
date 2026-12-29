@@ -79,3 +79,11 @@ Vérification : frappe à vitesse humaine et très rapide sur un catalogue de 37
 - Un relevé `auto` ne compte comme fait que si tous les équipements actifs ont leur valeur (`releveFait`) ; sinon il reste « à compléter ».
 - « Fiche de relevés » (ancien Historique) : un mois par écran, une ligne par jour, matin et soir pour chaque équipement, hors plage en rouge gras ; un équipement retiré reste sur la fiche des mois où il a des relevés. Toucher un jour ouvre le détail (matin, soir, mini et maxi mesurés par les sondes, courbes de la journée ; un jour passé est lu à la demande dans `sondesj`). « Imprimer la fiche » sort le mois affiché sur une page A4 en largeur.
 - « Faire la liste d'après mes sondes » (onglet En direct) : crée et relie un équipement par sonde sans équipement et retire de la liste (sans effacer leurs relevés) les équipements sans sonde, après confirmation.
+
+Corrections du 29 décembre 2026 (après-midi), cases de chiffres sur l'écran tactile :
+
+- **Fenêtre basse.** Le pavé et le clavier à l'écran ne sortaient pas du tout quand la fenêtre faisait moins de 560 px de haut (écran réglé à 150 %, fenêtre non agrandie : environ 1280 × 559). Seuils ramenés à 760 × 420, avec un clavier plus plat dans les fenêtres basses.
+- **Case qui a déjà le curseur.** Retoucher une case de chiffres qui avait déjà le curseur ne rouvrait pas le pavé (seul le clavier de texte le faisait). C'est corrigé, avec un filet pour les écrans qui n'envoient pas de « click ».
+- **Petites flèches.** Les flèches des cases de chiffres sont retirées partout : au doigt elles faisaient avancer la valeur centime par centime.
+- **Dates et heures.** Au doigt, toucher la case n'importe où ouvre le calendrier.
+- **Accueil « Ma journée ».** La ligne d'une salle hors plage affiche la température à gauche (le mot « Maintenant » débordait sur le titre).

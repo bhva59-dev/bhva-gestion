@@ -557,6 +557,9 @@ textarea.input{min-height:90px}
 .temp-list{display:flex;flex-direction:column;gap:8px}
 .temp-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--surface);flex-wrap:wrap}
 .temp-row.ok{border-color:#9bd4a8;background:#f2fbf4}.temp-row.out{border-color:#e0616f;background:#fff1f2}
+/* cases de chiffres : pas de petites flèches (au doigt elles avançaient centime par centime) ; on tape au pavé ou au clavier */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
 /* sondes en direct + courbes */
 .sondes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .sonde{border:2px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -706,7 +709,7 @@ body.poste .stats.kpi .v{font-size:2rem}
 .tache.urgent{border-left-color:var(--crit)}
 .tache.bientot{border-left-color:#f3c200}
 .tache.info{border-left-color:var(--accent)}
-.tache .quand{font-family:var(--font-display);font-size:1.9rem;line-height:1;text-align:center;font-variant-numeric:tabular-nums;padding-left:10px}
+.tache .quand{font-family:var(--font-display);font-size:1.9rem;line-height:1;text-align:center;font-variant-numeric:tabular-nums;padding-left:10px;min-width:0;overflow:hidden;white-space:nowrap}.tache .quand small{white-space:normal}
 .tache .quand small{display:block;font-family:var(--font-ui);font-size:.74rem;font-weight:600;color:var(--fg-2);margin-top:5px;line-height:1.1}
 .tache.urgent .quand{color:var(--crit)}
 .tache .quoi{min-width:0}
@@ -924,6 +927,9 @@ html.sans-anim .pave{animation:none}
 @keyframes clavier-entre{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes cl-curseur{50%{opacity:0}}
 .clavier{animation:clavier-entre var(--t-base) var(--e-entree) both}
+/* clavier à l'écran dans une fenêtre basse (écran réglé à 150 %, fenêtre non agrandie) : touches plus plates pour laisser voir la case */
+@media (max-height:600px){.clavier{--cl-h:38px;padding:8px 10px 10px;bottom:6px;border-radius:16px}.clavier .cl-ecran{margin-bottom:6px}.clavier .cl-touches{gap:5px}.clavier button{font-size:1.25rem;border-radius:9px}.clavier .cl-texte{font-size:1.2rem}.clavier .cl-prop{margin-bottom:5px}}
+@media (max-height:500px){.clavier{--cl-h:32px}}
 html.sans-anim .clavier,html.sans-anim .clavier .cl-texte i{animation:none}
 @media (prefers-reduced-motion:reduce){.clavier,.clavier .cl-texte i{animation:none}}
 /* températures : deux colonnes d'équipements au lieu d'une longue liste */
@@ -4432,7 +4438,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'd8c7c733a9';
+const APP_VERSION = '9a3f3e4821';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4916,7 +4922,7 @@ function accueilPoste() {
   const t = todayStr(); const H = Number(nowTime().slice(0, 2)); const b = navBadges(); const taches = [];
   const pl = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   /* 0. une salle hors de sa plage (sondes) : avant tout le reste */
-  Sondes.horsPlage().forEach(l => { const e = Sondes.equip(l); taches.push({ cle: 'sonde-' + l.sn, cls: 'urgent', quand: 'Maintenant', sous: 'hors plage', titre: `${e.nom} : ${fmtTemp(l.temp)}`, detail: `${plageTxt(e).replace('attendu', 'Attendu')}${l.hors ? ' · hors plage depuis ' + heureDe(l.hors) : ''}`, action: `<a class="btn btn-primary" href="#temperatures">Voir les températures</a>` }); });
+  Sondes.horsPlage().forEach(l => { const e = Sondes.equip(l); taches.push({ cle: 'sonde-' + l.sn, cls: 'urgent', quand: degTxt(l.temp) + '°', sous: 'hors plage', titre: `${e.nom} hors plage`, detail: `${fmtTemp(l.temp)} mesurés · ${plageTxt(e)}${l.hors ? ' · depuis ' + heureDe(l.hors) : ''}`, action: `<a class="btn btn-primary" href="#temperatures">Voir les températures</a>` }); });
   /* 1. relevés de températures */
   const nbEq = equipList().length;
   [['matin', 6, 11], ['soir', 14, 19]].forEach(([m, debut, tard]) => {
@@ -5013,7 +5019,7 @@ const Tactile = {
   visible(x) { return x.offsetParent !== null && (typeof x.checkVisibility !== 'function' || x.checkVisibility()); },   // pas dans un bloc replié
   mobile: isIOS() || /Android/i.test(navigator.userAgent),
   recent() { return this.suite || performance.now() - this.t < 1500; },
-  pc() { return !this.mobile && window.innerWidth >= 1000 && window.innerHeight >= 560; },
+  pc() { return !this.mobile && window.innerWidth >= 760 && window.innerHeight >= 420; },   // une fenêtre non agrandie sur un écran réglé à 150 % ne fait que 1280 × 560 environ
   /* donne le curseur à une case comme si on venait de la toucher (touche OK : case suivante) */
   passer(el) { this.suite = true; try { el.focus(); } catch (e) { } this.suite = false; },
   /* Ouvrir ou ranger le pavé ou le clavier déplace la fenêtre. Si ça arrive au milieu d'un appui, le bouton touché glisse
@@ -5094,6 +5100,12 @@ const Pave = {
   },
   fermer() { clearTimeout(this._okT); this._ok = null; if (this.el) { this.el.remove(); this.el = null; } this.cible = null; this.id = ''; document.body.classList.remove('pave-ouvert'); }
 };
+/* la case avait déjà le curseur (pavé rangé, ou curseur posé par l'appli) : la toucher rouvre le pavé */
+Pave.surAppui = function (el) { if (!el || !this.concerne(el) || this.cible === el || !document.body.contains(el) || !this.actif()) return; if (document.activeElement !== el) Tactile.passer(el); if (this.cible !== el) this.ouvrir(el); };
+document.addEventListener('click', e => Pave.surAppui(e.target));
+document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; const el = e.target; if (Pave.concerne(el)) setTimeout(() => Pave.surAppui(el), 380); });   // filet : écran qui n'envoie pas de « click »
+/* dates et heures : au doigt, toucher la case n'importe où ouvre le calendrier (sans clavier, on ne peut pas taper les chiffres) */
+document.addEventListener('click', e => { const el = e.target; if (!el || !el.matches || !el.matches('input[type=date],input[type=time],input[type=month],input[type=datetime-local]') || el.readOnly || el.disabled || !Tactile.pc() || !Tactile.recent() || typeof el.showPicker !== 'function') return; if (e.offsetX > el.clientWidth - 38) return; try { el.showPicker(); } catch (err) { } });
 /* si on tape aussi au clavier, le pavé suit ce qui est dans la case */
 document.addEventListener('input', e => { if (e.isTrusted && e.target === Pave.cible) { Pave.tampon = String(e.target.value || '').replace('.', ','); Pave.neuf = false; Pave.aff(); } });
 document.addEventListener('focusin', e => {
