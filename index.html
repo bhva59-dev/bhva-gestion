@@ -1036,6 +1036,23 @@ body.poste .nav a{flex:0 1 80px;max-height:none}
 body.poste .nav a:first-child{margin-bottom:8px}
 body.poste .nav a:first-child::after{content:"";position:absolute;left:14px;right:14px;bottom:-5px;height:1px;background:rgba(255,255,255,.16)}
 body.poste .nav a:last-child{margin-top:auto}
+/* flèche déroulante d'une rubrique, et sa sous-rubrique */
+.avec-sous{position:relative;display:flex;flex:none}
+.avec-sous a{flex:1}
+.fleche{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fleche svg{width:20px;height:20px;transition:transform var(--t-base) var(--e-std)}
+.fleche.ouverte svg{transform:rotate(180deg)}
+.nav .fleche.sur-active{color:var(--accent)}
+.rubriques .sous{background:rgba(255,255,255,.1)}
+body.poste .avec-sous{flex:0 1 80px;min-height:0}
+body.poste .nav .avec-sous a{flex:1;height:100%;margin:0}
+body.poste .nav .avec-sous a::after{content:none}
+body.poste .avec-sous .fleche:hover{background:rgba(255,255,255,.18)}
+body.poste .avec-sous .fleche.sur-active:hover{background:rgba(0,0,0,.08)}
+body.poste .nav a.sous{flex:none;height:44px;margin:2px 0 4px}
+body.poste .nav a.sous:not(.active){background:rgba(255,255,255,.09)}
+body.poste .nav a.sous svg{display:none}
+@media (max-height:860px){body.poste .nav a{gap:2px;padding:2px 4px}body.poste .nav a svg{width:21px;height:21px}body.poste .fleche{place-items:start center;padding-top:5px}body.poste .fleche svg{width:16px;height:16px}body.poste .avec-sous .fleche:hover{background:none}}
 /* quand le pavé tactile s'ouvre, la page se pousse pour lui laisser la place : il ne cache jamais la case qu'on remplit */
 body.poste .page{transition:padding-right var(--t-base) var(--e-std)}
 body.poste.pave-ouvert .page{padding-right:430px}
@@ -1456,12 +1473,12 @@ const I = {
 const ROUTES = [
   { id: 'accueil', label: 'Ma journée', icon: 'home' },
   { id: 'prix', label: 'Affichage des prix', icon: 'tag' },
-  { id: 'evolution', label: 'Évolution des prix', icon: 'chart' },
+  { id: 'evolution', label: 'Évolution des prix', icon: 'chart', sous: 'prix' },
+  { id: 'sms', label: 'SMS clients', icon: 'sms' },
   { id: 'temperatures', label: 'Températures', icon: 'thermo' },
   { id: 'trace', label: 'Traçabilité', icon: 'shield' },
   { id: 'dlc', label: 'Calendrier DLC', icon: 'clock' },
   { id: 'commandes', label: 'Commandes', icon: 'bag' },
-  { id: 'sms', label: 'SMS clients', icon: 'sms' },
   { id: 'factures', label: 'Factures & BL', icon: 'receipt' },
   { id: 'stocks', label: 'Stocks', icon: 'boxes' },
   { id: 'ventes', label: 'Ventes & marges', icon: 'chart' },
@@ -1490,10 +1507,19 @@ async function sendPush(title, message, opts = {}) {
   } catch (e) { return false; }
 }
 
-function renderNav() {
+/* une rubrique avec « sous: 'prix' » se range sous sa rubrique mère, derrière une flèche déroulante */
+function lienRubriques(L, pastille) {
   const r = currentRoute();
+  return L.filter(x => !x.sous).map(x => {
+    const E = L.filter(y => y.sous === x.id), ici = E.some(y => y.id === r), ouvert = E.length > 0 && (UI.sous == null ? ici : UI.sous === x.id);
+    const lien = (y, c) => `<a href="#${y.id}" class="${c}${y.id === r || (y === x && ici && !ouvert) ? ' active' : ''}">${I[y.icon] || I.list}<span>${esc(y.label)}</span>${pastille(y.id)}</a>`;
+    if (!E.length) return lien(x, '');
+    return `<div class="avec-sous">${lien(x, '')}<button type="button" class="fleche${ouvert ? ' ouverte' : ''}${x.id === r || (ici && !ouvert) ? ' sur-active' : ''}" data-act="sousmenu" data-id="${x.id}" aria-expanded="${ouvert}" aria-label="${esc(E.map(y => y.label).join(', '))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>${ouvert ? E.map(y => lien(y, 'sous')).join('') : ''}`;
+  }).join('');
+}
+function renderNav() {
   const badges = navBadges();
-  $('#nav').innerHTML = ROUTES.map(x => `<a href="#${x.id}" class="${x.id === r ? 'active' : ''}">${I[x.icon]}<span>${x.label}</span>${badges[x.id] ? `<span class="badge num">${badges[x.id]}</span>` : ''}</a>`).join('');
+  $('#nav').innerHTML = lienRubriques(ROUTES, id => badges[id] ? `<span class="badge num">${badges[id]}</span>` : '');
   const a = $('#nav a.active'); if (a && a.scrollIntoView) { try { a.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { } }
 }
 function renderBell() { const b = $('#bell'); if (!b) return; const n = unreadNotifs().length; b.innerHTML = `${I.bell}${n ? `<span class="bell-n num">${n}</span>` : ''}`; b.classList.toggle('has', n > 0); }
@@ -3129,6 +3155,7 @@ const Actions = {
   smsset: el => { Sms.etat()[el.dataset.k] = el.dataset.v; Sms.garder(); render(); },
   smsmodele: async el => { const m = Sms.MODELES[+el.dataset.i], o = Sms.etat(); if (o.texte.trim() && !Sms.MODELES.some(x => x[2] === o.texte) && !await confirmDialog('Remplacer le texte déjà écrit ?', { ok: 'Remplacer' })) return; o.texte = m[2]; o.nature = m[1]; if (!o.titre || Sms.MODELES.some(x => x[0] === o.titre)) o.titre = m[0]; Sms.garder(); render(); },
   smsclient: el => { const o = Sms.etat(), n = el.dataset.tel, i = o.nums.indexOf(n); if (i >= 0) o.nums.splice(i, 1); else { o.nums.push(n); Sms.q = ''; } o.accord = false; Sms.garder(); render(); },
+  sousmenu: el => { const id = el.dataset.id, ouvert = el.getAttribute('aria-expanded') === 'true', zone = el.closest('.rubriques') ? '.rubriques' : '#nav'; UI.sous = ouvert ? '' : id; render(); renderNav(); const f = $(`${zone} .fleche[data-id="${id}"]`); if (f) f.focus({ preventScroll: true }); },
   smsnouveau: async () => { if (Sms.etat().texte.trim() && !await confirmDialog('Effacer le SMS en cours ?', { ok: 'Effacer' })) return; Sms.raz(); },
   smsgarder: async () => { const o = Sms.etat(); if (!o.texte.trim() && !o.titre.trim()) { toast('Écris d\'abord le message.'); return; } try { o.id = await Sms.enregistrer('brouillon'); Sms.garder(); toast('Brouillon enregistré', 'ok'); render(); } catch (e) { toast('Brouillon non enregistré : ' + e.message, 'err', 6000); } },
   smscopier: async () => { try { await navigator.clipboard.writeText(Sms.propre(Sms.etat().texte)); } catch (e) { toast('Copie refusée : sélectionne le texte à la main', 'err', 6000); return; } toast('Texte copié : colle-le dans Hexagonia', 'ok', 5000); window.open(Sms.URL, '_blank', 'noopener'); },
@@ -4847,7 +4874,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '8a16212007';
+const APP_VERSION = '076481ab87';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -5476,7 +5503,7 @@ const Accueil = {
         <div class="liste">${taches.length ? taches.map(x => `<div class="afaire ${x.cls}" data-vt="t-${esc(x.cle)}"><div><strong>${esc(x.titre)}</strong><span>${esc(x.detail)}</span></div>${x.action}</div>`).join('') : `<p class="rien"><strong>Tout est à jour.</strong> Aucune date limite, aucun paiement, aucun stock bas.</p>`}</div>
         <div class="gestes"><button data-act="newreception">${I.download}<span>Recevoir une livraison</span></button><button data-act="newfab">${I.cleaver}<span>Fabriquer un lot</span></button><a href="#prix">${I.tag}<span>Imprimer des prix</span></a><button data-act="newfact" data-type="facture">${I.camera}<span>Joindre une facture</span></button></div>
         <div class="sommes">${chiffre('ventes', euros(ca7), 'Ventes, 7 jours')}${chiffre('stocks', euros(valStock), 'Stock')}${chiffre('factures', euros(du), 'À payer')}</div></section>
-      ${frise ? this.frise() : ''}</div>${Poste.actif ? '' : `<nav class="rubriques" aria-label="Rubriques">${ROUTES.filter(r => r.id !== 'accueil').concat({ id: 'gestion', label: 'Prix BHVA', icon: 'tag' }).map(r => `<a href="#${r.id}">${I[r.icon] || I.list}<span>${esc(r.label)}</span>${b[r.id] ? `<em>${b[r.id]}</em>` : ''}</a>`).join('')}</nav>`}`;
+      ${frise ? this.frise() : ''}</div>${Poste.actif ? '' : `<nav class="rubriques" aria-label="Rubriques">${lienRubriques(ROUTES.filter(r => r.id !== 'accueil').concat({ id: 'gestion', label: 'Prix BHVA', icon: 'tag' }), id => b[id] ? `<em>${b[id]}</em>` : '')}</nav>`}`;
   },
   /* la frise : les commandes du jour à leur heure ; dessous, ce qui s'est passé. Peu de commandes : de grandes cartes avec le bouton.
      Beaucoup : des pastilles sur quatre lignes. Encore plus : celles qui ne tiennent pas sont comptées ensemble. */
