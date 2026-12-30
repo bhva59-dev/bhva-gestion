@@ -40,6 +40,7 @@ async function piloterHexagonia(sms, { code = '', essai = false, depart = async 
   }
   await attendre(() => cibles() === voulu, 'nombre de clients'); const nb = cibles(), credit = solde();
   if (nb > credit && !essai) stop(`Il faut ${nb} SMS et il t'en reste ${credit}. Rachète des SMS dans Hexagonia, puis recommence. Rien n'est parti.`, { nb, solde: credit });
+  if (essai) { lignes().filter(r => r !== tous()).map(coche).filter(c => c && c.dataset.state === 'checked').length === lignes().length - 1 ? coche(tous()).click() : lignes().map(coche).filter(c => c && c.dataset.state === 'checked').forEach(c => c.click()); await attendre(() => cibles() === 0, 'clients décochés'); }   // le brouillon laissé par un essai ne vise personne
   (await attendre(() => actif('Tester mon SMS'), 'étape 3')).click();
   // 4. SMS de test : facultatif, on passe
   (await attendre(() => actif('Paramétrer l\'envoi'), 'étape 4')).click();
