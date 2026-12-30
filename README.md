@@ -131,3 +131,5 @@ L'API publique d'Hexagonia n'envoie pas de SMS : l'envoi passe par l'extension C
 - **Horaires d'Hexagonia** : du lundi au samedi, de 8 h à 20 h, hors jours fériés. Un SMS programmé attend dans l'appli : le PC doit être allumé à l'heure prévue (une heure de retard au plus, sinon `echec`).
 - `reglages/sms-pc` : dernier signe de vie du PC (`vu`) et solde de SMS (`solde`).
 - `pilote.js` dépend de l'écran d'Hexagonia relevé le 30 déc. 2026. « Faire un essai sans envoyer » le vérifie et laisse un brouillon dans Hexagonia.
+
+**Menu** : une rubrique de `ROUTES` avec `sous: 'prix'` se range sous sa rubrique mère, derrière une flèche (`lienRubriques`), sur PC comme sur la page d'accueil des tablettes et téléphones. Après une modification de `extension-sms/`, augmenter `version` dans son `manifest.json` et refaire le zip : l'extension du PC ne se met pas à jour toute seule.
