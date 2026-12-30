@@ -118,3 +118,11 @@ Affichage des prix a deux onglets : « Affiches et étiquettes » (HP et Brother
 - **Étapes guidées** : installation la première fois (pilote **avant** le câble USB, consigne du manuel), puis allumer, ruban, cartes, imprimer, récupérer. Réglages gardés par appareil (`evolis`, `evolis:choix` en stockage local).
 - **Secours** : « Liste des prix pour le logiciel Evolis » enregistre un CSV (noms de colonnes en première ligne, prix sans €) à importer dans Edikio Price Tag (Fichier, Importer des données).
 
+
+### SMS clients (30 déc. 2026)
+
+Rubrique « SMS clients » (objet `Sms`, collection `sms`, styles `.sms-*`) : message de 145 caractères sans emoji, clients (tout le fichier Hexagonia, ou choix parmi les mobiles des commandes), départ immédiat ou programmé, brouillons et suivi.
+
+- **L'envoi n'est pas encore branché** : `Sms.lie` est à `false`, le bouton « Envoyer » est coupé. L'API publique d'Hexagonia (docs.hexagonia.fr) ne propose pas l'envoi de SMS. En attendant : « Copier le texte et ouvrir Hexagonia ».
+- La future liaison lira les fiches `statut: 'a_envoyer'`, puis écrira `en_cours`, `envoye` ou `echec` (avec `erreur`). Elle doit réserver la fiche avant d'envoyer, pour ne jamais envoyer deux fois.
+- Une promo ne part que du lundi au samedi, de 8 h à 20 h 30, hors jours fériés, et demande l'accord des clients choisis à la main.

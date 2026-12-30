@@ -1066,6 +1066,19 @@ body.poste .tringle-col{contain:layout}
 body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) .btn-sm{min-height:44px;min-width:44px}
 body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) .chip{min-height:44px}
 body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) :is(.input,select,textarea){min-height:44px}
+/* SMS clients */
+.sms-page{display:grid;gap:16px;align-items:start}
+.page>.notice:has(+.sms-page){margin-bottom:16px}
+@media(min-width:900px){.sms-page{grid-template-columns:minmax(0,3fr) minmax(300px,2fr)}}
+.sms-page .stack{min-width:0}
+.sms-modeles,.sms-choisis{display:flex;flex-wrap:wrap;gap:8px}
+.sms-compte{align-self:flex-end;color:var(--fg-2)}
+.sms-compte.trop{color:var(--crit);font-weight:700}
+.sms-clients{display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto}
+.sms-clients .check{min-height:44px}
+.sms-bulle{background:var(--accent-soft);border-radius:16px 16px 16px 4px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sms-manque{margin:0;padding-left:20px;color:var(--fg-2)}
+.sms-manque:empty{display:none}
 body[data-route="stocks"] input[data-on="stmin"]{min-height:44px!important}
 body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) .check{min-height:44px}
 body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) input[type="checkbox"]{width:24px;height:24px;flex:none}
@@ -1256,7 +1269,7 @@ const LS = {
 };
 
 /* ===================== store (db capability, or local file) ===================== */
-const COLLS = ['produits', 'reglages', 'receptions', 'fabrications', 'journal', 'commandes', 'dlc', 'factures', 'stock', 'mouvements', 'recettes', 'notifications', 'equipements', 'temperatures', 'vocaux', 'liaisons', 'ventes'];
+const COLLS = ['produits', 'reglages', 'receptions', 'fabrications', 'journal', 'commandes', 'dlc', 'factures', 'stock', 'mouvements', 'recettes', 'notifications', 'equipements', 'temperatures', 'vocaux', 'liaisons', 'ventes', 'sms'];
 const Store = {
   mode: 'local', db: null, cache: {}, ready: false, _subs: new Set(), _raf: 0, _unsubs: [], errors: 0,
   fb: null, uid: '', attente: 0, _lent: false, _tl: 0, serveur: {},
@@ -1417,6 +1430,7 @@ const I = {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.5A8 8 0 1 1 21 12z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
   receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   boxes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
@@ -1448,6 +1462,7 @@ const ROUTES = [
   { id: 'trace', label: 'Traçabilité', icon: 'shield' },
   { id: 'dlc', label: 'Calendrier DLC', icon: 'clock' },
   { id: 'commandes', label: 'Commandes', icon: 'bag' },
+  { id: 'sms', label: 'SMS clients', icon: 'sms' },
   { id: 'factures', label: 'Factures & BL', icon: 'receipt' },
   { id: 'stocks', label: 'Stocks', icon: 'boxes' },
   { id: 'ventes', label: 'Ventes & marges', icon: 'chart' },
@@ -2494,6 +2509,108 @@ async function printOrdersSheet(btn) {
   busy(btn, false);
 }
 
+/* ===================== SMS clients (envoi réel par Hexagonia) =====================
+   L'appli prépare le SMS et le dépose dans la collection « sms » ; l'envoi lui-même est fait par une liaison Hexagonia
+   (accès officiel ou PC de la boutique), pas encore branchée : tant que Sms.lie est faux, rien ne peut partir d'ici. */
+const Sms = {
+  lie: false, MAX: 145, URL: 'https://admin.hexagonia.fr/customer-campaign/my-campaigns',
+  o: null, q: '',
+  vide() { return { id: '', titre: '', texte: '', nature: 'promo', cible: 'tous', nums: [], quand: 'now', date: todayStr(), heure: '10:00', accord: false }; },
+  etat() { if (!this.o) this.o = Object.assign(this.vide(), LS.get('sms:brouillon', {})); return this.o; },
+  garder() { LS.set('sms:brouillon', this.o); },
+  MODELES: [['Promo du week-end', 'promo', 'Boucherie El Fen : ce week-end, (produit) à (prix) le kilo. Dans la limite du stock. A bientôt !'],
+    ['Nouveauté', 'promo', 'Boucherie El Fen : nouveau en boutique, (produit). Venez goûter !'],
+    ['Commande prête', 'info', 'Boucherie El Fen : votre commande est prête, vous pouvez passer la retirer.'],
+    ['Fermeture', 'info', 'Boucherie El Fen : la boutique sera fermée le (date). Réouverture le (date).']],
+  /* 06 12 34 56 78, +33 6…, 0033 6… → +33612345678 ; vide si ce n'est pas un mobile français */
+  numero(x) { const c = String(x || '').replace(/[^\d+]/g, '').replace(/^(?:\+33|0033)0?/, '0'); return /^0[67]\d{8}$/.test(c) ? '+33' + c.slice(1) : ''; },
+  joli(n) { return String(n).replace(/^\+33(\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '0$1 $2 $3 $4 $5'); },
+  clients() { const m = new Map(); Store.all('commandes').slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(c => { const n = this.numero(c.tel); if (n && !m.has(n)) m.set(n, c.client || ''); }); return Array.from(m, ([tel, nom]) => ({ tel, nom })).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')); },
+  ferie(d) {
+    const y = +d.slice(0, 4), a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, f = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - (c % 4)) % 7, g = Math.floor((a + 11 * e + 22 * f) / 451), h = e + f - 7 * g + 114;
+    const paques = `${y}-${String(Math.floor(h / 31)).padStart(2, '0')}-${String(h % 31 + 1).padStart(2, '0')}`;
+    return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].includes(d.slice(5)) || [1, 39, 50].some(n => addDays(paques, n) === d);
+  },
+  /* pubs : du lundi au samedi, 8 h à 20 h 30, jamais un jour férié (règle rappelée par Hexagonia) */
+  heureInterdite(d, h) { return new Date(d + 'T12:00:00Z').getUTCDay() === 0 || this.ferie(d) || h < '08:00' || h >= '20:30'; },
+  soucis(o) {
+    const s = [], txt = o.texte.trim(), n = parisParts();
+    if (!txt) s.push('Écris le message.');
+    if (txt.length > this.MAX) s.push(`Le message est trop long de ${txt.length - this.MAX} caractère${txt.length - this.MAX > 1 ? 's' : ''}.`);
+    if (/\p{Extended_Pictographic}/u.test(txt)) s.push('Retire les emojis, Hexagonia les refuse.');
+    if (/\((?:produit|prix|date)\)/.test(txt)) s.push('Remplace les mots entre parenthèses.');
+    if (o.cible === 'choix' && !o.nums.length) s.push('Choisis au moins un client.');
+    if (o.cible === 'choix' && o.nature === 'promo' && o.nums.length && !o.accord) s.push('Confirme que ces clients acceptent tes promos.');
+    const prog = o.quand === 'plus', d = prog ? o.date : n.date, h = prog ? o.heure : n.time;
+    if (prog && (!d || !h)) s.push('Choisis la date et l\'heure.');
+    else if (prog && (d < n.date || (d === n.date && h <= n.time))) s.push('La date choisie est déjà passée.');
+    else if (o.nature === 'promo' && this.heureInterdite(d, h)) s.push('Une promo part du lundi au samedi, de 8 h à 20 h 30, hors jours fériés. Programme l\'envoi.');
+    return s;
+  },
+  cibleTxt(x) { return x.cible === 'tous' ? 'Tous les clients Hexagonia qui acceptent les SMS' : `${x.nums.length} client${x.nums.length > 1 ? 's' : ''} choisi${x.nums.length > 1 ? 's' : ''}`; },
+  quandTxt(x) { return x.quand === 'plus' && x.date ? `${fmtDate(x.date, 'day')} à ${x.heure}` : 'Tout de suite'; },
+  STATUT: { brouillon: ['Brouillon', 'pill-neutral'], a_envoyer: ['En attente', 'pill-warn'], en_cours: ['Envoi en cours', 'pill-info'], envoye: ['Envoyé', 'pill-ok'], echec: ['Échec', 'pill-crit'], annule: ['Annulé', 'pill-neutral'] },
+  pied() { const o = this.etat(), s = this.soucis(o), l = o.texte.trim().length; return { l, s }; },
+  /* pendant la frappe : on ne redessine que l'aperçu, le compteur et la liste de ce qui manque */
+  maj() {
+    const { l, s } = this.pied(), c = $('#sms-compte'); if (!c) return;
+    c.textContent = `${l} / ${this.MAX}`; c.classList.toggle('trop', l > this.MAX);
+    $('#sms-bulle').textContent = this.o.texte.trim() || 'Ton message s\'affichera ici.'; $('#sms-manque').innerHTML = s.map(x => `<li>${esc(x)}</li>`).join('');
+    $('#sms-envoyer').disabled = !this.lie || s.length > 0; $('#sms-copier').disabled = !this.o.texte.trim();
+  },
+  listeClients() {
+    const o = this.o, q = this.q.trim().toLowerCase(), qn = q.replace(/\D/g, ''), tous = this.clients(), noms = new Map(tous.map(c => [c.tel, c.nom]));
+    const L = tous.filter(c => !q || c.nom.toLowerCase().includes(q) || (qn.length > 1 && this.joli(c.tel).replace(/\D/g, '').includes(qn))), libre = this.numero(this.q);
+    return `<div class="search">${I.search}<input class="input" id="sms-search" placeholder="Nom ou numéro de mobile" value="${esc(this.q)}" data-on="smssearch" autocomplete="off"></div>
+      ${o.nums.length ? `<div class="sms-choisis">${o.nums.map(n => `<button class="btn btn-sm" data-act="smsclient" data-tel="${esc(n)}" aria-label="Retirer ${esc(noms.get(n) || this.joli(n))}">${esc(noms.get(n) || this.joli(n))} ×</button>`).join('')}</div>` : ''}
+      <div class="sms-clients">${libre && !noms.has(libre) && !o.nums.includes(libre) ? `<button class="btn btn-block" data-act="smsclient" data-tel="${esc(libre)}">${I.plus} Ajouter le ${esc(this.joli(libre))}</button>` : ''}${L.slice(0, 60).map(c => `<label class="check"><input type="checkbox" data-on="smscoche" data-tel="${esc(c.tel)}" ${o.nums.includes(c.tel) ? 'checked' : ''}><span>${esc(c.nom || 'Sans nom')} <span class="muted num">${esc(this.joli(c.tel))}</span></span></label>`).join('') || (libre ? '' : `<p class="muted small">${tous.length ? 'Aucun client à ce nom.' : 'Aucun client enregistré.'} Tape un numéro de mobile pour l'ajouter.</p>`)}${L.length > 60 ? `<p class="muted small">Et ${L.length - 60} autres : cherche par nom.</p>` : ''}</div>
+      <p class="muted small">Ces clients viennent de tes commandes.</p>
+      ${o.nature === 'promo' ? `<label class="check"><input type="checkbox" data-on="smsaccord" ${o.accord ? 'checked' : ''}> Ces clients acceptent de recevoir mes promos par SMS</label>` : ''}`;
+  },
+  html() {
+    const o = this.etat(), { l, s } = this.pied(), seg = (k, L) => `<div class="seg">${L.map(([v, t]) => `<button class="${o[k] === v ? 'on' : ''}" aria-pressed="${o[k] === v}" data-act="smsset" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    const hist = Store.all('sms').sort((a, b) => (b.cree || '').localeCompare(a.cree || '')).slice(0, 40);
+    return `
+  <div class="page-head"><div><h1>SMS clients</h1><p class="lead">Écris le message, choisis les clients et le moment.</p></div><div class="toolbar"><button class="btn" data-act="smsnouveau">${I.plus} Nouveau SMS</button></div></div>
+  ${this.lie ? '' : `<div class="notice warn">L'envoi n'est pas encore relié à Hexagonia. Tu peux préparer tes SMS ici, puis copier le texte pour l'envoyer depuis Hexagonia.</div>`}
+  <div class="sms-page">
+    <div class="stack">
+      <section class="card card-pad stack"><h2>1. Le message</h2>
+        ${seg('nature', [['promo', 'Promo'], ['info', 'Information']])}
+        <div class="sms-modeles">${this.MODELES.map((m, i) => `<button class="btn btn-sm" data-act="smsmodele" data-i="${i}">${esc(m[0])}</button>`).join('')}</div>
+        <div class="field"><label for="sms-titre">Nom, pour le retrouver (les clients ne le voient pas)</label><input class="input" id="sms-titre" maxlength="60" value="${esc(o.titre)}" data-on="smstitre" autocomplete="off" placeholder="Promo du week-end"></div>
+        <div class="field"><label for="sms-texte">Texte du SMS</label><textarea class="input" id="sms-texte" rows="5" data-on="smstexte">${esc(o.texte)}</textarea><span class="num small sms-compte ${l > this.MAX ? 'trop' : ''}" id="sms-compte">${l} / ${this.MAX}</span></div></section>
+      <section class="card card-pad stack"><h2>2. Les clients</h2>${seg('cible', [['tous', 'Tous mes clients'], ['choix', 'Je choisis']])}
+        ${o.cible === 'tous' ? '<p class="muted">Tous les clients de ton fichier Hexagonia qui acceptent les SMS.</p>' : this.listeClients()}</section>
+      <section class="card card-pad stack"><h2>3. Le moment</h2>${seg('quand', [['now', 'Tout de suite'], ['plus', 'Programmer']])}
+        ${o.quand === 'plus' ? `<div class="form-grid"><div class="field"><label for="sms-date">Date</label><input class="input" id="sms-date" type="date" value="${esc(o.date)}" min="${todayStr()}" data-on="smsdate"></div><div class="field"><label for="sms-heure">Heure</label><input class="input" id="sms-heure" type="time" value="${esc(o.heure)}" data-on="smsheure"></div></div>` : ''}</section>
+    </div>
+    <div class="stack">
+      <section class="card card-pad stack sms-resume"><h2>Aperçu</h2><div class="sms-bulle" id="sms-bulle">${esc(o.texte.trim() || 'Ton message s\'affichera ici.')}</div>
+        <dl class="kv"><dt>Pour</dt><dd>${esc(this.cibleTxt(o))}</dd><dt>Quand</dt><dd>${esc(this.quandTxt(o))}</dd></dl>
+        <ul class="sms-manque" id="sms-manque">${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <button class="btn btn-lg btn-primary btn-block" id="sms-envoyer" data-act="smsenvoyer" ${!this.lie || s.length ? 'disabled' : ''}>Envoyer le SMS</button>
+        <button class="btn btn-block" id="sms-copier" data-act="smscopier" ${o.texte.trim() ? '' : 'disabled'}>Copier le texte et ouvrir Hexagonia</button>
+        <button class="btn btn-block" data-act="smsgarder">Enregistrer le brouillon</button></section>
+      <section class="card"><div class="card-head"><h2>Mes SMS</h2></div>${hist.length ? `<div class="list">${hist.map(x => { const st = this.STATUT[x.statut] || this.STATUT.brouillon; return `<div class="list-item"><div class="main"><div class="title">${esc(x.titre || x.texte.slice(0, 40) || 'Sans nom')}</div><div class="sub">${esc(this.cibleTxt(x))} · ${esc(this.quandTxt(x))}</div>${x.erreur ? `<div class="sub" style="color:var(--crit)">${esc(x.erreur)}</div>` : ''}<div class="row" style="margin-top:8px"><span class="pill ${st[1]}">${st[0]}</span><button class="btn btn-sm" data-act="smsreprendre" data-id="${esc(x.id)}">${x.statut === 'brouillon' ? 'Reprendre' : 'Réutiliser'}</button>${x.statut === 'a_envoyer' ? `<button class="btn btn-sm btn-danger" data-act="smsannuler" data-id="${esc(x.id)}">Annuler l'envoi</button>` : ''}${x.statut === 'brouillon' ? `<button class="btn btn-sm" data-act="smssuppr" data-id="${esc(x.id)}">Supprimer</button>` : ''}</div></div></div>`; }).join('')}</div>` : '<div class="empty">Aucun SMS pour l\'instant.</div>'}</section>
+    </div>
+  </div>`;
+  },
+  fiche(statut) { const o = this.o; return { titre: o.titre.trim(), texte: o.texte.trim(), nature: o.nature, cible: o.cible, nums: o.cible === 'choix' ? o.nums.slice() : [], accord: o.accord, quand: o.quand, date: o.quand === 'plus' ? o.date : '', heure: o.quand === 'plus' ? o.heure : '', statut, cree: new Date().toISOString(), par: Store.deviceId() }; },
+  async enregistrer(statut) { const id = this.o.id || 'sms-' + uid(); await Store.set('sms', id, this.fiche(statut)); return id; },
+  raz() { this.o = this.vide(); this.q = ''; this.garder(); render(); },
+  async envoyer() {
+    if (!this.lie || this._enCours || this.soucis(this.etat()).length) return; this._enCours = true;
+    try {
+      if (!await confirmDialog(`« ${this.o.texte.trim()} » Pour : ${this.cibleTxt(this.o)}. Départ : ${this.quandTxt(this.o)}. Les SMS partis ne peuvent pas être rattrapés.`, { title: 'Envoyer ce SMS ?', ok: 'Envoyer' })) return;
+      if (this.soucis(this.o).length) { render(); return; }   // l'heure a pu tourner pendant la question
+      await this.enregistrer('a_envoyer'); this.raz(); toast('SMS transmis pour envoi', 'ok');
+    } catch (e) { toast('SMS non enregistré : ' + e.message, 'err', 6000); } finally { this._enCours = false; }
+  }
+};
+Views.sms = () => Sms.html();
+Views.sms.after = () => { const b = $('.sms-clients'); if (b && Sms.haut) b.scrollTop = Sms.haut; Sms.haut = 0; };   // cocher un client ne fait pas remonter la liste
+
 /* ===================== factures & BL ===================== */
 const FactOpts = { type: 'tous', statut: 'tous' };
 Views.factures = function () {
@@ -2947,6 +3064,17 @@ const Actions = {
   delcmd: async el => { if (await confirmDialog('Supprimer cette commande ?', { danger: true, ok: 'Supprimer' })) { await Store.remove('commandes', el.dataset.id); closeModal(); } },
   cmdstatut: el => Store.patch('commandes', el.dataset.id, { statut: el.dataset.v }),
   printcmd: el => printOrdersSheet(el),
+  /* SMS clients */
+  smsset: el => { Sms.etat()[el.dataset.k] = el.dataset.v; Sms.garder(); render(); },
+  smsmodele: async el => { const m = Sms.MODELES[+el.dataset.i], o = Sms.etat(); if (o.texte.trim() && !Sms.MODELES.some(x => x[2] === o.texte) && !await confirmDialog('Remplacer le texte déjà écrit ?', { ok: 'Remplacer' })) return; o.texte = m[2]; o.nature = m[1]; if (!o.titre || Sms.MODELES.some(x => x[0] === o.titre)) o.titre = m[0]; Sms.garder(); render(); },
+  smsclient: el => { const o = Sms.etat(), n = el.dataset.tel, i = o.nums.indexOf(n); if (i >= 0) o.nums.splice(i, 1); else { o.nums.push(n); Sms.q = ''; } o.accord = false; Sms.garder(); render(); },
+  smsnouveau: async () => { if (Sms.etat().texte.trim() && !await confirmDialog('Effacer le SMS en cours ?', { ok: 'Effacer' })) return; Sms.raz(); },
+  smsgarder: async () => { const o = Sms.etat(); if (!o.texte.trim() && !o.titre.trim()) { toast('Écris d\'abord le message.'); return; } try { o.id = await Sms.enregistrer('brouillon'); Sms.garder(); toast('Brouillon enregistré', 'ok'); render(); } catch (e) { toast('Brouillon non enregistré : ' + e.message, 'err', 6000); } },
+  smscopier: async () => { try { await navigator.clipboard.writeText(Sms.etat().texte.trim()); } catch (e) { toast('Copie refusée : sélectionne le texte à la main', 'err', 6000); return; } toast('Texte copié : colle-le dans Hexagonia', 'ok', 5000); window.open(Sms.URL, '_blank', 'noopener'); },
+  smsreprendre: async el => { const x = Store.get('sms', el.dataset.id); if (!x) return; if (Sms.etat().texte.trim() && Sms.o.id !== x.id && Sms.o.texte.trim() !== x.texte && !await confirmDialog('Remplacer le SMS en cours ?', { ok: 'Remplacer' })) return; const v = Sms.vide(); Sms.o = Object.assign(v, { id: x.statut === 'brouillon' ? x.id : '', titre: x.titre, texte: x.texte, nature: x.nature, cible: x.cible, nums: (x.nums || []).slice(), quand: x.quand, date: x.date || v.date, heure: x.heure || v.heure }); Sms.garder(); render(); window.scrollTo(0, 0); },
+  smsannuler: async el => { const x = Store.get('sms', el.dataset.id); if (x && x.statut === 'a_envoyer' && await confirmDialog('Annuler cet envoi ?', { danger: true, ok: 'Annuler l\'envoi' })) { const y = Store.get('sms', el.dataset.id); if (y && y.statut === 'a_envoyer') await Store.patch('sms', el.dataset.id, { statut: 'annule' }); else toast('Trop tard, l\'envoi a commencé', 'err'); } },
+  smssuppr: async el => { if (await confirmDialog('Supprimer ce brouillon ?', { danger: true, ok: 'Supprimer' })) { await Store.remove('sms', el.dataset.id); if (Sms.etat().id === el.dataset.id) { Sms.o.id = ''; Sms.garder(); render(); } } },
+  smsenvoyer: () => Sms.envoyer(),
   /* factures */
   facttype: el => { FactOpts.type = el.dataset.v; render(); },
   factstatut: el => { FactOpts.statut = el.dataset.v; render(); },
@@ -3057,6 +3185,13 @@ const Inputs = {
   guides: el => { PriceOpts.guides = el.checked; LS.set('guides', el.checked); render(); },
   marge: el => { PriceOpts.marge = el.checked; LS.set('marge', el.checked); render(); },
   setson: async el => { if (!el.checked) return; const prev = Store.settings(); await Store.set('reglages', 'boucherie', Object.assign({}, prev, { sonAlerte: el.value })); Alarm.preview(el.value); },
+  smstitre: el => { Sms.etat().titre = el.value; Sms.garder(); },
+  smstexte: el => { Sms.etat().texte = el.value; Sms.garder(); Sms.maj(); },
+  smssearch: el => { Sms.q = el.value; render(); },
+  smscoche: el => { const o = Sms.etat(), n = el.dataset.tel; o.nums = o.nums.filter(x => x !== n); if (el.checked) o.nums.push(n); o.accord = false; Sms.garder(); const b = $('.sms-clients'); Sms.haut = b ? b.scrollTop : 0; render(); },
+  smsaccord: el => { Sms.etat().accord = el.checked; Sms.garder(); render(); },
+  smsdate: el => { Sms.etat().date = el.value; Sms.garder(); render(); },
+  smsheure: el => { Sms.etat().heure = el.value; Sms.garder(); Sms.maj(); },
   evosearch: el => { EvoOpts.q = el.value; render(); },
   tempval: el => { const v = num(el.value); TempOpts.vals[el.dataset.id] = v == null ? '' : v; render(); },
   tempdate: el => { TempOpts.date = el.value || todayStr(); TempOpts.vals = {}; render(); },
@@ -4650,7 +4785,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '25af910445';
+const APP_VERSION = '569e6bdefb';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
