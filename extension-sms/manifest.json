@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "BHVA : envoi des SMS",
+  "version": "1.0.0",
+  "description": "Envoie dans Hexagonia les SMS préparés dans BHVA Gestion.",
+  "icons": { "128": "icone.png" },
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://bhva59-dev.github.io/bhva-gestion/*", "https://admin.hexagonia.fr/*"],
+  "background": { "service_worker": "fond.js" },
+  "content_scripts": [
+    { "matches": ["https://bhva59-dev.github.io/bhva-gestion/*"], "js": ["pont.js"], "run_at": "document_idle" },
+    { "matches": ["https://admin.hexagonia.fr/*"], "js": ["pilote.js", "hexagonia.js"], "run_at": "document_idle" }
+  ]
+}

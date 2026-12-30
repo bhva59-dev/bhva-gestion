@@ -121,8 +121,13 @@ Affichage des prix a deux onglets : « Affiches et étiquettes » (HP et Brother
 
 ### SMS clients (30 déc. 2026)
 
-Rubrique « SMS clients » (objet `Sms`, collection `sms`, styles `.sms-*`) : message de 145 caractères sans emoji, clients (tout le fichier Hexagonia, ou choix parmi les mobiles des commandes), départ immédiat ou programmé, brouillons et suivi.
+Rubrique « SMS clients » (objet `Sms`, collection `sms`, styles `.sms-*`) : message de 145 caractères sans emoji (€ compte double, comme chez Hexagonia), clients (tout le fichier Hexagonia, ou choix parmi les mobiles des commandes), départ immédiat ou programmé, brouillons et suivi.
 
-- **L'envoi n'est pas encore branché** : `Sms.lie` est à `false`, le bouton « Envoyer » est coupé. L'API publique d'Hexagonia (docs.hexagonia.fr) ne propose pas l'envoi de SMS. En attendant : « Copier le texte et ouvrir Hexagonia ».
-- La future liaison lira les fiches `statut: 'a_envoyer'`, puis écrira `en_cours`, `envoye` ou `echec` (avec `erreur`). Elle doit réserver la fiche avant d'envoyer, pour ne jamais envoyer deux fois.
-- Une promo ne part que du lundi au samedi, de 8 h à 20 h 30, hors jours fériés, et demande l'accord des clients choisis à la main.
+L'API publique d'Hexagonia n'envoie pas de SMS : l'envoi passe par l'extension Chrome `extension-sms/`, installée sur le PC de la boutique, qui remplit l'écran « Créer une campagne » avec la session Hexagonia déjà ouverte. Aucun mot de passe n'est enregistré.
+
+- **Chemin** : n'importe quel appareil dépose une fiche `a_envoyer`. La page BHVA Gestion ouverte sur le PC la réserve par transaction (`en_cours`), la passe à l'extension (`pont.js` → `fond.js`), qui ouvre une fenêtre Hexagonia et lance `pilote.js`. Résultat : `envoye`, `echec` (rien n'est parti) ou `incertain` (à vérifier à la main).
+- **Jamais deux fois** : une fiche n'est jamais relancée toute seule, l'extension retient les identifiants déjà pris et note le départ avant le clic final.
+- **Garde-fous** : arrêt si l'écran d'Hexagonia a changé, si le texte ou le nombre de clients ne correspond pas, ou si le solde de SMS ne suffit pas. Aucun achat de SMS.
+- **Horaires d'Hexagonia** : du lundi au samedi, de 8 h à 20 h, hors jours fériés. Un SMS programmé attend dans l'appli : le PC doit être allumé à l'heure prévue (une heure de retard au plus, sinon `echec`).
+- `reglages/sms-pc` : dernier signe de vie du PC (`vu`) et solde de SMS (`solde`).
+- `pilote.js` dépend de l'écran d'Hexagonia relevé le 30 déc. 2026. « Faire un essai sans envoyer » le vérifie et laisse un brouillon dans Hexagonia.

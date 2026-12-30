@@ -2510,9 +2510,10 @@ async function printOrdersSheet(btn) {
 
 /* ===================== SMS clients (envoi réel par Hexagonia) =====================
    L'appli prépare le SMS et le dépose dans la collection « sms » ; l'envoi lui-même est fait par une liaison Hexagonia
-   (accès officiel ou PC de la boutique), pas encore branchée : tant que Sms.lie est faux, rien ne peut partir d'ici. */
+   par l'extension Chrome du dossier extension-sms, sur le PC de la boutique où BHVA Gestion est ouvert (l'API d'Hexagonia n'envoie pas de SMS).
+   Chaque SMS est réservé (« en_cours ») avant de partir et n'est jamais relancé tout seul : en cas de doute, on demande de vérifier. */
 const Sms = {
-  lie: false, MAX: 145, URL: 'https://admin.hexagonia.fr/customer-campaign/my-campaigns',
+  MAX: 145, URL: 'https://admin.hexagonia.fr/customer-campaign/my-campaigns',
   o: null, q: '',
   vide() { return { id: '', titre: '', texte: '', nature: 'promo', cible: 'tous', nums: [], quand: 'now', date: todayStr(), heure: '10:00', accord: false }; },
   etat() { if (!this.o) this.o = Object.assign(this.vide(), LS.get('sms:brouillon', {})); return this.o; },
@@ -2530,12 +2531,15 @@ const Sms = {
     const paques = `${y}-${String(Math.floor(h / 31)).padStart(2, '0')}-${String(h % 31 + 1).padStart(2, '0')}`;
     return ['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].includes(d.slice(5)) || [1, 39, 50].some(n => addDays(paques, n) === d);
   },
-  /* pubs : du lundi au samedi, 8 h à 20 h 30, jamais un jour férié (règle rappelée par Hexagonia) */
-  heureInterdite(d, h) { return new Date(d + 'T12:00:00Z').getUTCDay() === 0 || this.ferie(d) || h < '08:00' || h >= '20:30'; },
+  /* Hexagonia n'envoie aucun SMS le dimanche, un jour férié, ni en dehors de 8 h à 20 h */
+  heureInterdite(d, h) { return new Date(d + 'T12:00:00Z').getUTCDay() === 0 || this.ferie(d) || h < '08:00' || h >= '20:00'; },
+  /* Hexagonia compte double les caractères € [ ] { } ~ ^ | \ */
+  propre(t) { return String(t || '').replace(/\s+/g, ' ').trim(); },
+  long(t) { t = this.propre(t); return t.length + (t.match(/[€[\]{}~^|\\]/g) || []).length; },
   soucis(o) {
-    const s = [], txt = o.texte.trim(), n = parisParts();
+    const s = [], txt = this.propre(o.texte), n = parisParts(), trop = this.long(txt) - this.MAX;
     if (!txt) s.push('Écris le message.');
-    if (txt.length > this.MAX) s.push(`Le message est trop long de ${txt.length - this.MAX} caractère${txt.length - this.MAX > 1 ? 's' : ''}.`);
+    if (trop > 0) s.push(`Le message est trop long de ${trop} caractère${trop > 1 ? 's' : ''}.`);
     if (/\p{Extended_Pictographic}/u.test(txt)) s.push('Retire les emojis, Hexagonia les refuse.');
     if (/\((?:produit|prix|date)\)/.test(txt)) s.push('Remplace les mots entre parenthèses.');
     if (o.cible === 'choix' && !o.nums.length) s.push('Choisis au moins un client.');
@@ -2543,19 +2547,19 @@ const Sms = {
     const prog = o.quand === 'plus', d = prog ? o.date : n.date, h = prog ? o.heure : n.time;
     if (prog && (!d || !h)) s.push('Choisis la date et l\'heure.');
     else if (prog && (d < n.date || (d === n.date && h <= n.time))) s.push('La date choisie est déjà passée.');
-    else if (o.nature === 'promo' && this.heureInterdite(d, h)) s.push('Une promo part du lundi au samedi, de 8 h à 20 h 30, hors jours fériés. Programme l\'envoi.');
+    else if (this.heureInterdite(d, h)) s.push('Hexagonia envoie du lundi au samedi, de 8 h à 20 h, hors jours fériés. Programme l\'envoi.');
     return s;
   },
   cibleTxt(x) { return x.cible === 'tous' ? 'Tous les clients Hexagonia qui acceptent les SMS' : `${x.nums.length} client${x.nums.length > 1 ? 's' : ''} choisi${x.nums.length > 1 ? 's' : ''}`; },
   quandTxt(x) { return x.quand === 'plus' && x.date ? `${fmtDate(x.date, 'day')} à ${x.heure}` : 'Tout de suite'; },
-  STATUT: { brouillon: ['Brouillon', 'pill-neutral'], a_envoyer: ['En attente', 'pill-warn'], en_cours: ['Envoi en cours', 'pill-info'], envoye: ['Envoyé', 'pill-ok'], echec: ['Échec', 'pill-crit'], annule: ['Annulé', 'pill-neutral'] },
-  pied() { const o = this.etat(), s = this.soucis(o), l = o.texte.trim().length; return { l, s }; },
+  STATUT: { brouillon: ['Brouillon', 'pill-neutral'], a_envoyer: ['En attente', 'pill-warn'], en_cours: ['Envoi en cours', 'pill-info'], envoye: ['Envoyé', 'pill-ok'], echec: ['Pas envoyé', 'pill-crit'], incertain: ['À vérifier', 'pill-crit'], annule: ['Annulé', 'pill-neutral'] },
+  pied() { const o = this.etat(), s = this.soucis(o), l = this.long(o.texte); return { l, s }; },
   /* pendant la frappe : on ne redessine que l'aperçu, le compteur et la liste de ce qui manque */
   maj() {
     const { l, s } = this.pied(), c = $('#sms-compte'); if (!c) return;
     c.textContent = `${l} / ${this.MAX}`; c.classList.toggle('trop', l > this.MAX);
-    $('#sms-bulle').textContent = this.o.texte.trim() || 'Ton message s\'affichera ici.'; $('#sms-manque').innerHTML = s.map(x => `<li>${esc(x)}</li>`).join('');
-    $('#sms-envoyer').disabled = !this.lie || s.length > 0; $('#sms-copier').disabled = !this.o.texte.trim();
+    $('#sms-bulle').textContent = this.propre(this.o.texte) || 'Ton message s\'affichera ici.'; $('#sms-manque').innerHTML = s.map(x => `<li>${esc(x)}</li>`).join('');
+    $('#sms-envoyer').disabled = !this.peut() || s.length > 0; $('#sms-copier').disabled = !this.o.texte.trim();
   },
   listeClients() {
     const o = this.o, q = this.q.trim().toLowerCase(), qn = q.replace(/\D/g, ''), tous = this.clients(), noms = new Map(tous.map(c => [c.tel, c.nom]));
@@ -2571,7 +2575,7 @@ const Sms = {
     const hist = Store.all('sms').sort((a, b) => (b.cree || '').localeCompare(a.cree || '')).slice(0, 40);
     return `
   <div class="page-head"><div><h1>SMS clients</h1><p class="lead">Écris le message, choisis les clients et le moment.</p></div><div class="toolbar"><button class="btn" data-act="smsnouveau">${I.plus} Nouveau SMS</button></div></div>
-  ${this.lie ? '' : `<div class="notice warn">L'envoi n'est pas encore relié à Hexagonia. Tu peux préparer tes SMS ici, puis copier le texte pour l'envoyer depuis Hexagonia.</div>`}
+  ${this.bandeau()}
   <div class="sms-page">
     <div class="stack">
       <section class="card card-pad stack"><h2>1. Le message</h2>
@@ -2585,28 +2589,86 @@ const Sms = {
         ${o.quand === 'plus' ? `<div class="form-grid"><div class="field"><label for="sms-date">Date</label><input class="input" id="sms-date" type="date" value="${esc(o.date)}" min="${todayStr()}" data-on="smsdate"></div><div class="field"><label for="sms-heure">Heure</label><input class="input" id="sms-heure" type="time" value="${esc(o.heure)}" data-on="smsheure"></div></div>` : ''}</section>
     </div>
     <div class="stack">
-      <section class="card card-pad stack sms-resume"><h2>Aperçu</h2><div class="sms-bulle" id="sms-bulle">${esc(o.texte.trim() || 'Ton message s\'affichera ici.')}</div>
+      <section class="card card-pad stack sms-resume"><h2>Aperçu</h2><div class="sms-bulle" id="sms-bulle">${esc(this.propre(o.texte) || 'Ton message s\'affichera ici.')}</div>
         <dl class="kv"><dt>Pour</dt><dd>${esc(this.cibleTxt(o))}</dd><dt>Quand</dt><dd>${esc(this.quandTxt(o))}</dd></dl>
         <ul class="sms-manque" id="sms-manque">${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <button class="btn btn-lg btn-primary btn-block" id="sms-envoyer" data-act="smsenvoyer" ${!this.lie || s.length ? 'disabled' : ''}>Envoyer le SMS</button>
+        <button class="btn btn-lg btn-primary btn-block" id="sms-envoyer" data-act="smsenvoyer" ${!this.peut() || s.length ? 'disabled' : ''}>${o.quand === 'plus' ? 'Programmer le SMS' : 'Envoyer le SMS'}</button>
         <button class="btn btn-block" id="sms-copier" data-act="smscopier" ${o.texte.trim() ? '' : 'disabled'}>Copier le texte et ouvrir Hexagonia</button>
         <button class="btn btn-block" data-act="smsgarder">Enregistrer le brouillon</button></section>
       <section class="card"><div class="card-head"><h2>Mes SMS</h2></div>${hist.length ? `<div class="list">${hist.map(x => { const st = this.STATUT[x.statut] || this.STATUT.brouillon; return `<div class="list-item"><div class="main"><div class="title">${esc(x.titre || x.texte.slice(0, 40) || 'Sans nom')}</div><div class="sub">${esc(this.cibleTxt(x))} · ${esc(this.quandTxt(x))}</div>${x.erreur ? `<div class="sub" style="color:var(--crit)">${esc(x.erreur)}</div>` : ''}<div class="row" style="margin-top:8px"><span class="pill ${st[1]}">${st[0]}</span><button class="btn btn-sm" data-act="smsreprendre" data-id="${esc(x.id)}">${x.statut === 'brouillon' ? 'Reprendre' : 'Réutiliser'}</button>${x.statut === 'a_envoyer' ? `<button class="btn btn-sm btn-danger" data-act="smsannuler" data-id="${esc(x.id)}">Annuler l'envoi</button>` : ''}${x.statut === 'brouillon' ? `<button class="btn btn-sm" data-act="smssuppr" data-id="${esc(x.id)}">Supprimer</button>` : ''}</div></div></div>`; }).join('')}</div>` : '<div class="empty">Aucun SMS pour l\'instant.</div>'}</section>
     </div>
   </div>`;
   },
-  fiche(statut) { const o = this.o; return { titre: o.titre.trim(), texte: o.texte.trim(), nature: o.nature, cible: o.cible, nums: o.cible === 'choix' ? o.nums.slice() : [], accord: o.accord, quand: o.quand, date: o.quand === 'plus' ? o.date : '', heure: o.quand === 'plus' ? o.heure : '', statut, cree: new Date().toISOString(), par: Store.deviceId() }; },
+  fiche(statut) { const o = this.o; return { titre: o.titre.trim(), texte: this.propre(o.texte), nature: o.nature, cible: o.cible, nums: o.cible === 'choix' ? o.nums.slice() : [], accord: o.accord, quand: o.quand, date: o.quand === 'plus' ? o.date : '', heure: o.quand === 'plus' ? o.heure : '', statut, cree: new Date().toISOString(), par: Store.deviceId() }; },
   async enregistrer(statut) { const id = this.o.id || 'sms-' + uid(); await Store.set('sms', id, this.fiche(statut)); return id; },
   raz() { this.o = this.vide(); this.q = ''; this.garder(); render(); },
   async envoyer() {
-    if (!this.lie || this._enCours || this.soucis(this.etat()).length) return; this._enCours = true;
+    if (!this.peut() || this._enCours || this.soucis(this.etat()).length) return; this._enCours = true;
     try {
-      if (!await confirmDialog(`« ${this.o.texte.trim()} » Pour : ${this.cibleTxt(this.o)}. Départ : ${this.quandTxt(this.o)}. Les SMS partis ne peuvent pas être rattrapés.`, { title: 'Envoyer ce SMS ?', ok: 'Envoyer' })) return;
+      if (!await confirmDialog(`« ${this.propre(this.o.texte)} » Pour : ${this.cibleTxt(this.o)}. Départ : ${this.quandTxt(this.o)}. Les SMS partis ne peuvent pas être rattrapés.`, { title: 'Envoyer ce SMS ?', ok: 'Envoyer' })) return;
       if (this.soucis(this.o).length) { render(); return; }   // l'heure a pu tourner pendant la question
-      await this.enregistrer('a_envoyer'); this.raz(); toast('SMS transmis pour envoi', 'ok');
+      await this.enregistrer('a_envoyer'); this.raz(); toast(this.lie ? 'SMS transmis pour envoi' : 'SMS programmé', 'ok'); this.tic();
     } catch (e) { toast('SMS non enregistré : ' + e.message, 'err', 6000); } finally { this._enCours = false; }
+  },
+  /* ---- liaison avec le PC ----
+     « ici » : l'extension répond sur cet appareil. Sinon on se fie au dernier signe de vie du PC (reglages/sms-pc, toutes les 5 min). */
+  ici: false, essaiId: '',
+  pc() { return Store.get('reglages', 'sms-pc') || {}; },
+  get lie() { return !ESPACE && (this.ici || Date.now() - Date.parse(this.pc().vu || 0) < 12 * 60000); },
+  peut() { return this.lie || (!ESPACE && !!this.pc().vu && this.etat().quand === 'plus'); },   // un envoi programmé peut attendre que le PC se rallume
+  bandeau() {
+    const p = this.pc(), reste = p.solde != null ? ` Il restait ${p.solde} SMS au dernier passage.` : '';
+    if (ESPACE) return '<div class="notice">Un compte vierge n\'envoie jamais de SMS.</div>';
+    if (this.lie) return `<div class="notice">Le PC est relié à Hexagonia.${reste}${this.ici ? ` <button class="btn btn-sm" data-act="smsessai" ${this.essaiId ? 'disabled' : ''}>${this.essaiId ? 'Essai en cours…' : 'Faire un essai sans envoyer'}</button>` : ''}</div>`;
+    return `<div class="notice warn">${p.vu ? 'Le PC de la boutique ne répond pas. Allume-le et ouvre BHVA Gestion dans Chrome. Tu peux quand même programmer un SMS.' : 'L\'envoi n\'est pas encore relié à Hexagonia. Installe l\'extension « BHVA : envoi des SMS » dans le Chrome du PC.'}</div>`;
+  },
+  dire(m) { window.postMessage(Object.assign({ de: 'bhva-gestion' }, m), location.origin); },
+  /* change une fiche seulement si elle est encore dans l'état attendu, vérifié auprès de la base : deux appareils ne peuvent pas prendre le même SMS */
+  async changer(id, attendu, partiel) {
+    if (Store.mode === 'firebase') return Store.fb.runTransaction(async tx => { const r = Store.fb.collection('sms').doc(id), d = await tx.get(r); if (!d.exists || !attendu.includes(d.data().statut)) return false; tx.update(r, partiel); return true; });
+    const x = Store.get('sms', id); if (!x || !attendu.includes(x.statut)) return false; await Store.patch('sms', id, partiel); return true;
+  },
+  heure(x) { if (x.quand !== 'plus') return Date.parse(x.cree); const p = parisParts(); const decal = Math.round((Date.parse(`${p.date}T${p.time}:00Z`) - Date.now()) / 900000) * 900000; return Date.parse(`${x.date}T${x.heure}:00Z`) - decal; },
+  async tic() {
+    if (!this.ici || this._tic || ESPACE) return; this._tic = true;
+    try {
+      if (Date.now() - Date.parse(this.pc().vu || 0) > 5 * 60000) await Store.patch('reglages', 'sms-pc', { vu: new Date().toISOString() });
+      const t = Date.now(), L = Store.all('sms');
+      for (const x of L.filter(x => x.statut === 'en_cours' && t - Date.parse(x.pris || 0) > 15 * 60000)) await this.changer(x.id, ['en_cours'], { statut: 'incertain', erreur: 'Aucune réponse. Vérifie dans Hexagonia avant de recommencer.' });
+      if (L.some(x => x.statut === 'en_cours' && t - Date.parse(x.pris || 0) <= 15 * 60000)) return;
+      const prets = L.filter(x => x.statut === 'a_envoyer' && this.heure(x) <= t).sort((a, b) => this.heure(a) - this.heure(b));
+      for (const x of prets) {
+        if (t - this.heure(x) > 60 * 60000) { if (await this.changer(x.id, ['a_envoyer'], { statut: 'echec', erreur: 'Le PC était éteint à l\'heure prévue. Rien n\'est parti.' })) this.alerter(); continue; }
+        const n = parisParts(); if (this.heureInterdite(n.date, n.time)) { if (await this.changer(x.id, ['a_envoyer'], { statut: 'echec', erreur: 'Hexagonia n\'envoie rien à cette heure. Rien n\'est parti.' })) this.alerter(); continue; }
+        if (!await this.changer(x.id, ['a_envoyer'], { statut: 'en_cours', pris: new Date().toISOString(), erreur: '' })) continue;
+        this.dire({ type: 'envoyer', id: x.id, sms: { titre: x.titre, texte: x.texte, cible: x.cible, nums: x.nums || [] } }); break;
+      }
+    } catch (e) { console.warn('sms', e); } finally { this._tic = false; }
+  },
+  alerter() { sendPush('SMS clients', 'Un SMS n\'est pas parti comme prévu. Ouvre BHVA Gestion, SMS clients.'); },   // canal public : aucun numéro ni texte
+  async resultat(m) {
+    if (m.solde != null) await Store.patch('reglages', 'sms-pc', { solde: m.solde });
+    if (m.id === this.essaiId || /^essai-/.test(m.id)) {
+      this.essaiId = ''; this.dire({ type: 'recu', id: m.id }); render();
+      openModal({ title: m.ok ? 'L\'essai a réussi' : 'L\'essai n\'a pas abouti', narrow: true, body: `<p>${m.ok ? `Le PC a rempli Hexagonia jusqu'au bouton final, pour ${esc(m.nb)} client${m.nb > 1 ? 's' : ''}. Rien n'a été envoyé.${m.nb > m.solde ? ` Attention : il te reste ${esc(m.solde)} SMS, pas assez pour écrire à tout le monde.` : ''}` : esc(m.erreur || 'Erreur inconnue')}</p>`, footer: '<button class="btn btn-primary" data-close="1">OK</button>' }); return;
+    }
+    const p = m.ok ? { statut: 'envoye', nb: m.nb || 0, erreur: '', fini: new Date().toISOString() } : { statut: m.incertain ? 'incertain' : 'echec', erreur: String(m.erreur || 'Erreur inconnue').slice(0, 300) };
+    try { const fait = await this.changer(m.id, ['en_cours', 'incertain'], p); this.dire({ type: 'recu', id: m.id }); if (fait && !m.ok) this.alerter(); if (fait) toast(m.ok ? 'SMS envoyé' : 'SMS non envoyé, regarde « Mes SMS »', m.ok ? 'ok' : 'err', 6000); }
+    catch (e) { console.warn('sms', e); }   // pas de connexion : l'extension garde la réponse et la redonne à la prochaine ouverture
+  },
+  demarrer() {
+    if (ESPACE || window.FORCE_GESTION) return;
+    window.addEventListener('message', async e => {
+      const m = e.data; if (e.source !== window || e.origin !== location.origin || !m || m.de !== 'bhva-sms-extension' || !Store.ready) return;
+      if (m.type === 'pret') { if (!this.ici) { this.ici = true; this.dire({ type: 'bonjour' }); if (currentRoute() === 'sms') render(); this.tic(); } }
+      else if (m.type === 'resultat') await this.resultat(m);
+      else if (m.type === 'occupe') { if (m.id === this.essaiId) { this.essaiId = ''; toast('Un envoi est déjà en cours', 'err'); render(); } else await this.changer(m.id, ['en_cours'], { statut: 'a_envoyer' }); }
+    });
+    const appel = () => { if (!this.ici && Store.ready) this.dire({ type: 'bonjour' }); }; setTimeout(appel, 1500); setInterval(() => { appel(); this.tic(); }, 15000);
+    Store.onChange(c => { if (c === 'sms') this.tic(); });
   }
 };
+Sms.demarrer();
 Views.sms = () => Sms.html();
 Views.sms.after = () => { const b = $('.sms-clients'); if (b && Sms.haut) b.scrollTop = Sms.haut; Sms.haut = 0; };   // cocher un client ne fait pas remonter la liste
 
@@ -3069,9 +3131,10 @@ const Actions = {
   smsclient: el => { const o = Sms.etat(), n = el.dataset.tel, i = o.nums.indexOf(n); if (i >= 0) o.nums.splice(i, 1); else { o.nums.push(n); Sms.q = ''; } o.accord = false; Sms.garder(); render(); },
   smsnouveau: async () => { if (Sms.etat().texte.trim() && !await confirmDialog('Effacer le SMS en cours ?', { ok: 'Effacer' })) return; Sms.raz(); },
   smsgarder: async () => { const o = Sms.etat(); if (!o.texte.trim() && !o.titre.trim()) { toast('Écris d\'abord le message.'); return; } try { o.id = await Sms.enregistrer('brouillon'); Sms.garder(); toast('Brouillon enregistré', 'ok'); render(); } catch (e) { toast('Brouillon non enregistré : ' + e.message, 'err', 6000); } },
-  smscopier: async () => { try { await navigator.clipboard.writeText(Sms.etat().texte.trim()); } catch (e) { toast('Copie refusée : sélectionne le texte à la main', 'err', 6000); return; } toast('Texte copié : colle-le dans Hexagonia', 'ok', 5000); window.open(Sms.URL, '_blank', 'noopener'); },
+  smscopier: async () => { try { await navigator.clipboard.writeText(Sms.propre(Sms.etat().texte)); } catch (e) { toast('Copie refusée : sélectionne le texte à la main', 'err', 6000); return; } toast('Texte copié : colle-le dans Hexagonia', 'ok', 5000); window.open(Sms.URL, '_blank', 'noopener'); },
   smsreprendre: async el => { const x = Store.get('sms', el.dataset.id); if (!x) return; if (Sms.etat().texte.trim() && Sms.o.id !== x.id && Sms.o.texte.trim() !== x.texte && !await confirmDialog('Remplacer le SMS en cours ?', { ok: 'Remplacer' })) return; const v = Sms.vide(); Sms.o = Object.assign(v, { id: x.statut === 'brouillon' ? x.id : '', titre: x.titre, texte: x.texte, nature: x.nature, cible: x.cible, nums: (x.nums || []).slice(), quand: x.quand, date: x.date || v.date, heure: x.heure || v.heure }); Sms.garder(); render(); window.scrollTo(0, 0); },
-  smsannuler: async el => { const x = Store.get('sms', el.dataset.id); if (x && x.statut === 'a_envoyer' && await confirmDialog('Annuler cet envoi ?', { danger: true, ok: 'Annuler l\'envoi' })) { const y = Store.get('sms', el.dataset.id); if (y && y.statut === 'a_envoyer') await Store.patch('sms', el.dataset.id, { statut: 'annule' }); else toast('Trop tard, l\'envoi a commencé', 'err'); } },
+  smsannuler: async el => { const x = Store.get('sms', el.dataset.id); if (x && x.statut === 'a_envoyer' && await confirmDialog('Annuler cet envoi ?', { danger: true, ok: 'Annuler l\'envoi' })) { const y = Store.get('sms', el.dataset.id); try { if (!y || !await Sms.changer(y.id, ['a_envoyer'], { statut: 'annule' })) toast('Trop tard, l\'envoi a commencé', 'err', 6000); } catch (e) { toast('Pas de connexion : l\'envoi n\'est pas annulé', 'err', 8000); } } },
+  smsessai: () => { if (!Sms.ici || Sms.essaiId) return; Sms.essaiId = 'essai-' + uid(); const id = Sms.essaiId; Sms.dire({ type: 'envoyer', id, essai: true, sms: { titre: 'ESSAI BHVA', texte: 'Essai BHVA Gestion, ne pas envoyer', cible: 'tous', nums: [] } }); render(); setTimeout(() => { if (Sms.essaiId === id) { Sms.essaiId = ''; render(); toast('Pas de réponse à l\'essai', 'err', 6000); } }, 6 * 60000); },
   smssuppr: async el => { if (await confirmDialog('Supprimer ce brouillon ?', { danger: true, ok: 'Supprimer' })) { await Store.remove('sms', el.dataset.id); if (Sms.etat().id === el.dataset.id) { Sms.o.id = ''; Sms.garder(); render(); } } },
   smsenvoyer: () => Sms.envoyer(),
   /* factures */
@@ -4784,7 +4847,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '569e6bdefb';
+const APP_VERSION = '8a16212007';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
