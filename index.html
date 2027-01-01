@@ -1754,24 +1754,30 @@ function scaledSheet(html, W, H, targetW) { const k = targetW / (W * MM2PX); ret
 async function ensureFonts() { try { await Promise.all([document.fonts.load('1em Anton'), document.fonts.load('700 1em Archivo'), document.fonts.load('400 1em Archivo')]); await document.fonts.ready; } catch (e) { } }
 function showBusy(msg) { let el = $('#busy-overlay'); if (!el) { el = document.createElement('div'); el.id = 'busy-overlay'; el.className = 'busy-overlay'; document.body.appendChild(el); } el.innerHTML = `<div class="spin"></div><div id="busy-msg">${esc(msg)}</div>`; }
 function hideBusy() { const el = $('#busy-overlay'); if (el) el.remove(); }
-async function pagesToPdf(pages, { quality = 0.92, scale = 3 } = {}) {
-  /* pages : [{html, w, h}] en mm. Chaque page devient une page PDF à ses dimensions exactes (jamais une A4 sur le rouleau). */
-  if (!window.html2canvas || !window.jspdf) throw new Error('Les composants PDF ne sont pas chargés (connexion internet nécessaire).');
+async function rendrePages(pages, scale, suite) {
+  /* pages : [{html, w, h}] en mm, rendues une par une en image ; suite(canvas, page) reçoit chaque image */
+  if (!window.html2canvas) throw new Error('Les composants d\'impression ne sont pas chargés (connexion internet nécessaire).');
   await ensureFonts();
   const root = $('#print-root'); root.innerHTML = '';
-  const { jsPDF } = window.jspdf; let pdf = null;
-  showBusy('Préparation du PDF…');
+  showBusy('Préparation…');
   try {
     for (let i = 0; i < pages.length; i++) {
-      const pg = pages[i]; const m = $('#busy-msg'); if (m) m.textContent = `Préparation du PDF… page ${i + 1} / ${pages.length}`;
+      const pg = pages[i]; const m = $('#busy-msg'); if (m) m.textContent = `Préparation… page ${i + 1} / ${pages.length}`;
       root.innerHTML = pg.html; const el = root.firstElementChild;
       await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
-      const canvas = await html2canvas(el, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, width: Math.round(pg.w * MM2PX), height: Math.round(pg.h * MM2PX), windowWidth: Math.max(window.innerWidth, Math.round(pg.w * MM2PX) + 40), windowHeight: Math.max(window.innerHeight, Math.round(pg.h * MM2PX) + 40) });
-      const data = canvas.toDataURL('image/jpeg', quality); const orient = pg.w >= pg.h ? 'landscape' : 'portrait';
-      if (!pdf) pdf = new jsPDF({ orientation: orient, unit: 'mm', format: [pg.w, pg.h], compress: true }); else pdf.addPage([pg.w, pg.h], orient);
-      pdf.addImage(data, 'JPEG', 0, 0, pg.w, pg.h, undefined, 'FAST');
+      suite(await html2canvas(el, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, width: Math.round(pg.w * MM2PX), height: Math.round(pg.h * MM2PX), windowWidth: Math.max(window.innerWidth, Math.round(pg.w * MM2PX) + 40), windowHeight: Math.max(window.innerHeight, Math.round(pg.h * MM2PX) + 40) }), pg);
     }
   } finally { root.innerHTML = ''; hideBusy(); }
+}
+async function pagesToPdf(pages, { quality = 0.92, scale = 3 } = {}) {
+  /* chaque page devient une page PDF à ses dimensions exactes (jamais une A4 sur le rouleau) */
+  if (!window.jspdf) throw new Error('Les composants PDF ne sont pas chargés (connexion internet nécessaire).');
+  const { jsPDF } = window.jspdf; let pdf = null;
+  await rendrePages(pages, scale, (canvas, pg) => {
+    const data = canvas.toDataURL('image/jpeg', quality); const orient = pg.w >= pg.h ? 'landscape' : 'portrait';
+    if (!pdf) pdf = new jsPDF({ orientation: orient, unit: 'mm', format: [pg.w, pg.h], compress: true }); else pdf.addPage([pg.w, pg.h], orient);
+    pdf.addImage(data, 'JPEG', 0, 0, pg.w, pg.h, undefined, 'FAST');
+  });
   return pdf.output('blob');
 }
 async function deliverPdf(blob, filename) {
@@ -1785,6 +1791,66 @@ async function deliverPdf(blob, filename) {
 function canDirectPrint() { return !isArtifact(); }
 function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 let _pdfReady = null;
+/* Impression directe (PC Windows) : le programme « BHVA Impression » (dossier impression/) tourne sur le PC et envoie chaque page
+   à la bonne imprimante, sans fenêtre. Étiquettes du rouleau → Brother, tout le reste (A4) → HP. Réglé par appareil. */
+const ImprPC = {
+  URL: 'http://127.0.0.1:18259', FICHIER: 'impression/BHVA-Impression.zip', noms: null, erreur: '',
+  windows() { return /Windows/.test(navigator.userAgent) && !isArtifact() && !window.FORCE_GESTION; },
+  lire() { try { return JSON.parse(localStorage.getItem('cbx:impr')) || {}; } catch (e) { return {}; } },
+  ecrire(o) { try { localStorage.setItem('cbx:impr', JSON.stringify(Object.assign(this.lire(), o))); } catch (e) { } },
+  actif() { return this.windows() && this.lire().actif === true; },
+  async etat(ms) { const r = await fetch(this.URL + '/etat', { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('réponse ' + r.status); const d = await r.json(); this.noms = d.imprimantes || []; return d; },
+  deviner(role, noms) {
+    const vrais = noms.filter(n => !/fax|pdf|xps|onenote|microsoft/i.test(n));
+    return (role === 'brother' ? [/QL-?8/i, /\bQL-/i, /brother/i] : [/\bHP\b/i, /hewlett|laserjet|officejet|deskjet|envy/i]).map(m => vrais.find(n => m.test(n))).find(Boolean) || '';
+  },
+  imprimante(role) { const n = this.lire()[role]; return n && (!this.noms || this.noms.includes(n)) ? n : this.deviner(role, this.noms || []); },
+  /* vrai : c'est fait. faux : programme absent, on retombe sur la fenêtre de Chrome. Erreur : rien n'est parti (ou c'est à vérifier). */
+  async imprimer(pages) {
+    const role = Math.min(pages[0].w, pages[0].h) <= 110 ? 'brother' : 'hp';
+    try { await this.etat(4000); } catch (e) { toast('Le programme d\'impression de ce PC ne répond pas : choisissez l\'imprimante dans la fenêtre.', 'err', 6000); return false; }
+    const nom = this.imprimante(role);
+    if (!nom) { toast(`${role === 'hp' ? 'La HP' : 'La Brother'} n'est pas dans la liste de Windows : choisissez l'imprimante dans la fenêtre.`, 'err', 6000); return false; }
+    const images = [];
+    await rendrePages(pages, role === 'brother' ? 6.25 : 3.125, (canvas, pg) => images.push({ w: pg.w, h: pg.h, image: canvas.toDataURL(role === 'brother' ? 'image/png' : 'image/jpeg', 0.95).split(',')[1] }));
+    showBusy(role === 'hp' ? 'Impression sur la HP…' : 'Impression sur la Brother…');
+    let d;
+    try {
+      const r = await fetch(this.URL + '/imprimer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: crypto.randomUUID(), imprimante: nom, pages: images }), signal: AbortSignal.timeout(120000) });
+      if (!r.ok) throw new Error('réponse ' + r.status); d = await r.json();
+    } catch (e) { d = { ok: false, message: 'Le programme d\'impression s\'est arrêté en route. Regardez si c\'est sorti de l\'imprimante avant de recommencer.' }; }
+    finally { hideBusy(); }
+    if (!d.ok) { openModal({ title: role === 'hp' ? 'La HP n\'a pas imprimé' : 'L\'étiqueteuse n\'a pas imprimé', narrow: true, body: `<p>${esc(d.message)}</p>`, footer: '<button class="btn btn-primary" data-close="1">J\'ai compris</button>' }); throw new Error('impression non faite'); }
+    toast(role === 'hp' ? 'Envoyé sur la HP' : 'Envoyé sur la Brother', 'ok');
+    return true;
+  },
+  async relier() {
+    this.erreur = ''; showBusy('Recherche des imprimantes… Si Chrome pose une question, touchez « Autoriser ».');
+    try { await this.etat(60000); this.ecrire({ actif: true, hp: this.imprimante('hp'), brother: this.imprimante('brother') }); toast('Ce PC est relié à ses imprimantes', 'ok'); }
+    catch (e) { this.erreur = 'Le programme ne répond pas. Vérifiez qu\'il est installé (étapes 1 et 2), et que Chrome n\'a pas bloqué l\'accès : icône à gauche de l\'adresse du site, puis « Autoriser ».'; }
+    hideBusy(); render();
+  },
+  async essai(role) {
+    const s = Store.settings(); const W = role === 'hp' ? 210 : Number(s.brotherW) || 62, H = role === 'hp' ? 297 : Number(s.brotherH) || 100;
+    const html = `<div class="sheet" style="width:${W}mm;height:${H}mm;display:block;position:relative;background:#fff;color:#000"><div style="position:absolute;inset:4mm;border:.5mm solid #000;padding:3mm;font:700 ${role === 'hp' ? 12 : 5}mm Archivo,sans-serif">Essai ${role === 'hp' ? 'HP' : 'Brother'}<div style="font:400 ${role === 'hp' ? 6 : 3}mm Archivo,sans-serif">${W} × ${H} mm<br>Le cadre doit être entier.</div></div></div>`;
+    try { await directPrint([{ html, w: W, h: H }], { w: W, h: H }, 'essai.pdf'); } catch (e) { }
+  },
+  carte() {
+    if (!this.windows()) return '';
+    const c = this.lire();
+    if (!c.actif) return `<div class="card card-pad stack"><h2>Imprimantes de ce PC</h2>
+      <p class="help">Pour que les affiches partent toutes seules sur la HP et les étiquettes sur la Brother, sans la fenêtre d'impression. À faire une seule fois sur ce PC.</p>
+      <ol class="help" style="margin:0;padding-left:20px"><li>Téléchargez le programme et ouvrez le fichier téléchargé.</li><li>Double-cliquez sur « Installer-BHVA-Impression ». Si Windows affiche un écran bleu : « Informations complémentaires », puis « Exécuter quand même ».</li><li>Revenez ici et touchez « Relier ce PC ». Si Chrome pose une question, touchez « Autoriser ».</li></ol>
+      ${this.erreur ? `<p class="help" style="color:var(--crit)">${esc(this.erreur)}</p>` : ''}
+      <div class="row"><a class="btn" href="${this.FICHIER}" download>${I.download} Télécharger le programme</a><button class="btn btn-primary" data-act="imprrelier">${I.print} Relier ce PC</button></div></div>`;
+    const choix = role => { const n = c[role] || ''; const l = [...new Set([n, ...(this.noms || [])])].filter(Boolean); return `<select class="input" data-on="impr${role}"><option value="">Choisir…</option>${l.map(x => `<option ${x === n ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`; };
+    return `<div class="card card-pad stack"><h2>Imprimantes de ce PC</h2><p class="help"><span class="pill pill-ok">Relié</span> L'impression part directement, sans fenêtre.</p>
+      <div class="field"><label>Affiches de prix et documents A4</label>${choix('hp')}</div>
+      <div class="field"><label>Étiquettes (traçabilité et prix 62 mm)</label>${choix('brother')}</div>
+      <div class="row"><button class="btn" data-act="impressai" data-v="hp">${I.print} Essai A4</button><button class="btn" data-act="impressai" data-v="brother">${I.print} Essai étiquette</button></div>
+      <div class="row"><button class="btn btn-sm" data-act="imprrelier">Rechercher les imprimantes</button><button class="btn btn-sm" data-act="imprarret">Revenir à la fenêtre d'impression</button></div></div>`;
+  }
+};
 /* iPad / iPhone : window.print() sort des pages blanches dans Safari ; on fabrique le PDF exact et on l'envoie à AirPrint via le menu Partager → Imprimer */
 async function iosPrint(pages, name) {
   const brother = pages[0] && pages[0].w <= 70;
@@ -1803,6 +1869,7 @@ async function iosShare() {
 }
 async function directPrint(pages, pageSize, name) {
   if (isIOS()) return iosPrint(pages, name || `impression-BHVA-${todayStr()}.pdf`);
+  if (ImprPC.actif() && await ImprPC.imprimer(pages)) return;
   await ensureFonts();
   const root = $('#print-root'); root.innerHTML = pages.map(p => p.html).join('');
   let st = $('#dyn-page-style'); if (!st) { st = document.createElement('style'); st.id = 'dyn-page-style'; document.head.appendChild(st); }
@@ -3147,7 +3214,7 @@ Views.reglages = function () {
       <p class="help">${ESPACE ? 'Ce compte vierge garde ses données sur cet appareil. Elles ne sont pas partagées avec vos autres appareils.' : Store.mode === 'firebase' ? '<span class="pill pill-ok">Connecté</span> Base partagée Firebase : iPad, téléphone et PC voient les mêmes données.' : Store.mode === 'db' ? 'Base partagée claude.ai.' : 'Pour l\'instant, les données restent sur cet appareil. Collez ici la configuration Firebase (donnée par Claude lors de la mise en place) pour partager les données entre l\'iPad, le téléphone et le PC.'}</p>
       ${ESPACE ? '' : Store.mode === 'firebase' ? `<button class="btn btn-danger btn-sm" data-act="fbdisconnect">Déconnecter cet appareil de la base</button>` : (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) ? `<button class="btn btn-primary" data-act="fbreconnect">Reconnecter cet appareil à la base</button>` : `<textarea class="input" id="fb-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea><button class="btn btn-primary" data-act="fbconnect">Connecter la synchronisation</button>`}
     </div>
-    ${Acces.carte()}${carteEcran()}
+    ${Acces.carte()}${ImprPC.carte()}${carteEcran()}
     <div class="card card-pad stack"><h2>Alertes et notifications</h2>
       <p class="help"><strong>Au comptoir</strong> : dès qu'un prix change depuis un autre appareil, l'écran passe en alerte jaune avec une sonnerie qui ne s'arrête que lorsqu'on appuie sur « OK, vu ». L'écran de l'iPad reste allumé tant que l'application est ouverte.</p>
       <p class="help"><strong>Sur les téléphones / iPad verrouillés</strong> : installez l'application gratuite <strong>ntfy</strong> (App Store / Play Store), ouvrez-la, « + » puis abonnez-vous au sujet ci-dessous. Chaque changement de prix arrive alors comme une vraie notification (son, écran verrouillé, réglable dans Réglages iOS → Notifications → ntfy).</p>
@@ -5129,7 +5196,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '700488f9e1';
+const APP_VERSION = '82b8a70031';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -6249,9 +6316,14 @@ Object.assign(Actions, {
   accesnomok: el => Acces.renommerOk(el.dataset.id),
   sauvdl: el => Sauvegardes.telecharger(el.dataset.v),
   sauvrest: el => Sauvegardes.restaurer(el.dataset.v),
+  imprrelier: () => ImprPC.relier(),
+  impressai: el => ImprPC.essai(el.dataset.v),
+  imprarret: () => { ImprPC.ecrire({ actif: false }); render(); },
   sauvnow: async () => { const ok = await Sauvegardes.faire(); toast(ok ? 'Copie faite sur cet appareil' : 'Copie impossible pour le moment', ok ? 'ok' : 'err'); render(); }
 });
 Object.assign(Inputs, {
+  imprhp: el => ImprPC.ecrire({ hp: el.value }),
+  imprbrother: el => ImprPC.ecrire({ brother: el.value }),
   optposte: el => { LS.set('poste', el.checked); render(); },
   optpave: el => { LS.set('pave', el.checked ? null : false); if (!el.checked) Pave.fermer(); },
   optclavier: el => { LS.set('clavier', el.checked ? null : false); if (!el.checked) Clavier.fermer(); },

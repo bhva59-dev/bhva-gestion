@@ -151,3 +151,13 @@ Traçabilité → « Libre-service avec prix » (objet `LsForm`, dessin `lsLabel
 - **Taille des lettres.** `LS_MIN` = 2,35 mm, soit des minuscules d'au moins 1,2 mm (règlement UE 1169/2011, article 13). Une étiquette trop chargée pour une moitié prend l'étiquette entière.
 - **Papier.** `tracePages` met deux étiquettes sur une 62 × 100 (réglage `tdeux` par appareil, trait de coupe au milieu), pour tous les types. `ajusterEtiquette` choisit la plus grande écriture qui tient : plus de vide au milieu.
 - **Viande hachée à l'avance** : déclaration DDPP (arrêté du 21 décembre 2009, annexe VII) ; l'appli le rappelle mais ne le vérifie pas.
+
+### Impression directe sur la bonne imprimante (1er janv. 2027)
+
+Une page web ne peut pas choisir l'imprimante : sur le PC, un petit programme, « BHVA Impression » (dossier `impression/`), reçoit les pages et les envoie sans fenêtre. Étiquettes du rouleau → Brother, tout le reste (A4) → HP.
+
+- **Programme.** `Installer-BHVA-Impression.cmd` contient à la fois l'installation et le source C# ; il est compilé sur le PC par le compilateur fourni avec Windows, rangé dans `%LOCALAPPDATA%\BHVA-Impression`, et démarre avec Windows. Fins de ligne Windows (CRLF) obligatoires. Pour l'enlever : supprimer ce dossier et la valeur « BHVA Impression » de `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- **Échange.** `http://127.0.0.1:18259` : `GET /etat` (liste des imprimantes), `POST /imprimer` (pages en images, tailles en mm). Il n'écoute que sur le PC et ne répond qu'à `https://bhva59-dev.github.io`.
+- **Dans l'appli.** Objet `ImprPC`, appelé par `directPrint` : Réglages → « Imprimantes de ce PC », par appareil (`cbx:impr`). Programme absent : on retombe sur la fenêtre de Chrome.
+- **Imprimante éteinte ou déconnectée.** La demande est retirée de la file de Windows et un message le dit : rien ne sort en double plus tard.
+- Après une modification, augmenter `VERSION`, lancer `tools/build.py` (refait le zip) et réinstaller sur le PC.
