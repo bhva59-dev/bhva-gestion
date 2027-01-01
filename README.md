@@ -169,6 +169,8 @@ Objet `Balance` : sur le PC (Chrome, Web Serial), le poids s'affiche en direct e
 
 - **Matériel visé.** Gram ZFOC-30 RS (certifiée) + câble USB-RS232, 9600 bauds, 8N1 : on envoie `05`, elle répond `06`, on envoie `11`, elle renvoie une trame `01 02 … 03 04` avec contrôle XOR (notice MU_ZFOC_Protocol_RS). Aussi : KERN FCB + KUP-03 (`SI` → `S S` ou `S D`) et les balances qui envoient `ST,GS,…` toutes seules. Le langage est reconnu tout seul puis retenu. **Pas encore essayé sur une vraie balance.**
 - **Prise du poids.** Poids stable pendant une demi-seconde, 100 g au minimum. Une fois le produit retiré, le poids est gardé ; un poids tapé à la main n'est jamais remplacé. Libre-service : la balance remplit la dernière ligne, et après « Une barquette d'un autre poids » il faut retirer le produit précédent. Enregistrer est refusé tant que le poids bouge.
+- **Certifiée ou non.** Case dans Réglages (`c`, décochée par défaut) : une balance non certifiée remplit les lots fabriqués, pour information, mais jamais « Libre-service avec prix ».
+- **My Weigh HDCS 60** (non certifiée) : lignes `:W  12.34kgS`, envoyées au retour chariot en mode SCI.0 (format lu dans la notice HD ; mode d'usine SCI.1 à changer : tenir « M » jusqu'à « SCI.x »). USB à vérifier sur la vraie.
 - **Règle.** Poids qui sert à vendre : balance homologuée (CE M), vérification chaque année pour des produits emballés à l'avance, carnet métrologique. L'appli ne le vérifie pas.
 
 ### Étiquettes à la chaîne (1er janv. 2027)

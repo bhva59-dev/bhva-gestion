@@ -1899,16 +1899,22 @@ const ImprPC = {
    qu'une fenêtre de pesée est ouverte. Trois langages, reconnus tout seuls : Gram ZFOC-30 RS (05 → 06, 11 → poids),
    KERN (« SI »), et les balances qui envoient leur poids toutes seules (« ST,GS,  0.520kg »). Réglé par appareil. */
 const Balance = {
-  MIN: 0.1,          // en dessous de 100 g, cette balance n'a pas le droit de servir à vendre
+  /* certifiée (CE M) : 100 g au minimum, et elle peut servir aux prix ; sinon, elle ne sert qu'à notre information */
+  get MIN() { return this.certifiee() ? 0.1 : 0.04; },
+  certifiee() { return (this.reglage() || {}).c === true; },
   CALME: 500,        // le même poids stable pendant ce temps (ms) avant d'être pris
   tour: 0, fin: null, lecteur: null, cible: null, phase: '', pris: null, mesure: null, vu: 0, depuis: 0, etat: '',
   possible() { return 'serial' in navigator && !isArtifact() && !window.FORCE_GESTION; },
   reglage() { try { return JSON.parse(localStorage.getItem('cbx:balance')) || null; } catch (e) { return null; } },
   ranger(o) { try { if (o) localStorage.setItem('cbx:balance', JSON.stringify(o)); else localStorage.removeItem('cbx:balance'); } catch (e) { } },
-  active() { return this.possible() && !!this.reglage(); },
+  active(prix) { return this.possible() && !!this.reglage() && (!prix || this.certifiee()); },
   /* une ligne de la balance → { kg, stable }, { trop: true } ou null (ligne sans poids) */
   comprendre(ligne) {
-    const t = ligne.trim(); let m = /^S\s+([SDI+-])(?:\s+(-?)\s*(\d+(?:\.\d+)?)\s*([a-z]+))?\s*$/i.exec(t); let stable;
+    const t = ligne.trim(); let m, stable;
+    /* My Weigh HD et HDCS : « :W  12.34kgS » ; « :M… » est un message (trop lourd, batterie…) */
+    if (/^:M/.test(t)) return { erreur: true };
+    if ((m = /^:W([ -])\s*(\d+(?:\.\d+)?)\s*(kg|lb)(S?)\s*L?$/i.exec(t))) return m[3].toLowerCase() !== 'kg' ? { unite: true } : { kg: (m[1] === '-' ? -1 : 1) * Number(m[2]), stable: m[4] !== '' };
+    m = /^S\s+([SDI+-])(?:\s+(-?)\s*(\d+(?:\.\d+)?)\s*([a-z]+))?\s*$/i.exec(t);
     if (m) { if (m[1] === '+') return { trop: true }; if (m[1] === '-') return { kg: 0, stable: false }; stable = m[1].toUpperCase() === 'S'; }
     else { if (/^OL\b/i.test(t)) return { trop: true }; m = /^(ST|US)\s*,\s*(?:NT|GS)\s*,?\s*([+-]?)\s*(\d+(?:\.\d+)?)\s*([a-z]+)$/i.exec(t); if (!m) return null; stable = m[1].toUpperCase() === 'ST'; }
     if (m[3] == null) return null; const u = m[4].toLowerCase(); if (u !== 'kg' && u !== 'g') return { unite: true };
@@ -1922,10 +1928,13 @@ const Balance = {
     if (u !== 'kg' && u !== 'g') return { unite: true };
     return { kg: Math.round((m[3] === '-' ? -1 : 1) * Number(n) * (u === 'g' ? 1 : 1000)) / 1000, stable: m[2] === 'S' };
   },
-  bande() { return this.active() ? '<div class="balance" id="balance" role="status"></div>' : ''; },
+  bande(prix) {
+    if (this.active(prix)) return '<div class="balance" id="balance" role="status"></div>';
+    return prix && this.active() ? '<div class="notice small">La balance de ce PC n\'est pas certifiée : pour une étiquette avec prix, tapez le poids lu sur la balance de vente.</div>' : '';
+  },
   /* ecrire(kg) remplit la case ; deja : elle est déjà remplie, on n'y touche pas sans qu'on le demande */
-  ouvrir(ecrire, deja) {
-    if (!this.active()) return; this.cible = ecrire; this.phase = deja ? 'garde' : 'pret'; this.pris = null; this.mesure = null; this.etat = ''; this.vu = Date.now();
+  ouvrir(ecrire, deja, prix) {
+    if (!this.active(prix)) return; this.cible = ecrire; this.phase = deja ? 'garde' : 'pret'; this.pris = null; this.mesure = null; this.etat = ''; this.vu = Date.now();
     const moi = ++this.tour; this.fin = Promise.resolve(this.fin).then(() => this.boucle(moi)); this.dessiner();
   },
   fermer() { this.tour++; this.cible = null; if (this.lecteur) this.lecteur.cancel().catch(() => { }); },
@@ -1993,7 +2002,7 @@ const Balance = {
     else if (!m) mot = 'Connexion à la balance…';
     else if (this.phase === 'garde') { mot = this.pris != null ? `Poids pris : ${fmtPoids(this.pris)}` : 'Le poids de la case est gardé.'; if (this.pris != null) ton = 'oui'; }
     else if (this.phase === 'vide') mot = 'Retirez le produit, puis posez le suivant.';
-    else if (m.kg > 0 && m.kg < this.MIN) mot = 'Trop léger : 100 g au minimum.';
+    else if (m.kg > 0 && m.kg < this.MIN) mot = `Trop léger : ${fmtPoids(this.MIN)} au minimum.`;
     else if (m.kg < this.MIN) mot = 'Emballage vide, touche TARE, puis posez le produit.';
     else if (this.phase === 'pose' && m.kg === this.pris) { mot = 'Poids pris'; ton = 'oui'; }
     else mot = 'Attendez que le poids se fixe…';
@@ -2011,7 +2020,7 @@ const Balance = {
   },
   carte() {
     if (!this.possible() || !/Windows/.test(navigator.userAgent)) return '';
-    return `<div class="card card-pad stack"><h2>Balance de ce PC</h2>${this.reglage() ? `<p class="help"><span class="pill pill-ok">Reliée</span> Le poids se remplit tout seul dans les étiquettes de traçabilité.</p><div class="row"><button class="btn" data-act="balessai">Essayer</button><button class="btn btn-sm" data-act="balrelier">Choisir une autre balance</button><button class="btn btn-sm" data-act="baloublier">Ne plus utiliser</button></div>`
+    return `<div class="card card-pad stack"><h2>Balance de ce PC</h2>${this.reglage() ? `<p class="help"><span class="pill pill-ok">Reliée</span> Le poids se remplit tout seul dans les étiquettes de traçabilité.</p><div class="row"><button class="btn" data-act="balessai">Essayer</button><button class="btn btn-sm" data-act="balrelier">Choisir une autre balance</button><button class="btn btn-sm" data-act="baloublier">Ne plus utiliser</button></div><label class="check"><input type="checkbox" data-on="balcertif" ${this.certifiee() ? 'checked' : ''}> Cette balance est certifiée pour la vente (marquage M et vignette verte). Sans cela, elle ne remplit pas les étiquettes avec prix.</label>`
       : '<p class="help">Branchez la balance en USB et allumez-la, puis touchez « Relier la balance » et choisissez-la dans la petite fenêtre de Chrome. À faire une seule fois.</p><div class="row"><button class="btn btn-primary" data-act="balrelier">Relier la balance</button></div>'}</div>`;
   }
 };
@@ -2657,7 +2666,7 @@ const LsForm = {
     const prods = Store.all('produits').filter(p => p.cat === 'viande' || p.cat === 'autre').sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     const recs = Store.all('receptions').filter(r => r.date >= addDays(t, -21) || r.id === this.rec).sort((a, b) => b.date.localeCompare(a.date));
     const esp = l.espece || 'bovin';
-    const body = `<form id="ls-form"><div class="ls-corps"><div class="stack">${Balance.bande()}
+    const body = `<form id="ls-form"><div class="ls-corps"><div class="stack">${Balance.bande(true)}
       <div class="form-grid">
         ${fld('Produit', inp('produitNom', f ? f.produitNom : (nom || ''), 'required list="dl-lsprod" autocomplete="off" data-on="lsprod" data-commit="change" placeholder="Steak de bœuf, côtes d\'agneau…"') + `<datalist id="dl-lsprod">${prods.map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>`, 'span2')}
         ${fld('Viande reçue (pour la traçabilité)', sel('reception', [['', recs.length ? '— choisir la livraison —' : '— aucune livraison enregistrée depuis 3 semaines —']].concat(recs.map(r => [r.id, `${fmtDate(r.date)} · ${r.produit} · ${r.fournisseur} · lot ${r.lotFournisseur}`])), this.rec, 'data-on="lsrec"'), 'span2')}
@@ -2685,7 +2694,7 @@ const LsForm = {
     fm.addEventListener('input', e => { if (e.target.dataset.bp != null) Balance.main(); this.maj(); }); fm.addEventListener('change', () => this.maj());
     this.dessinerPrix(); this.dessinerBq(); if (!id && nom) this.produit(nom); this.maj();
     /* la balance remplit toujours la dernière ligne de poids */
-    Balance.ouvrir(kg => { const l = $$('#ls-bq [data-bp]'); if (l.length) { l[l.length - 1].value = kg.toFixed(3).replace('.', ','); this.maj(); } }, !!this.bq[this.bq.length - 1].poids);
+    Balance.ouvrir(kg => { const l = $$('#ls-bq [data-bp]'); if (l.length) { l[l.length - 1].value = kg.toFixed(3).replace('.', ','); this.maj(); } }, !!this.bq[this.bq.length - 1].poids, true);
   },
   dessinerPrix() {
     const z = $('#ls-prix'); if (!z) return; const e = $('#f-prix'); if (e) this.prix = e.value;
@@ -5368,7 +5377,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'a0e269bb10';
+const APP_VERSION = '3b63f94c12';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -6498,6 +6507,7 @@ Object.assign(Actions, {
   sauvnow: async () => { const ok = await Sauvegardes.faire(); toast(ok ? 'Copie faite sur cet appareil' : 'Copie impossible pour le moment', ok ? 'ok' : 'err'); render(); }
 });
 Object.assign(Inputs, {
+  balcertif: el => { const c = Balance.reglage(); if (c) Balance.ranger(Object.assign(c, { c: el.checked })); },
   imprhp: el => ImprPC.ecrire({ hp: el.value }),
   imprrouleau: el => ImprPC.ecrire({ rouleau: el.value }),
   imprbrother: el => ImprPC.ecrire({ brother: el.value }),
