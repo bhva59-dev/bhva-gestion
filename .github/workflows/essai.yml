@@ -1,0 +1,33 @@
+on: { push: { branches: [essai-impression-windows] } }
+permissions: { contents: read }
+jobs:
+  essai:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: impression\Installer-BHVA-Impression.cmd < nul
+      - shell: pwsh
+        run: |
+          Get-Content "$env:LOCALAPPDATA\BHVA-Impression\installation.txt"
+          reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+          Get-PrinterDriver | Format-Table Name
+          Enable-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Features -NoRestart -ErrorAction Continue | Out-Null
+          $drv = (Get-PrinterDriver | Where-Object Name -match 'Print to PDF' | Select-Object -First 1).Name
+          Add-PrinterPort -Name C:\hp.pdf; Add-PrinterPort -Name C:\br.pdf
+          Add-PrinterPort -Name IP_mort -PrinterHostAddress 192.0.2.1
+          Add-Printer -Name "HP Essai" -DriverName $drv -PortName C:\hp.pdf
+          Add-Printer -Name "Brother QL-820NWB" -DriverName $drv -PortName C:\br.pdf
+          Add-Printer -Name "Brother eteinte" -DriverName $drv -PortName IP_mort
+          Add-Type -AssemblyName System.Drawing
+          function Img($w,$h,$t){ $b=New-Object Drawing.Bitmap ([int]($w*8)),([int]($h*8)); $g=[Drawing.Graphics]::FromImage($b); $g.Clear('White'); $g.DrawRectangle((New-Object Drawing.Pen 'Black',8),32,32,$w*8-64,$h*8-64); $g.DrawString($t,(New-Object Drawing.Font 'Arial',60),'Black',60,60); $m=New-Object IO.MemoryStream; $b.Save($m,'Png'); [Convert]::ToBase64String($m.ToArray()) }
+          $H=@{Origin='https://bhva59-dev.github.io'}; $U='http://127.0.0.1:18259'
+          "ETAT " + (Invoke-WebRequest "$U/etat" -Headers $H).Content
+          function Imp($n,$p){ $s=Get-Date; $r=Invoke-WebRequest "$U/imprimer" -Method Post -Headers $H -ContentType 'application/json' -TimeoutSec 90 -Body (@{id=[guid]::NewGuid().ToString();imprimante=$n;pages=@($p)}|ConvertTo-Json -Depth 5); "IMP $n $([int]((Get-Date)-$s).TotalSeconds)s " + $r.Content }
+          Imp "HP Essai" @(@{w=297;h=210;image=(Img 297 210 'PAYSAGE')},@{w=210;h=297;image=(Img 210 297 'PORTRAIT')})
+          Imp "Brother QL-820NWB" @(@{w=62;h=100;image=(Img 62 100 'LABEL')})
+          Imp "Brother eteinte" @(@{w=62;h=100;image=(Img 62 100 'MORTE')})
+          "file restante :"; Get-PrintJob -PrinterName "Brother eteinte" | Format-List Id,JobStatus,DocumentName
+          Start-Sleep 3
+          foreach($f in 'hp','br'){ "$f " + (Test-Path "C:\$f.pdf"); if(Test-Path "C:\$f.pdf"){ "PDF64 $f " + [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\$f.pdf")) } }
