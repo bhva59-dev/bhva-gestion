@@ -131,3 +131,13 @@ L'API publique d'Hexagonia n'envoie pas de SMS : l'envoi passe par l'extension C
 - **Ce qui reste.** La facture avant le bon, avec prix avant sans prix, reçue par mail avant scannée. L'autre n'est pas effacé : `ecarte: 'doublon'`, `doublonDe`, `doublonRaison` ; il sort de la liste, des totaux et du stock, et son scan reste joint à la facture gardée. « Ce n'est pas la même » le rétablit (`pasDoublon`).
 - **Limites.** Bons Ken Verplancken manuscrits : numéro à taper. Factures Ken Verplancken : le mail contient un lien et non un PDF, le robot ne les prend pas.
 - `GABARITS_VERSION` passé à 12 : les documents non corrigés à la main sont relus automatiquement.
+
+### Coran et Dhikr (1er janv. 2027)
+
+Rubrique « Coran et Dhikr », sous Recettes (objet `Coran`, styles `.cor-*`). Tout est propre à l'appareil : rien n'est écrit dans la base de la boucherie.
+
+- **Ce matin** : un bouton lance le programme (par défaut les adhkar du matin puis Ya-Sin), à composer avec le « + » des sourates. Après le premier lancement, le programme est gardé sur l'appareil et marche sans internet (sauf un fichier de plus de 60 Mo, à garder à la main).
+- **Sourates** : les 114, onze récitateurs (`RECITATEURS`), lues sur `cdn.mp3quran.net/audio/<récitateur>/NNN.mp3`. Adresses tirées de l'API officielle `https://www.mp3quran.net/api/v3/reciters` : si le site déplace ses fichiers, c'est là qu'il faut regarder.
+- **Dhikr** (`ADHKAR`) : textes arabes de Hisn al-Muslim (relevés dans rn0x/Adhkar-json), phonétique et sens en français rédigés pour l'appli. Le compte repart à zéro chaque jour. Audio : `coran/adhkar-matin.mp3` (Hamad ad-Durayhim, islamhouse.com).
+- **Mes audios** : fichiers son ou vidéo de l'appareil, rangés dans IndexedDB (`bhva-coran`).
+- La lecture continue sur les autres pages (petit lecteur). Une alerte la met en pause, puis elle reprend. Pas de mise à jour automatique de l'appli pendant une lecture.

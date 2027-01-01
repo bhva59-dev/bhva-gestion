@@ -1041,6 +1041,55 @@ body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[da
 .sms-clients .check{min-height:44px}
 .sms-bulle{background:var(--accent-soft);border-radius:16px 16px 16px 4px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .sms-manque{margin:0;padding-left:20px;color:var(--fg-2)}
+/* ---------- Coran et Dhikr : programme du matin, sourates, dhikr à compter, lecteur en bas d'écran ---------- */
+.cor-lancer{display:flex;align-items:center;gap:18px;width:100%;padding:20px 22px;border:0;border-radius:16px;background:var(--accent);color:var(--accent-fg);text-align:left;font:inherit;cursor:pointer;min-height:104px}
+.cor-lancer:hover{background:#1130b0}.cor-lancer:active{transform:scale(.99)}
+.cor-lancer .rond{width:64px;height:64px;flex:none;border-radius:50%;background:#fff;color:#163bdc;display:grid;place-items:center}.cor-lancer .rond svg{width:30px;height:30px}
+.cor-lancer strong{display:block;font-size:1.45rem;line-height:1.15}.cor-lancer small{display:block;margin-top:5px;font-size:.98rem;opacity:.92}
+.cor-page{display:flex;flex-direction:column;gap:16px}
+.cor-ligne{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:68px}.cor-ligne:last-child{border-bottom:0}
+.cor-ligne.joue,.cor-sourate.joue{background:var(--accent-soft)}
+.cor-ligne .main{flex:1;min-width:0}.cor-ligne .title{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}.cor-ligne .sub{font-size:.88rem;color:var(--fg-2)}
+.cor-rond{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer}.cor-rond svg{width:22px;height:22px}
+.cor-outil{width:46px;height:46px;flex:none;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg-2);display:grid;place-items:center;cursor:pointer;font-weight:700;font-size:.8rem;font-variant-numeric:tabular-nums}.cor-outil svg{width:21px;height:21px}
+.cor-outil.oui{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}.cor-outil.choisi{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}.cor-outil:disabled{opacity:.4;cursor:default}
+.cor-rapides{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}
+.cor-rapides button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.cor-ar{font-family:'Traditional Arabic','Sakkal Majalla','Geeza Pro','Noto Naskh Arabic','Segoe UI',serif;direction:rtl;unicode-bidi:isolate}
+.cor-rapides button>span{white-space:nowrap}.cor-rapides .cor-ar{font-size:1.25rem;font-weight:400;color:var(--fg-2)}
+.cor-choix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:620px){.cor-choix{grid-template-columns:1fr}}
+.cor-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:10px}
+.cor-sourate{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);content-visibility:auto;contain-intrinsic-size:auto 72px}
+.cor-sourate .ouvrir{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:54px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cor-sourate .no{width:40px;height:40px;flex:none;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}.cor-sourate.joue .no{background:var(--accent);color:#fff}
+.cor-sourate .nom{flex:1;min-width:0}.cor-sourate .nom b{display:block;font-size:1.05rem}.cor-sourate .nom span{display:block;font-size:.85rem;color:var(--fg-2)}
+.cor-sourate .cor-ar{font-size:1.35rem}@media(max-width:420px){.cor-sourate .cor-ar{display:none}}
+.cor-dhikr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px;align-items:start}
+.cor-carte{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:10px}
+.cor-carte h3{font-size:1.08rem}.cor-carte .cor-ar{font-size:1.6rem;line-height:1.95;white-space:pre-line;text-align:right}
+.cor-carte .ph{font-style:italic;color:var(--fg-2);font-size:.95rem}.cor-carte .fr{font-size:.98rem}.cor-carte p{margin:0}
+.cor-compter{min-height:64px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-variant-numeric:tabular-nums}
+.cor-compter:active{filter:brightness(.9)}.cor-carte.fait .cor-compter{background:var(--ok-soft);color:var(--ok)}.cor-carte.fait :is(.cor-ar,.ph,.fr){display:none}
+.cor-avance{height:8px;border-radius:9px;background:var(--surface-3);overflow:hidden}.cor-avance i{display:block;height:100%;background:var(--ok);transition:width var(--t-base)}
+/* le lecteur : toute la largeur sur l'onglet, une petite pastille sur les autres pages */
+.cor-lecteur{position:fixed;left:0;right:0;bottom:0;z-index:44;display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#0d1b4c;color:#fff;box-shadow:0 -6px 24px rgba(8,14,40,.25)}
+.cor-lecteur[hidden]{display:none}body.poste .cor-lecteur{left:var(--rail);padding-left:34px;padding-right:34px}
+.cor-lecteur .titre{width:min(30%,320px);min-width:0}.cor-lecteur .titre b,.cor-lecteur .titre span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cor-lecteur .titre span{font-size:.85rem;opacity:.8}
+.cor-lecteur button{width:52px;height:52px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}.cor-lecteur button svg{width:23px;height:23px}
+.cor-lecteur .principal{background:#fff;color:#163bdc}.cor-lecteur button.on{background:#ffd60a;color:#111}
+.cor-lecteur .temps{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-variant-numeric:tabular-nums;font-size:.9rem}.cor-lecteur input[type=range]{flex:1;min-width:0;height:34px;accent-color:#fff;cursor:pointer}
+.cor-lecteur video{position:absolute;right:16px;bottom:calc(100% + 12px);width:min(480px,calc(100vw - 32px));max-height:50vh;border-radius:12px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.cor-lecteur:not(.image) video{width:1px;height:1px;opacity:0;pointer-events:none}
+body.cor-ouvert[data-cor-page] .page{padding-bottom:130px}
+body.cor-ouvert[data-cor-page] :is(.toast-wrap,.sound-hint){bottom:96px}
+@media(max-width:720px){body[data-cor-page] .cor-lecteur{flex-wrap:wrap}body[data-cor-page] .cor-lecteur .titre{flex:1;width:auto}body[data-cor-page] .cor-lecteur .temps{order:9;flex-basis:100%}body.cor-ouvert[data-cor-page] .page{padding-bottom:180px}body.cor-ouvert[data-cor-page] :is(.toast-wrap,.sound-hint){bottom:146px}}
+body:not([data-cor-page]) .cor-lecteur{left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:7px 9px 7px 20px;border-radius:999px;max-width:min(360px,calc(100vw - 32px));box-shadow:0 8px 28px rgba(8,14,40,.4)}
+body:not([data-cor-page]) .cor-lecteur .titre{width:auto;flex:1}body:not([data-cor-page]) .cor-lecteur :is(.temps,.secondaire,.titre span){display:none}body:not([data-cor-page]) .cor-lecteur button{width:46px;height:46px}
+body:not([data-cor-page]) .cor-lecteur.image video{width:min(320px,calc(100vw - 32px));right:0}
+body.poste:not([data-cor-page]) .cor-lecteur{left:680px;right:auto;top:10px;bottom:auto;height:56px;width:340px;box-shadow:none}body.poste:not([data-cor-page]) .cor-lecteur video{bottom:auto;top:calc(100% + 24px)}
+@media(max-width:480px){body[data-cor-page] .tabs{gap:6px}body[data-cor-page] .tabs button{flex:1 1 auto;padding:0 6px;font-size:.92rem}}
+body:has(.alarm) .cor-lecteur,body:has(.pave) .cor-lecteur,body:has(.clavier) .cor-lecteur{display:none}
+@media print{.cor-lecteur{display:none}}
 .sms-manque:empty{display:none}
 body[data-route="stocks"] input[data-on="stmin"]{min-height:44px!important}
 body:is([data-route="prix"],[data-route="evolution"],[data-route="recettes"],[data-route="stocks"]) .check{min-height:44px}
@@ -1429,6 +1478,7 @@ const ROUTES = [
   { id: 'stocks', label: 'Stocks', icon: 'boxes' },
   { id: 'ventes', label: 'Ventes & marges', icon: 'chart' },
   { id: 'recettes', label: 'Recettes', icon: 'book' },
+  { id: 'coran', label: 'Coran et Dhikr', icon: 'lune' },
   { id: 'reglages', label: 'Réglages', icon: 'gear' }
 ];
 const Views = {};
@@ -4834,7 +4884,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'c359df372c';
+const APP_VERSION = 'f792910e06';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -6066,7 +6116,7 @@ const Comptes = {
   vider(id) {
     if (!/^[a-z0-9]{4,16}$/.test(id || '')) return;
     try { const pre = 'cb@' + id + ':'; const cles = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre)) cles.push(k); } cles.forEach(k => localStorage.removeItem(k)); } catch (e) { }
-    try { indexedDB.deleteDatabase('bhva-sauvegardes@' + id); } catch (e) { }
+    try { indexedDB.deleteDatabase('bhva-sauvegardes@' + id); indexedDB.deleteDatabase('bhva-coran@' + id); } catch (e) { }
   },
   supprimer(id) { this.vider(id); this.ecrire(this.liste().filter(x => x.id !== id)); if (id === ESPACE) this.aller(''); else render(); },
   noter(nom, email) { const l = this.liste(); const x = l.find(y => y.id === ESPACE); if (x) { x.nom = nom; x.email = email; this.ecrire(l); } },
@@ -6222,6 +6272,211 @@ Object.assign(Actions, {
   ppproduit: () => { location.hash = '#prix'; setTimeout(() => { if (currentRoute() === 'prix' && !_modal) Actions.newp(); }, 450); },
   ppmasquer: () => { LS.set('pp:masque', true); render(); }
 });
+/* ===================== Coran et Dhikr =====================
+   Sourates : mp3quran.net (114 par récitateur), lues en direct ou gardées sur l'appareil.
+   Adhkar du matin : texte de Hisn al-Muslim, audio dans coran/ (lecture Hamad ad-Durayhim, islamhouse.com).
+   Tout est propre à l'appareil : réglages dans LS, sons dans IndexedDB. Rien n'est écrit dans la base de la boucherie. */
+const ADHKAR = [{"id":1,"n":1,"t":"Ayat al-Kursi","ar":"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ\nاللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ","ph":"A‘oudhou billâhi mina-ch-chaytâni-r-rajîm. Allâhou lâ ilâha illâ houwa-l-Hayyou-l-Qayyoûm, lâ ta’khoudhouhou sinatoun wa lâ nawm, lahou mâ fi-s-samâwâti wa mâ fi-l-ard, man dhâ-lladhî yachfa‘ou ‘indahou illâ bi-idhnih, ya‘lamou mâ bayna aydîhim wa mâ khalfahoum, wa lâ youhîtoûna bi-chay-in min ‘ilmihi illâ bimâ châ’, wasi‘a koursiyyouhou-s-samâwâti wa-l-ard, wa lâ ya’oûdouhou hifzhouhoumâ, wa houwa-l-‘Aliyyou-l-‘Azhîm.","fr":"Le verset du Trône (sourate 2, verset 255)."},{"id":2,"n":3,"t":"Al-Ikhlas, Al-Falaq, An-Nas","ar":"بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\nقُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ","ph":"Qoul houwa-llâhou ahad… Qoul a‘oûdhou bi-rabbi-l-falaq… Qoul a‘oûdhou bi-rabbi-n-nâs…","fr":"Les trois dernières sourates (112, 113 et 114), à lire l’une après l’autre."},{"id":3,"n":1,"t":"Asbahna wa asbaha-l-moulk","ar":"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ","ph":"Asbahnâ wa asbaha-l-moulkou lillâh, wa-l-hamdou lillâh, lâ ilâha illa-llâhou wahdahou lâ charîka lah, lahou-l-moulkou wa lahou-l-hamdou wa houwa ‘alâ koulli chay-in qadîr. Rabbi as’alouka khayra mâ fî hâdha-l-yawmi wa khayra mâ ba‘dah, wa a‘oûdhou bika min charri mâ fî hâdha-l-yawmi wa charri mâ ba‘dah. Rabbi a‘oûdhou bika mina-l-kasali wa soû’i-l-kibar. Rabbi a‘oûdhou bika min ‘adhâbin fi-n-nâri wa ‘adhâbin fi-l-qabr.","fr":"Nous voilà au matin, et la royauté appartient à Allah. Louange à Allah. Nulle divinité sauf Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose. Seigneur, je Te demande le bien de ce jour et de ce qui le suit, et je me réfugie auprès de Toi contre le mal de ce jour et de ce qui le suit. Seigneur, je me réfugie auprès de Toi contre la paresse et les maux de la vieillesse. Seigneur, je me réfugie auprès de Toi contre un châtiment dans le Feu et un châtiment dans la tombe."},{"id":4,"n":1,"t":"Allahoumma bika asbahna","ar":"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ","ph":"Allâhoumma bika asbahnâ, wa bika amsaynâ, wa bika nahyâ, wa bika namoûtou wa ilayka-n-nouchoûr.","fr":"Ô Allah, c’est par Toi que nous arrivons au matin et par Toi que nous arrivons au soir, par Toi que nous vivons et par Toi que nous mourons, et c’est vers Toi la résurrection."},{"id":5,"n":1,"t":"Sayyid al-Istighfar","ar":"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ","ph":"Allâhoumma anta rabbî lâ ilâha illâ ant, khalaqtanî wa anâ ‘abdouk, wa anâ ‘alâ ‘ahdika wa wa‘dika ma-stata‘t, a‘oûdhou bika min charri mâ sana‘t, aboû’ou laka bi-ni‘matika ‘alayya wa aboû’ou bi-dhanbî, fa-ghfir lî fa-innahou lâ yaghfirou-dh-dhounoûba illâ ant.","fr":"Ô Allah, Tu es mon Seigneur, nulle divinité sauf Toi. Tu m’as créé et je suis Ton serviteur, je tiens mon engagement et ma promesse envers Toi autant que je peux. Je me réfugie auprès de Toi contre le mal que j’ai fait. Je reconnais Ton bienfait sur moi et je reconnais mon péché : pardonne-moi, car nul ne pardonne les péchés sauf Toi.","note":"La meilleure demande de pardon"},{"id":6,"n":4,"t":"Allahoumma inni asbahtou ouchhidouk","ar":"اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ","ph":"Allâhoumma innî asbahtou ouchhidouk, wa ouchhidou hamalata ‘archik, wa malâ’ikatika wa jamî‘a khalqik, annaka anta-llâhou lâ ilâha illâ anta wahdaka lâ charîka lak, wa anna Mouhammadan ‘abdouka wa rasoûlouk.","fr":"Ô Allah, me voilà au matin : je Te prends à témoin, ainsi que les porteurs de Ton Trône, Tes anges et toutes Tes créatures, que Tu es Allah, nulle divinité sauf Toi, Seul, sans associé, et que Mouhammad est Ton serviteur et Ton messager."},{"id":7,"n":1,"t":"Allahoumma ma asbaha bi min ni‘ma","ar":"اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ","ph":"Allâhoumma mâ asbaha bî min ni‘matin aw bi-ahadin min khalqik, fa-minka wahdaka lâ charîka lak, fa-laka-l-hamdou wa laka-ch-choukr.","fr":"Ô Allah, tout bienfait que j’ai ce matin, moi ou l’une de Tes créatures, vient de Toi Seul, sans associé. À Toi la louange et à Toi la gratitude."},{"id":8,"n":3,"t":"Allahoumma ‘afini fi badani","ar":"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ","ph":"Allâhoumma ‘âfinî fî badanî, Allâhoumma ‘âfinî fî sam‘î, Allâhoumma ‘âfinî fî basarî, lâ ilâha illâ ant. Allâhoumma innî a‘oûdhou bika mina-l-koufri wa-l-faqr, wa a‘oûdhou bika min ‘adhâbi-l-qabr, lâ ilâha illâ ant.","fr":"Ô Allah, accorde la santé à mon corps, à mon ouïe et à ma vue. Nulle divinité sauf Toi. Ô Allah, je me réfugie auprès de Toi contre la mécréance et la pauvreté, et contre le châtiment de la tombe. Nulle divinité sauf Toi."},{"id":9,"n":7,"t":"Hasbiya-llah","ar":"حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ","ph":"Hasbiya-llâhou lâ ilâha illâ houwa, ‘alayhi tawakkaltou wa houwa rabbou-l-‘archi-l-‘azhîm.","fr":"Allah me suffit, nulle divinité sauf Lui. C’est à Lui que je m’en remets, et Il est le Seigneur du Trône immense."},{"id":10,"n":1,"t":"Allahoumma inni as’alouka-l-‘afwa wa-l-‘afiya","ar":"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي","ph":"Allâhoumma innî as’alouka-l-‘afwa wa-l-‘âfiyata fi-d-dounyâ wa-l-âkhira. Allâhoumma innî as’alouka-l-‘afwa wa-l-‘âfiyata fî dînî wa dounyâya wa ahlî wa mâlî. Allâhoumma-stour ‘awrâtî wa âmin raw‘âtî. Allâhoumma-hfazhnî min bayni yadayya wa min khalfî, wa ‘an yamînî wa ‘an chimâlî, wa min fawqî, wa a‘oûdhou bi-‘azhamatika an oughtâla min tahtî.","fr":"Ô Allah, je Te demande le pardon et la préservation ici-bas et dans l’au-delà. Ô Allah, je Te demande le pardon et la préservation dans ma religion, ma vie, ma famille et mes biens. Ô Allah, cache mes défauts et apaise mes craintes. Ô Allah, protège-moi devant et derrière, à droite, à gauche et au-dessus de moi, et je me réfugie auprès de Ta grandeur contre ce qui me prendrait par-dessous."},{"id":11,"n":1,"t":"Allahoumma ‘alima-l-ghayb","ar":"اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ","ph":"Allâhoumma ‘âlima-l-ghaybi wa-ch-chahâda, fâtira-s-samâwâti wa-l-ard, rabba koulli chay-in wa malîkah, achhadou an lâ ilâha illâ ant, a‘oûdhou bika min charri nafsî, wa min charri-ch-chaytâni wa charakih, wa an aqtarifa ‘alâ nafsî soû’an aw ajourrahou ilâ mouslim.","fr":"Ô Allah, Toi qui connais l’invisible et le visible, Créateur des cieux et de la terre, Seigneur et Maître de toute chose, j’atteste qu’il n’y a de divinité que Toi. Je me réfugie auprès de Toi contre le mal de mon âme, contre le mal du diable et ses pièges, et contre le fait de me nuire ou de nuire à un musulman."},{"id":12,"n":3,"t":"Bismillahi-lladhi la yadourrou","ar":"بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ","ph":"Bismi-llâhi-lladhî lâ yadourrou ma‘a-smihi chay-oun fi-l-ardi wa lâ fi-s-samâ’, wa houwa-s-samî‘ou-l-‘alîm.","fr":"Au nom d’Allah : avec Son nom, rien ne peut nuire sur terre ni dans le ciel, et Il est Celui qui entend tout et sait tout."},{"id":13,"n":3,"t":"Raditou billahi rabban","ar":"رَضِيتُ بِاللَّهِ رَبّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ ﷺ نَبِيّاً","ph":"Radîtou billâhi rabban, wa bi-l-islâmi dînan, wa bi-Mouhammadin salla-llâhou ‘alayhi wa sallama nabiyyan.","fr":"J’agrée Allah comme Seigneur, l’islam comme religion et Mouhammad, paix et bénédictions sur lui, comme prophète."},{"id":14,"n":1,"t":"Ya Hayyou ya Qayyoum","ar":"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ","ph":"Yâ Hayyou yâ Qayyoûm, bi-rahmatika astaghîth, aslih lî cha’nî koullah, wa lâ takilnî ilâ nafsî tarfata ‘ayn.","fr":"Ô Vivant, ô Celui qui subsiste par Lui-même, j’implore le secours de Ta miséricorde : améliore toute ma situation et ne me laisse pas à moi-même, même le temps d’un clin d’œil."},{"id":15,"n":1,"t":"Asbahna … rabbi-l-‘alamin","ar":"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ","ph":"Asbahnâ wa asbaha-l-moulkou lillâhi rabbi-l-‘âlamîn. Allâhoumma innî as’alouka khayra hâdha-l-yawm : fathahou wa nasrahou wa noûrahou wa barakatahou wa houdâh, wa a‘oûdhou bika min charri mâ fîhi wa charri mâ ba‘dah.","fr":"Nous voilà au matin, et la royauté appartient à Allah, Seigneur des mondes. Ô Allah, je Te demande le bien de ce jour : sa réussite, son secours, sa lumière, sa bénédiction et sa guidée, et je me réfugie auprès de Toi contre le mal qu’il contient et le mal qui le suit."},{"id":16,"n":1,"t":"Asbahna ‘ala fitrati-l-islam","ar":"أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ","ph":"Asbahnâ ‘alâ fitrati-l-islâm, wa ‘alâ kalimati-l-ikhlâs, wa ‘alâ dîni nabiyyinâ Mouhammadin salla-llâhou ‘alayhi wa sallam, wa ‘alâ millati abînâ Ibrâhîma hanîfan mousliman wa mâ kâna mina-l-mouchrikîn.","fr":"Nous voilà au matin sur la nature première de l’islam, sur la parole de sincérité, sur la religion de notre prophète Mouhammad, paix et bénédictions sur lui, et sur la voie de notre père Ibrahim, droit et soumis, qui n’était pas des associateurs."},{"id":17,"n":100,"t":"Soubhana-llahi wa bihamdih","ar":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","ph":"Soubhâna-llâhi wa bihamdih.","fr":"Gloire et louange à Allah."},{"id":18,"n":10,"t":"La ilaha illa-llah wahdah","ar":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","ph":"Lâ ilâha illa-llâhou wahdahou lâ charîka lah, lahou-l-moulkou wa lahou-l-hamdou wa houwa ‘alâ koulli chay-in qadîr.","fr":"Nulle divinité sauf Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.","note":"100 fois pour qui le peut"},{"id":20,"n":3,"t":"Soubhana-llahi … ‘adada khalqih","ar":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ","ph":"Soubhâna-llâhi wa bihamdih : ‘adada khalqih, wa ridâ nafsih, wa zinata ‘archih, wa midâda kalimâtih.","fr":"Gloire et louange à Allah, autant que le nombre de Ses créatures, autant qu’Il l’agrée, autant que le poids de Son Trône et que l’encre de Ses paroles."},{"id":21,"n":1,"t":"Allahoumma inni as’alouka ‘ilman nafi‘an","ar":"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً","ph":"Allâhoumma innî as’alouka ‘ilman nâfi‘an, wa rizqan tayyiban, wa ‘amalan moutaqabbalan.","fr":"Ô Allah, je Te demande une science utile, une subsistance pure et des actes acceptés."},{"id":22,"n":100,"t":"Astaghfirou-llah","ar":"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","ph":"Astaghfirou-llâha wa atoûbou ilayh.","fr":"Je demande pardon à Allah et je me repens à Lui.","note":"Dans la journée"},{"id":24,"n":10,"t":"Prière sur le Prophète","ar":"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ","ph":"Allâhoumma salli wa sallim ‘alâ nabiyyinâ Mouhammad.","fr":"Ô Allah, prie et accorde le salut sur notre prophète Mouhammad."}];
+const SOURATES = [["الفاتحة","Al-Fatihah","L'ouverture",7],["البقرة","Al-Baqarah","La vache",286],["آل عمران","Ali 'Imran","La famille de 'imran",200],["النساء","An-Nisa","Les femmes",176],["المائدة","Al-Ma'idah","La table servie",120],["الأنعام","Al-An'am","Les bestiaux",165],["الأعراف","Al-A'raf","Al-A'raf",206],["الأنفال","Al-Anfal","Le butin",75],["التوبة","At-Tawbah","Le repentir",129],["يونس","Yunus","Jonas",109],["هود","Hud","Houd",123],["يوسف","Yusuf","Joseph",111],["الرعد","Ar-Ra'd","Le tonnerre",43],["ابراهيم","Ibrahim","Abraham",52],["الحجر","Al-Hijr","Al-Hijr",99],["النحل","An-Nahl","Les abeilles",128],["الإسراء","Al-Isra","Le voyage nocturne",111],["الكهف","Al-Kahf","La caverne",110],["مريم","Maryam","Marie",98],["طه","Taha","Ta-Ha",135],["الأنبياء","Al-Anbya","Les prophètes",112],["الحج","Al-Hajj","Le pèlerinage",78],["المؤمنون","Al-Mu'minun","Les croyants",118],["النور","An-Nur","La lumière",64],["الفرقان","Al-Furqan","Le discernement",77],["الشعراء","Ash-Shu'ara","Les poètes",227],["النمل","An-Naml","Les fourmis",93],["القصص","Al-Qasas","Le récit",88],["العنكبوت","Al-'Ankabut","L'araignée",69],["الروم","Ar-Rum","Les romains",60],["لقمان","Luqman","Louqman",34],["السجدة","As-Sajdah","La prosternation",30],["الأحزاب","Al-Ahzab","Les coalisés",73],["سبإ","Saba","Saba'",54],["فاطر","Fatir","Le Créateur",45],["يس","Ya-Sin","Ya-Sin",83],["الصافات","As-Saffat","Les rangés",182],["ص","Sad","Sad",88],["الزمر","Az-Zumar","Les groupes",75],["غافر","Ghafir","Le Pardonneur",85],["فصلت","Fussilat","Les versets explicites",54],["الشورى","Ash-Shuraa","La concertation",53],["الزخرف","Az-Zukhruf","L'ornement",89],["الدخان","Ad-Dukhan","La fumée",59],["الجاثية","Al-Jathiyah","L'agenouillée",37],["الأحقاف","Al-Ahqaf","Al-Ahqaf",35],["محمد","Muhammad","Mouhammad",38],["الفتح","Al-Fath","La victoire éclatante",29],["الحجرات","Al-Hujurat","Les appartements",18],["ق","Qaf","Qaf",45],["الذاريات","Adh-Dhariyat","Qui éparpillent",60],["الطور","At-Tur","Le mont At-Tour",49],["النجم","An-Najm","L'étoile",62],["القمر","Al-Qamar","La lune",55],["الرحمن","Ar-Rahman","Le Tout Miséricordieux",78],["الواقعة","Al-Waqi'ah","L'inévitable",96],["الحديد","Al-Hadid","Le fer",29],["المجادلة","Al-Mujadila","La discussion",22],["الحشر","Al-Hashr","L'exode",24],["الممتحنة","Al-Mumtahanah","L'éprouvée",13],["الصف","As-Saf","Le rang",14],["الجمعة","Al-Jumu'ah","Le vendredi",11],["المنافقون","Al-Munafiqun","Les hypocrites",11],["التغابن","At-Taghabun","La grande perte",18],["الطلاق","At-Talaq","Le divorce",12],["التحريم","At-Tahrim","L'interdiction",12],["الملك","Al-Mulk","La royauté",30],["القلم","Al-Qalam","La plume",52],["الحاقة","Al-Haqqah","L'inéluctable",52],["المعارج","Al-Ma'arij","Les voies d'ascension",44],["نوح","Nuh","Noé",28],["الجن","Al-Jinn","Les djinns",28],["المزمل","Al-Muzzammil","L'enveloppé",20],["المدثر","Al-Muddaththir","Celui qui se couvre",56],["القيامة","Al-Qiyamah","La résurrection",40],["الانسان","Al-Insan","L'homme",31],["المرسلات","Al-Mursalat","Les envoyés",50],["النبإ","An-Naba","La nouvelle",40],["النازعات","An-Nazi'at","Ceux qui arrachent",46],["عبس","'Abasa","Il s'est renfrogné",42],["التكوير","At-Takwir","L'obscurcissement",29],["الإنفطار","Al-Infitar","La rupture",19],["المطففين","Al-Mutaffifin","Les fraudeurs",36],["الإنشقاق","Al-Inshiqaq","La déchirure",25],["البروج","Al-Buruj","Les constellations",22],["الطارق","At-Tariq","L'astre nocturne",17],["الأعلى","Al-A'la","Le Très-Haut",19],["الغاشية","Al-Ghashiyah","L'enveloppante",26],["الفجر","Al-Fajr","L'aube",30],["البلد","Al-Balad","La cité",20],["الشمس","Ash-Shams","Le soleil",15],["الليل","Al-Layl","La nuit",21],["الضحى","Ad-Duhaa","Le jour montant",11],["الشرح","Ash-Sharh","L'ouverture",8],["التين","At-Tin","Les figues",8],["العلق","Al-'Alaq","L'adhérence",19],["القدر","Al-Qadr","La destinée",5],["البينة","Al-Bayyinah","La preuve",8],["الزلزلة","Az-Zalzalah","Le séisme",8],["العاديات","Al-'Adiyat","Les coursiers",11],["القارعة","Al-Qari'ah","Le fracas",11],["التكاثر","At-Takathur","La course aux richesses",8],["العصر","Al-'Asr","Le temps",3],["الهمزة","Al-Humazah","Les calomniateurs",9],["الفيل","Al-Fil","L'éléphant",5],["قريش","Quraysh","Les Quraysh",4],["الماعون","Al-Ma'un","L'entraide",7],["الكوثر","Al-Kawthar","L'abondance",3],["الكافرون","Al-Kafirun","Les mécréants",6],["النصر","An-Nasr","Le secours",3],["المسد","Al-Masad","Les fibres",5],["الإخلاص","Al-Ikhlas","La sincérité",4],["الفلق","Al-Falaq","L'aube naissante",5],["الناس","An-Nas","Les humains",6]];
+const RECITATEURS = [
+  ['alafasy', 'Mishary Alafasy', 'mishary-alafasy/r1'], ['sudais', 'Abderrahmane As-Soudais', 'abdulrahman-sudais/r1'], ['maher', 'Maher Al-Mouaiqly', 'maher-muaiqly/r1'],
+  ['dosari', 'Yasser Ad-Dossari', 'yasser-dosari/r1'], ['ghamidi', 'Saad Al-Ghamidi', 'saad-ghamdi/r1'], ['ajmi', 'Ahmed Al-Ajmi', 'ahmad-ajmi/r1'],
+  ['basit', 'Abdelbasset Abdessamad', 'abdulbasit-abdulsamad/r3'], ['minshawi', 'Mohamed Siddiq Al-Minshawi', 'muhammad-minshawi/r1'], ['husary', 'Mahmoud Khalil Al-Houssary', 'mahmoud-husary/r1'],
+  ['kouchi', 'Laâyoun El Kouchi (Warsh)', 'laayoun-kouchi/r1'], ['kazabri', 'Omar Al-Kazabri (Warsh)', 'omar-kazabri/r1']
+];
+Object.assign(I, {
+  lune: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500z"/><path d="m17 3 .8 1.9 2 .2-1.5 1.4.4 2-1.7-1-1.7 1 .4-2-1.5-1.4 2-.2z"/></svg>',
+  lecture: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15a1 1 0 0 0 1.5.86l12-7.500a1 1 0 0 0 0-1.720l-12-7.500A1 1 0 0 0 7 4.500z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>',
+  suivant: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.500v13a1 1 0 0 0 1.5.86l10-6.500a1 1 0 0 0 0-1.720l-10-6.500A1 1 0 0 0 4 5.500z"/><rect x="17" y="4" width="3" height="16" rx="1"/></svg>',
+  boucle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+  monter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>'
+});
+const Coran = {
+  BASE: 'bhva-coran' + (ESPACE ? '@' + ESPACE : ''), GENRES: [['rappel', 'Rappel'], ['sourate', 'Sourate'], ['dhikr', 'Dhikr']], RAPIDES: [1, 2, 18, 36, 55, 56, 67, 112],
+  onglet: 'matin', cherche: '', fiches: new Map(), charge: null, enCours: new Map(), file: [], rang: -1, boucle: false, el: null, url: '', suspendu: false, essai: 0,
+
+  /* ---- réglages de l'appareil ---- */
+  recit() { const k = LS.get('coran:recitateur', 'alafasy'); return RECITATEURS.some(r => r[0] === k) ? k : 'alafasy'; },
+  programme() { const p = LS.get('coran:programme', null); return (Array.isArray(p) ? p : ['adhkar', 's:' + this.recit() + ':36']).filter(id => this.piste(id)); },
+  noter(p) { LS.set('coran:programme', p); },
+  /* une piste : 'adhkar', 's:<récitateur>:<sourate>' ou 'f:<fichier ajouté>' */
+  piste(id) {
+    if (id === 'adhkar') return { id, titre: 'Adhkar du matin', sous: 'Hisn al-Muslim · 11 min', url: 'coran/adhkar-matin.mp3' };
+    const m = /^s:([a-z]+):(\d+)$/.exec(id);
+    if (m) { const r = RECITATEURS.find(x => x[0] === m[1]), s = SOURATES[m[2] - 1]; return r && s ? { id, titre: `${m[2]}. ${s[1]}`, sous: r[1], url: `https://cdn.mp3quran.net/audio/${r[2]}/${String(m[2]).padStart(3, '0')}.mp3` } : null; }
+    const f = this.fiches.get(id); if (f) return { id, titre: f.nom, sous: (this.GENRES.find(g => g[0] === f.genre) || this.GENRES[0])[1], video: /^video\//.test(f.type) };
+    return /^f:/.test(id) && !this.charge ? { id, titre: '…', sous: '' } : null;   // la liste de l'appareil n'est pas encore lue
+  },
+
+  /* ---- sons gardés sur l'appareil : « fiches » (légères, lues au départ) et « sons » (les fichiers) ---- */
+  bd() { return new Promise((res, rej) => { if (!('indexedDB' in window)) return rej(new Error('mémoire indisponible')); const r = indexedDB.open(this.BASE, 1); r.onupgradeneeded = () => { r.result.createObjectStore('fiches', { keyPath: 'id' }); r.result.createObjectStore('sons'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async tx(mode, faire) { const bd = await this.bd(); try { return await new Promise((res, rej) => { const t = bd.transaction(['fiches', 'sons'], mode); const q = faire(t.objectStore('fiches'), t.objectStore('sons')); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error || new Error('mémoire pleine')); }); } finally { bd.close(); } },
+  ouvrir() { if (!this._lecture) this._lecture = this.tx('readonly', f => f.getAll()).then(l => { (l || []).forEach(x => this.fiches.set(x.id, x)); }).catch(e => console.error(e)).then(() => { this.charge = true; this.peindre(); }); return this._lecture; },
+  async ranger(fiche, blob) { await this.tx('readwrite', (f, s) => { f.put(fiche); s.put(blob, fiche.id); }); this.fiches.set(fiche.id, fiche); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { } },
+  async oublier(id) { await this.tx('readwrite', (f, s) => { f.delete(id); s.delete(id); }); this.fiches.delete(id); },
+  peindre() { if (UI.ready && currentRoute() === 'coran') render(); },
+
+  /* télécharge une piste et la garde ; auto = de lui-même (programme du matin) : ni message, ni gros fichier */
+  async garder(id, auto) {
+    await this.ouvrir();
+    const p = this.piste(id); if (!p || !p.url || this.fiches.has(id) || this.enCours.has(id)) return;
+    const suivi = { pc: 0, stop: new AbortController() }; this.enCours.set(id, suivi); if (!auto) this.peindre();
+    try {
+      const r = await fetch(p.url, { signal: suivi.stop.signal }); if (!r.ok) throw new Error('réponse ' + r.status);
+      const total = +r.headers.get('content-length') || 0;
+      if (auto && total > 60e6) { suivi.stop.abort(); return; }
+      const lect = r.body.getReader(), morceaux = []; let n = 0;
+      for (; ;) { const { done, value } = await lect.read(); if (done) break; morceaux.push(value); n += value.length; const pc = total ? Math.floor(100 * n / total) : 0; if (pc !== suivi.pc) { suivi.pc = pc; document.querySelectorAll(`[data-cor-pc="${id}"]`).forEach(b => { b.textContent = pc + '%'; }); } }
+      if (total && n < total) throw new Error('coupure');
+      await this.ranger({ id, taille: n, type: 'audio/mpeg', t: new Date().toISOString() }, new Blob(morceaux, { type: 'audio/mpeg' }));
+      if (!auto) toast(`${p.titre} est gardée sur cet appareil`, 'ok');
+    } catch (e) { if (!auto && e.name !== 'AbortError') toast(e.name === 'QuotaExceededError' || /pleine/.test(e.message) ? 'Plus assez de place sur cet appareil' : 'Téléchargement interrompu. Vérifiez internet puis recommencez.', 'err', 5000); }
+    finally { this.enCours.delete(id); this.peindre(); }
+  },
+  async garderProgramme() { if (!navigator.onLine) return; for (const id of this.programme()) await this.garder(id, true); },
+
+  /* ---- lecteur ---- */
+  monter() {
+    if (this.el) return; const d = document.createElement('div'); d.className = 'cor-lecteur'; d.hidden = true; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Lecture en cours');
+    d.innerHTML = `<audio preload="auto"></audio><video playsinline preload="auto"></video><div class="titre"><b></b><span></span></div><button class="principal" data-act="corpause" aria-label="Pause">${I.pause}</button><button class="secondaire" data-act="corsuivant" aria-label="Suivant">${I.suivant}</button><div class="temps"><span data-t="la">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="Avancement"><span data-t="fin">0:00</span></div><button class="secondaire" data-act="corboucle" aria-label="Répéter" aria-pressed="false">${I.boucle}</button><button data-act="corstop" aria-label="Arrêter">${I.x}</button>`;
+    document.body.appendChild(d); this.el = d;
+    d.querySelectorAll('audio,video').forEach(m => {
+      const moi = f => () => { if (m === this.son) f(); };
+      m.addEventListener('timeupdate', moi(() => this.temps())); m.addEventListener('durationchange', moi(() => this.temps()));
+      m.addEventListener('play', moi(() => this.etat())); m.addEventListener('pause', moi(() => this.etat()));
+      m.addEventListener('ended', moi(() => { if (this.boucle) { m.currentTime = 0; m.play().catch(() => { }); } else this.suivant(true); }));
+      m.addEventListener('error', moi(() => { if (m.getAttribute('src')) this.panne(); }));
+    });
+    const r = d.querySelector('input'); r.addEventListener('input', () => { this._tire = true; const D = this.son && this.son.duration; if (isFinite(D)) d.querySelector('[data-t="la"]').textContent = this.mn(D * r.value / 1000); });
+    r.addEventListener('change', () => { this._tire = false; const D = this.son && this.son.duration; if (isFinite(D)) this.son.currentTime = D * r.value / 1000; });
+  },
+  mn(s) { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; },
+  temps() { if (!this.son || this._tire) return; const t = this.son.currentTime, D = this.son.duration, ok = isFinite(D) && D > 0; this.el.querySelector('[data-t="la"]').textContent = this.mn(t); this.el.querySelector('[data-t="fin"]').textContent = ok ? this.mn(D) : ''; this.el.querySelector('input').value = ok ? 1000 * t / D : 0; },
+  joue() { return !!this.son && !this.son.paused && !this.son.ended; },
+  actuelle() { return this.rang >= 0 ? this.file[this.rang] : ''; },
+  etat() {
+    if (!this.el) return; const id = this.actuelle(), p = id && this.piste(id), on = this.joue();
+    document.querySelectorAll('.cor-rond').forEach(b => { b.innerHTML = on && b.dataset.id === id ? I.pause : I.lecture; });
+    this.el.hidden = !p; document.body.classList.toggle('cor-ouvert', !!p); if (!p) return;
+    this.el.querySelector('.titre b').textContent = p.titre; this.el.querySelector('.titre span').textContent = p.sous + (this.file.length > 1 ? ` · ${this.rang + 1} sur ${this.file.length}` : '');
+    const b = this.el.querySelector('.principal'); b.innerHTML = on ? I.pause : I.lecture; b.setAttribute('aria-label', on ? 'Pause' : 'Reprendre');
+    this.el.querySelector('[data-act="corsuivant"]').style.display = this.rang < this.file.length - 1 ? '' : 'none'; this.el.classList.toggle('image', !!p.video);
+    try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: p.titre, artist: p.sous, album: 'Coran et Dhikr' }); navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; } } catch (e) { }
+    document.querySelectorAll('[data-cor-id]').forEach(x => x.classList.toggle('joue', x.dataset.corId === id));
+  },
+  lancer(liste, rang = 0) { if (!liste.length) return; this.monter(); this.file = liste.slice(); this.rang = rang; this.suspendu = false; return this.demarrer(); },
+  taire() { const n = ++this.essai; if (this.el) this.el.querySelectorAll('audio,video').forEach(m => { m.pause(); m.removeAttribute('src'); m.load(); }); if (this.url) { URL.revokeObjectURL(this.url); this.url = ''; } return n; },
+  async demarrer() {
+    const n = this.taire(), id = this.actuelle(); const p = this.piste(id); if (!p) return this.stop();
+    const m = this.son = this.el.querySelector(p.video ? 'video' : 'audio'); this._tire = false; this.etat();
+    let src = p.url;
+    if (this.fiches.has(id)) { const b = await this.tx('readonly', (f, s) => s.get(id)).catch(() => null); if (n !== this.essai) return; if (b) src = this.url = URL.createObjectURL(b); }
+    if (!src) return this.panne();
+    m.src = src; this.temps();
+    try { await m.play(); } catch (e) { if (n === this.essai && e.name === 'NotAllowedError') toast('Touchez le bouton de lecture en bas pour démarrer', '', 5000); }
+  },
+  panne() {
+    const p = this.piste(this.actuelle()); const reste = this.rang < this.file.length - 1;
+    toast(`${p ? p.titre : 'Ce son'} : lecture impossible. ${navigator.onLine ? 'Le fichier ne répond pas.' : 'Pas d\'internet, et ce n\'est pas gardé sur cet appareil.'}`, 'err', 6000);
+    if (reste) this.suivant(true); else this.stop();
+  },
+  suivant(seul) { if (this.rang < this.file.length - 1) { this.rang++; this.demarrer(); } else if (seul) this.stop(); },
+  pause() { if (!this.son) return; if (this.joue()) this.son.pause(); else this.son.play().catch(() => toast('Lecture impossible', 'err')); },
+  stop() { this.taire(); this.file = []; this.rang = -1; this.son = null; this.suspendu = false; this.etat(); document.querySelectorAll('[data-cor-id].joue').forEach(x => x.classList.remove('joue')); },
+
+  /* ---- mes audios et vidéos ---- */
+  async importer(fichiers) {
+    await this.ouvrir(); let n = 0;
+    for (const f of fichiers) {
+      const type = f.type || (/\.(mp4|mov|m4v|webm)$/i.test(f.name) ? 'video/mp4' : /\.(mp3|m4a|wav|ogg|aac|opus)$/i.test(f.name) ? 'audio/mpeg' : '');
+      if (!/^(audio|video)\//.test(type)) { toast(`${f.name} n'est ni un son ni une vidéo`, 'err', 5000); continue; }
+      try { await this.ranger({ id: 'f:' + uid(), nom: f.name.replace(/\.[^.]+$/, '').slice(0, 120), genre: 'rappel', type, taille: f.size, t: new Date().toISOString() }, f); n++; } catch (e) { toast(`${f.name} : pas assez de place sur cet appareil`, 'err', 6000); }
+    }
+    if (n) { this.onglet = 'perso'; toast(n > 1 ? `${n} fichiers ajoutés` : 'Fichier ajouté', 'ok'); } this.peindre();
+  },
+
+  /* ---- dhikr : le compte du jour ---- */
+  comptes() { const c = LS.get('coran:comptes', null); return c && c.jour === todayStr() ? c : { jour: todayStr(), n: {} }; },
+  finis(c) { return ADHKAR.filter(a => (c.n[a.id] || 0) >= a.n).length; },
+  bouton(a, n) { return n >= a.n ? `Fait ✓${a.n > 1 ? ` · ${a.n} fois` : ''}` : a.n === 1 ? 'Je l\'ai dit' : `${n} sur ${a.n}`; },
+  compter(id) {
+    const a = ADHKAR.find(x => x.id === id), c = this.comptes(); const n = (c.n[id] || 0) >= a.n ? 0 : (c.n[id] || 0) + 1; c.n[id] = n; LS.set('coran:comptes', c);
+    const e = $(`#cor-d${id}`); if (!e) return; e.classList.toggle('fait', n >= a.n); e.querySelector('.cor-compter').textContent = this.bouton(a, n); this.avance(c);
+    if (n >= a.n) { try { navigator.vibrate && navigator.vibrate(60); } catch (x) { } }
+  },
+  avance(c) { const f = this.finis(c), t = $('#cor-avance'); if (!t) return; t.querySelector('b').textContent = f === ADHKAR.length ? 'Tous les dhikr du matin sont faits' : `${f} sur ${ADHKAR.length} faits`; t.querySelector('i').style.width = 100 * f / ADHKAR.length + '%'; },
+
+  /* ---- écran ---- */
+  mo(o) { return o >= 1e6 ? `${Math.round(o / 1e6)} Mo` : `${Math.max(1, Math.round(o / 1e3))} ko`; },
+  btnGarder(id) {
+    if (this.enCours.has(id)) return `<button class="cor-outil" data-act="corannuler" data-id="${id}" data-cor-pc="${id}" title="Arrêter le téléchargement">${this.enCours.get(id).pc}%</button>`;
+    const f = this.fiches.get(id), nom = esc(this.piste(id).titre);
+    return f ? `<button class="cor-outil oui" data-act="coroublier" data-id="${id}" title="Gardée sur cet appareil (${this.mo(f.taille)})" aria-label="Retirer ${nom} de l'appareil">${I.check}</button>` : `<button class="cor-outil" data-act="corgarder" data-id="${id}" title="Garder sur cet appareil" aria-label="Garder ${nom} sur l'appareil">${I.download}</button>`;
+  },
+  btnProg(id) { const oui = this.programme().includes(id); return `<button class="cor-outil${oui ? ' choisi' : ''}" data-act="corprog" data-id="${id}" aria-pressed="${oui}" title="${oui ? 'Retirer du programme du matin' : 'Ajouter au programme du matin'}" aria-label="Programme du matin : ${esc(this.piste(id).titre)}">${oui ? I.lune : I.plus}</button>`; },
+  html() {
+    const T = [['matin', 'Ce matin'], ['sourates', 'Sourates'], ['dhikr', 'Dhikr'], ['perso', 'Mes audios']];
+    return `<div class="page-head"><div><div class="eyebrow">Commencer la journée</div><h1>Coran et Dhikr</h1></div></div>
+      <div class="tabs">${T.map(t => `<button class="${this.onglet === t[0] ? 'on' : ''}" data-act="coronglet" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <div class="cor-page">${this['page_' + this.onglet]()}</div>`;
+  },
+  page_matin() {
+    const P = this.programme(), id = this.actuelle();
+    return `${P.length ? `<button class="cor-lancer" data-act="corlancer"><span class="rond">${I.lecture}</span><span><strong>Lancer le programme du matin</strong><small>${P.map(x => esc(this.piste(x).titre.replace(/^\d+\. /, ''))).join(', puis ')}</small></span></button>` : '<div class="card empty"><strong>Le programme du matin est vide.</strong><span>Touchez le + à côté d\'une sourate pour l\'y mettre.</span></div>'}
+      ${P.length ? `<div class="card"><div class="card-head"><h2>Programme du matin</h2></div>${P.map((x, i) => { const p = this.piste(x); return `<div class="cor-ligne${x === id ? ' joue' : ''}" data-cor-id="${esc(x)}"><button class="cor-rond" data-act="corjouer" data-id="${esc(x)}" aria-label="Écouter ${esc(p.titre)}">${I.lecture}</button><div class="main"><div class="title">${esc(p.titre)}</div><div class="sub">${esc(p.sous)}${this.fiches.has(x) ? ' · marche sans internet' : ''}</div></div><button class="cor-outil" data-act="cormonter" data-id="${esc(x)}" aria-label="Monter ${esc(p.titre)}"${i ? '' : ' disabled'}>${I.monter}</button><button class="cor-outil" data-act="corprog" data-id="${esc(x)}" aria-label="Retirer ${esc(p.titre)} du programme">${I.x}</button></div>`; }).join('')}</div>` : ''}
+      <div><h2 style="margin-bottom:10px">Écouter tout de suite</h2><div class="cor-rapides">${(P.includes('adhkar') ? '' : '<button data-act="corjouer" data-id="adhkar">Adhkar du matin</button>') + this.RAPIDES.map(n => `<button data-act="corjouer" data-id="s:${this.recit()}:${n}"><span>${esc(SOURATES[n - 1][1])}</span><span class="cor-ar" lang="ar">${SOURATES[n - 1][0]}</span></button>`).join('')}</div></div>`;
+  },
+  page_sourates() {
+    const r = this.recit(), q = normStr(this.cherche).replace(/[^a-z0-9]/g, ''), id = this.actuelle();
+    const L = SOURATES.map((s, i) => [i + 1, s]).filter(([n, s]) => !q || String(n) === q || normStr(s[1] + ' ' + s[2]).replace(/[^a-z0-9]/g, '').includes(q) || s[0].includes(this.cherche.trim()));
+    return `<div class="cor-choix"><div class="field"><label for="cor-recit">Récitateur</label><select class="input" id="cor-recit" data-on="correcit">${RECITATEURS.map(x => `<option value="${x[0]}"${x[0] === r ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select></div><div class="field"><label for="cor-cherche">Chercher une sourate</label><input class="input" id="cor-cherche" data-on="corsearch" value="${esc(this.cherche)}" placeholder="Nom ou numéro" autocomplete="off"></div></div>
+      <p class="help" style="margin:0">Touchez la sourate pour l'écouter. Le + la met dans le programme du matin. La flèche la garde sur cet appareil, pour l'écouter sans internet.</p>
+      ${L.length ? `<div class="cor-liste">${L.map(([n, s]) => { const x = `s:${r}:${n}`; return `<div class="cor-sourate${x === id ? ' joue' : ''}" data-cor-id="${x}"><button class="ouvrir" data-act="corjouer" data-id="${x}"><span class="no">${n}</span><span class="nom"><b>${esc(s[1])}</b><span>${esc(s[2])} · ${s[3]} versets</span></span><span class="cor-ar" lang="ar">${s[0]}</span></button>${this.btnProg(x)}${this.btnGarder(x)}</div>`; }).join('')}</div>` : '<div class="card empty"><strong>Aucune sourate à ce nom.</strong></div>'}`;
+  },
+  page_dhikr() {
+    const c = this.comptes(), f = this.finis(c);
+    return `<div class="card card-pad"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button class="btn btn-primary" data-act="corjouer" data-id="adhkar">${I.lecture.replace('<svg', '<svg width="20" height="20"')} Écouter les adhkar (11 min)</button><div id="cor-avance" style="flex:1 1 200px"><b></b><div class="cor-avance" style="margin-top:6px"><i style="width:${100 * f / ADHKAR.length}%"></i></div></div>${f || Object.values(c.n).some(Boolean) ? '<button class="btn btn-sm" data-act="corzero">Recommencer</button>' : ''}</div></div>
+      <div class="cor-dhikr">${ADHKAR.map(a => { const n = c.n[a.id] || 0; return `<article class="cor-carte${n >= a.n ? ' fait' : ''}" id="cor-d${a.id}"><div class="spread"><h3>${esc(a.t)}</h3><span class="pill pill-info">${a.n} fois</span></div><p class="cor-ar" lang="ar">${esc(a.ar)}</p><p class="ph">${esc(a.ph)}</p><p class="fr">${esc(a.fr)}</p>${a.note ? `<p class="small muted">${esc(a.note)}</p>` : ''}<button class="cor-compter" data-act="corcompter" data-id="${a.id}">${this.bouton(a, n)}</button></article>`; }).join('')}</div>
+      <p class="help">Textes arabes : Hisn al-Muslim (La Citadelle du musulman), chapitre du matin. Le compte repart à zéro chaque jour.</p>`;
+  },
+  page_perso() {
+    const L = [...this.fiches.values()].filter(x => /^f:/.test(x.id)).sort((a, b) => b.t.localeCompare(a.t)), id = this.actuelle();
+    return `<div><button class="btn btn-xl btn-primary" data-act="corajouter">${I.upload} Ajouter un audio ou une vidéo</button><p class="help" style="margin:10px 0 0">Rappels, sourates, dhikr : vos fichiers restent sur cet appareil et marchent sans internet.</p></div>
+      ${L.length ? `<div class="card">${L.map(x => `<div class="cor-ligne${x.id === id ? ' joue' : ''}" data-cor-id="${x.id}"><button class="cor-rond" data-act="corjouer" data-id="${x.id}" aria-label="Écouter ${esc(x.nom)}">${I.lecture}</button><div class="main"><div class="title">${esc(x.nom)}</div><div class="sub">${esc(this.piste(x.id).sous)} · ${/^video/.test(x.type) ? 'vidéo' : 'audio'} · ${this.mo(x.taille)}</div></div>${this.btnProg(x.id)}<button class="cor-outil" data-act="corfiche" data-id="${x.id}" aria-label="Modifier ${esc(x.nom)}">${I.pencil}</button></div>`).join('')}</div>` : '<div class="card empty"><strong>Rien ici pour l\'instant.</strong><span>Ajoutez un rappel, une sourate ou une vidéo déjà enregistrés sur cet appareil.</span></div>'}`;
+  }
+};
+Views.coran = () => Coran.html();
+Views.coran.after = () => { if (!Coran.charge) Coran.ouvrir(); if (Coran.onglet === 'dhikr') Coran.avance(Coran.comptes()); Coran.etat(); };
+/* le lecteur prend toute la largeur sur l'onglet, et se fait petit ailleurs */
+{ const f = () => document.body.toggleAttribute('data-cor-page', currentRoute() === 'coran'); window.addEventListener('hashchange', f); f(); }
+Object.assign(Actions, {
+  coronglet: el => { Coran.onglet = el.dataset.v; render(); window.scrollTo(0, 0); },
+  corlancer: async () => { const r = Coran.lancer(Coran.programme()); await r; Coran.garderProgramme(); },
+  corjouer: async el => { const id = el.dataset.id; if (id === Coran.actuelle()) return Coran.pause(); await Coran.lancer([id]); },
+  corpause: () => Coran.pause(), corsuivant: () => Coran.suivant(), corstop: () => Coran.stop(),
+  corboucle: el => { Coran.boucle = !Coran.boucle; el.classList.toggle('on', Coran.boucle); el.setAttribute('aria-pressed', Coran.boucle); toast(Coran.boucle ? 'Se répète jusqu\'à l\'arrêt' : 'Ne se répète plus'); },
+  corprog: el => { const id = el.dataset.id, P = Coran.programme(), i = P.indexOf(id); if (i < 0) P.push(id); else P.splice(i, 1); Coran.noter(P); toast(i < 0 ? 'Ajouté au programme du matin' : 'Retiré du programme du matin', 'ok'); render(); if (i < 0 && !/^f:/.test(id) && navigator.onLine) Coran.garder(id, true); },
+  cormonter: el => { const P = Coran.programme(), i = P.indexOf(el.dataset.id); if (i > 0) { P.splice(i - 1, 0, P.splice(i, 1)[0]); Coran.noter(P); render(); } },
+  corgarder: el => { Coran.garder(el.dataset.id); }, corannuler: el => { const s = Coran.enCours.get(el.dataset.id); if (s) s.stop.abort(); },
+  coroublier: async el => { const id = el.dataset.id; if (await confirmDialog(`Retirer ${Coran.piste(id).titre} de cet appareil ? Vous pourrez toujours l'écouter avec internet.`, { ok: 'Retirer' })) { await Coran.oublier(id); render(); } },
+  corcompter: el => Coran.compter(+el.dataset.id),
+  corzero: () => { LS.del('coran:comptes'); render(); },
+  corajouter: () => { let i = $('#cor-fichier'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = 'cor-fichier'; i.accept = 'audio/*,video/*'; i.multiple = true; i.hidden = true; document.body.appendChild(i); i.addEventListener('change', async () => { const l = [...i.files]; await Coran.importer(l); i.value = ''; }); } i.click(); },
+  corfiche: el => { const x = Coran.fiches.get(el.dataset.id); if (!x) return; openModal({ title: 'Mon audio', narrow: true, body: `<form id="cor-form" class="stack" onsubmit="return false">${fld('Nom', inp('nom', x.nom, 'required maxlength="120" autocomplete="off"'))}${fld('Rubrique', sel('genre', Coran.GENRES, x.genre))}</form>`, footer: `<button class="btn btn-danger" data-act="corsuppr" data-id="${x.id}" style="margin-right:auto">${I.trash} Supprimer</button><button class="btn" data-close="1">Annuler</button><button class="btn btn-primary" data-act="corsaver" data-id="${x.id}">${I.check} Enregistrer</button>` }); },
+  corsaver: async el => { const f = $('#cor-form'); if (!f.reportValidity()) return; const x = Object.assign({}, Coran.fiches.get(el.dataset.id), { nom: f.nom.value.trim() || 'Sans nom', genre: f.genre.value }); await Coran.tx('readwrite', s => { s.put(x); }); Coran.fiches.set(x.id, x); closeModal(); render(); },
+  corsuppr: async el => { const id = el.dataset.id; if (!(await confirmDialog('Supprimer ce fichier de cet appareil ?', { danger: true, ok: 'Supprimer' }))) return; if (Coran.actuelle() === id) Coran.stop(); Coran.noter(Coran.programme().filter(x => x !== id)); await Coran.oublier(id); closeModal(); render(); }
+});
+Object.assign(Inputs, {
+  corsearch: el => { Coran.cherche = el.value; render(); },
+  correcit: el => { LS.set('coran:recitateur', el.value); render(); }
+});
+/* une alerte de la boutique passe avant : la lecture se met en pause, puis reprend toute seule */
+{ const debut = Alarm.start, fin = Alarm.stop;
+  Alarm.start = function (...a) { if (Coran.joue()) { Coran.suspendu = true; Coran.son.pause(); } return debut.apply(this, a); };
+  Alarm.stop = function (...a) { const r = fin.apply(this, a); if (Coran.suspendu) { Coran.suspendu = false; if (Coran.son) Coran.son.play().catch(() => { }); } return r; }; }
+/* pas de rechargement automatique (nouvelle version) au milieu d'une lecture ou d'un téléchargement */
+{ const calme = MiseAJour.calme; MiseAJour.calme = function () { return !Coran.joue() && !Coran.enCours.size && calme.call(this); }; }
 </script>
 </body>
 </html>
