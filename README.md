@@ -109,16 +109,6 @@ Dès qu'au moins une sonde est connue, l'appli ne demande plus aucun relevé :
 - **Frise** (à partir de 1000 px de large) : les commandes du jour à leur heure, grandes cartes avec le bouton « Prête » / « Retirée » ; au-delà, pastilles sur 4 lignes, puis « n clients ». L'heure avance seule (`Accueil.tic`). En dessous de 1000 px, liste « Prochaines commandes » (8 au plus).
 - **Téléphone** : les températures sont écrites sous le dessin, et toutes les rubriques sont en bas de page.
 
-### Carte Evolis (29 déc. 2026, soir)
-
-Affichage des prix a deux onglets : « Affiches et étiquettes » (HP et Brother, inchangé) et « Carte Evolis » (objet `Evolis`, styles `.cevo*`), pour l'imprimante à cartes PVC Edikio Flex.
-
-- **Carte** : 86 × 54, 120 × 50 ou 150 × 50 mm ; modèles « Prix simple », « Promo » (ancien prix barré) et « Allergènes » (repris de la recette liée au produit). Une carte incomplète (allergènes vides, ancien prix absent) ne part pas.
-- **Impression** : `directPrint` avec une page à la taille de la carte, par le pilote Windows Evolis. Ruban d'une seule couleur : on envoie du **noir sur fond blanc**, que le ruban soit blanc ou noir. Pas encore essayé sur la vraie imprimante : la carte d'essai demande si le résultat est à l'envers et règle `Evolis.o.inverse`.
-- **Étapes guidées** : installation la première fois (pilote **avant** le câble USB, consigne du manuel), puis allumer, ruban, cartes, imprimer, récupérer. Réglages gardés par appareil (`evolis`, `evolis:choix` en stockage local).
-- **Secours** : « Liste des prix pour le logiciel Evolis » enregistre un CSV (noms de colonnes en première ligne, prix sans €) à importer dans Edikio Price Tag (Fichier, Importer des données).
-
-
 ### SMS clients (30 déc. 2026)
 
 Rubrique « SMS clients » (objet `Sms`, collection `sms`, styles `.sms-*`) : message de 145 caractères sans emoji (€ compte double, comme chez Hexagonia), clients (tout le fichier Hexagonia, ou choix parmi les mobiles des commandes), départ immédiat ou programmé, brouillons et suivi.
