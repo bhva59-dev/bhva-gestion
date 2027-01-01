@@ -141,3 +141,13 @@ Rubrique « Coran et Dhikr », sous Recettes (objet `Coran`, styles `.cor-*`). T
 - **Dhikr** (`ADHKAR`) : textes arabes de Hisn al-Muslim (relevés dans rn0x/Adhkar-json), phonétique et sens en français rédigés pour l'appli. Le compte repart à zéro chaque jour. Audio : `coran/adhkar-matin.mp3` (Hamad ad-Durayhim, islamhouse.com).
 - **Mes audios** : fichiers son ou vidéo de l'appareil, rangés dans IndexedDB (`bhva-coran`).
 - La lecture continue sur les autres pages (petit lecteur). Une alerte la met en pause, puis elle reprend. Pas de mise à jour automatique de l'appli pendant une lecture.
+
+### Étiquettes libre-service avec prix (1er janv. 2027)
+
+Traçabilité → « Libre-service avec prix » (objet `LsForm`, dessin `lsLabelHTML`, styles `.lslabel`). L'étiquette est un lot de `fabrications` (`typeEtiquette: 'libre_service'`, détail dans `ls`) : elle entre donc dans le registre et le calendrier DLC.
+
+- **Prix.** Au kilo (prix à payer calculé d'après le poids) ou à la barquette (prix au kilo calculé). Une ligne par poids, avec le nombre de barquettes ; la file d'impression garde une ligne par poids (`bq`).
+- **Mentions.** Dénomination, poids net, prix, prix au kg, DLC, conservation, origine et agréments selon l'espèce, lot, ingrédients et allergènes pour une préparation, matières grasses et collagène pour la viande hachée, nom et adresse. Ce qui manque est listé à côté de l'aperçu ; sans nom, prix, poids, DLC ou lot, on ne peut pas enregistrer.
+- **Taille des lettres.** `LS_MIN` = 2,35 mm, soit des minuscules d'au moins 1,2 mm (règlement UE 1169/2011, article 13). Une étiquette trop chargée pour une moitié prend l'étiquette entière.
+- **Papier.** `tracePages` met deux étiquettes sur une 62 × 100 (réglage `tdeux` par appareil, trait de coupe au milieu), pour tous les types. `ajusterEtiquette` choisit la plus grande écriture qui tient : plus de vide au milieu.
+- **Viande hachée à l'avance** : déclaration DDPP (arrêté du 21 décembre 2009, annexe VII) ; l'appli le rappelle mais ne le vérifie pas.
