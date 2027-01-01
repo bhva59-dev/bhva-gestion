@@ -3859,8 +3859,9 @@ const FactEngine = (() => {
   function generique(pages, texte) {
     const r = {};
     for (const re of GEN.numero) { const v = chercher(texte, re); if (v && /\d/.test(v)) { r.numero = v; break; } }
-    for (const re of GEN.date) { const v = dateIso(chercher(texte, re)); if (v) { r.date = v; break; } }
-    if (!r.date) { const m = texte.match(RE_DATE); if (m) r.date = dateIso(m[0]); }
+    // une date de facture est récente : « loi du 31/12/92 » n'en est pas une
+    const mini = new Date(Date.now() - 5 * 365 * 864e5).toISOString().slice(0, 10), maxi = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
+    for (const re of [...GEN.date, RE_DATE]) { for (const m of texte.matchAll(new RegExp(re.source, re.flags + 'g'))) { const v = dateIso(m[1] || m[0]); if (v >= mini && v <= maxi) { r.date = v; break; } } if (r.date) break; }
     for (const re of GEN.echeance) { const v = dateIso(chercher(texte, re)); if (v) { r.echeance = v; break; } }
     r.ttc = surLigne(pages, GEN.ttc); r.ht = surLigne(pages, GEN.ht); r.tvaMontant = surLigne(pages, GEN.tva);
     if (r.ttc == null) r.ttc = sousIntitule(pages, GEN.ttc);
@@ -3909,13 +3910,14 @@ const FactEngine = (() => {
   /* titres de documents administratifs (récépissé, attestation, contrat…) : jamais une facture, sauf si « FACTURE » figure aussi en titre */
   const RE_TITRE_ADMIN = /^\s*(?:R[ÉE]C[ÉE]PISS[ÉE]|ACCUS[ÉE] DE R[ÉE]CEPTION|ATTESTATION|CERTIFICAT|CONTRAT|CONVENTION|PROC[ÈE]S[- ]VERBAL|CONVOCATION|NOTIFICATION|D[ÉE]CLARATION|BULLETIN DE (?:PAIE|SALAIRE)|FICHE DE PAIE|LETTRE|COURRIER|AVIS D'[ÉE]CH[ÉE]ANCE|AVIS DE (?:PAIEMENT|PR[ÉE]L[ÈE]VEMENT)|BORDEREAU|FORMULAIRE|QUESTIONNAIRE|COMPTE[- ]RENDU)(?![A-Za-zÀ-ÿ])/im;   // (pas \b : il ne reconnaît pas les lettres accentuées)
   const RE_TITRE_FACTURE = /\bFACTURE\b|\bINVOICE\b|\bFACTUUR\b|\bRECHNUNG\b|\bFATTURA\b/i;
-  const RE_TITRE_BL = /\bBON DE LIVRAISON\b|\bBON DE LIVR\.?\b|\bLEVERINGSBON\b|\bDELIVERY NOTE\b|\bLIEFERSCHEIN\b|\bBORDEREAU DE LIVRAISON\b/i;
+  const RE_TITRE_BL = /\bBON DE LIVRAISON\b|\bNOTE D.ENVOIE? VENTE\b|\bBON DE VALORISATION\b|\bBON DE LIVR\.?\b|\bLEVERINGSBON\b|\bDELIVERY NOTE\b|\bLIEFERSCHEIN\b|\bBORDEREAU DE LIVRAISON\b/i;
   function nature(texte, info = {}) {
     const nom = String(info.nom || ''), sujet = String(info.sujet || '');
     const haut = texte.split('\n').slice(0, 18).join('\n');
     if (RE_FICHIER_PAS_FACTURE.test(nom) && !RE_FICHIER_FACTURE.test(nom)) return 'autre';
     if (/N[°º] b\.l\.\s*\.\s*\.\s*:|TARIF A TITRE INDICATIF, FACTURE FAISANT FOI/i.test(texte.slice(0, 3000))) return 'bl';
-    const titre = texte.split('\n').slice(0, 8).join('\n');   // « BON DE LIVRAISON » en titre (sans « FACTURE ») : un BL (lu comme une facture, mais pas à payer)
+    const titre = texte.split('\n').filter(l => (l.match(/[A-Za-zÀ-ÿ]/g) || []).length >= 4).slice(0, 8).join('\n');   // (poussières du scan ignorées)
+      // « BON DE LIVRAISON » en titre (sans « FACTURE ») : un BL (lu comme une facture, mais pas à payer)
     if (RE_TITRE_BL.test(titre) && !RE_TITRE_FACTURE.test(titre)) return 'bl';
     if (RE_TITRE_ADMIN.test(haut) && !RE_TITRE_FACTURE.test(haut) && !RE_TITRE_BL.test(haut)) return 'autre';
     if (/cours du veau|cours veau|communiquons les cours|mercuriale|liste de prix|prix de la semaine/i.test(haut)) return 'tarif';
@@ -3979,7 +3981,16 @@ const FactEngine = (() => {
     return r;
   }
 
-  return { montant, montants, dateIso, lirePdf, grouper, texteDe, cols, lire, generique, reconnaitre, nature, outils };
+  /* ---------- empreinte d'un document (pour reconnaître le même papier, scanné et reçu par mail) ----------
+     q : les nombres à virgule (poids, montants) ; n : les longs numéros (facture, BL, lots). Petite, rangée dans la fiche. */
+  function empreinte(texte) {
+    const t = String(texte || '').replace(/(\d)\s?,\s(?=\d{2,4}\b)/g, '$1,');
+    const q = new Set(), n = new Set();
+    for (const m of t.matchAll(/(?<![\d.,\/-])\d{1,3}(?:[. ]\d{3})*[.,]\d{2,3}(?![\d\/-]|[.,]\d)/g)) { const v = montant(m[0]); if (v != null && v > 0 && Math.abs(v - Math.round(v)) > 0.001) q.add(v); }
+    for (const m of t.matchAll(/\d{5,14}/g)) n.add(m[0].replace(/^0+/, ''));
+    return { q: [...q].slice(0, 200), n: [...n].filter(x => x.length >= 5).slice(0, 150) };
+  }
+  return { empreinte, montant, montants, dateIso, lirePdf, grouper, texteDe, cols, lire, generique, reconnaitre, nature, outils };
 })();
 if (typeof module !== 'undefined') module.exports = FactEngine;
 /* ===================== Gabarits des fournisseurs =====================
@@ -3987,7 +3998,7 @@ if (typeof module !== 'undefined') module.exports = FactEngine;
    où lire le numéro, la date, l'échéance, le total HT, la TVA (taux et montants), le TTC et les lignes.
    Quand on améliore un gabarit, on augmente GABARITS_VERSION : l'appli relit alors toute seule
    les factures déjà importées (sauf celles corrigées à la main). */
-const GABARITS_VERSION = 11;
+const GABARITS_VERSION = 12;
 const GABARITS = (() => {
   const M = FactEngine.montant, MS = FactEngine.montants, D = FactEngine.dateIso, cols = FactEngine.cols;
   const TAUX = [2.1, 5.5, 6, 10, 20, 21, 0];
@@ -4065,6 +4076,24 @@ const GABARITS = (() => {
     return out;
   }
 
+  function lignesBlMatanza(pages) {
+    const arts = [], poids = []; let dedans = false;
+    for (const brut of toutes(pages)) {
+      const t = sansTraits(brut);
+      if (/Description/i.test(t)) { dedans = true; continue; }
+      if (!dedans) continue;
+      if (/Nom et signature/i.test(t)) break;
+      const a = t.match(/^(\d{1,2})[.,:](\d{3})\s+([A-Za-zÀ-ÿ].*)$/);
+      if (a) arts.push({ ref: a[1] + '.' + a[2], designation: a[3].replace(/\s+(?:\d|Tot).*$/i, '').trim() });
+      const v = (t.match(/(?:^|\s)\d{1,3}(?:\.\d{3})*,\d{2}(?=\s|$)/g) || []).map(x => M(x.trim()));
+      if (v.length >= 2) { const net = v[v.length - 2], brutKg = v[v.length - 1]; if (net > 0 && brutKg >= net - 0.01 && brutKg <= net * 1.5) poids.push(net); }
+    }
+    const pesés = arts.filter(a => !/^(?:8|10)\./.test(a.ref));   // transport, palettes et bacs : pas de poids
+    if (!pesés.length || poids.length !== pesés.length + 1) return [];
+    const total = poids.pop(); if (Math.abs(poids.reduce((x, y) => x + y, 0) - total) > 0.02) return [];
+    return pesés.map((a, i) => ({ ref: a.ref, designation: a.designation, qte: poids[i], unite: 'kg', poids: poids[i], pu: null, montant: null }));
+  }
+
   /* ---------- Marché de gros de Lomme (Lagache, Sital, Lomme Primeurs) : même logiciel de caisse ---------- */
   const RE_MIN = /\s(-?\d+(?:[.,]\d{1,3})?)\s{2,}(\d+[.,]\d{2,3})\s([A-Z]{1,3})\s{2,}(-?\d+[.,]\d{2})$/;
   const min = (nom, email, texte, delai) => ({
@@ -4095,20 +4124,26 @@ const GABARITS = (() => {
     /* ---------- Prim&Co (MIN de Lomme) ---------- */
     primandco: {
       nom: 'Prim&Co', email: /primandco\.fr$/i, texte: /primandco|978 324 143/i,
-      numero: /^(\d{4,6})\s{2,}\d{3,6}\s{2,}\d{2}\/\d{2}\/\d{4}\s*$/m,
-      date: /^\d{4,6}\s{2,}\d{3,6}\s{2,}(\d{2}\/\d{2}\/\d{4})\s*$/m,
-      echeance: /^-?\d[\d .]*?\s{2,}\d{2}\/\d{2}\/\d{4}\s{2,}-?\d[\d .]*?\s{2,}(\d{2}\/\d{2}\/\d{4})/m,
-      ttc: /^-?\d[\d .]*?\s{2,}\d{2}\/\d{2}\/\d{4}\s{2,}(-?\d[\d .]*?)\s{2,}\d{2}\/\d{2}\/\d{4}/m,
+      numero: /^(\d{4,6})\s{2,}\d{3,6}\s{2,}\d{2}\/\d{2}\/\d{4}(?!\d)/m,   // scanné : les mentions légales suivent sur la même ligne
+      date: /^\d{4,6}\s{2,}\d{3,6}\s{2,}(\d{2}\/\d{2}\/\d{4})(?!\d)/m,
+      echeance: /^-?\d[\d .]*?[\s|]{2,}\d{2}\/\d{2}\/\d{4}[\s|]{2,}-?\d[\d .]*?[\s|]{2,}(\d{2}\/\d{2}\/\d{4})/m,
+      ttc: /^-?\d[\d .]*?[\s|]{2,}\d{2}\/\d{2}\/\d{4}[\s|]{2,}(-?\d[\d .]*?)[\s|]{2,}\d{2}\/\d{2}\/\d{4}/m,
       consignes: /^Consignes\s+(-?\d[\d .]*\.\d{2})\s*$/m,
       tvaDetail: (pages) => { const d = blocTva(pages, /TOTAL COLIS\s+TOTAL HT/, /ANCIEN SOLDE/, t => { const v = MS(t); const i = v.findIndex((x, k) => k > 0 && k < v.length - 1 && estTaux(x) && x > 0); return i > 0 ? { taux: v[i], base: v[i - 1], montant: v[i + 1] } : null; }); if (d.length) return d; const out = []; for (const t of toutes(pages)) { const m = t.match(/(-?\d[\d ]*\.\d{2})\s{2,}(5\.50|20\.00|10\.00|2\.10)\s{2,}(-?\d[\d ]*\.\d{2})/); if (m) out.push({ base: M(m[1]), taux: M(m[2]), montant: M(m[3]) }); } return out; },
       ht: (pages) => { const d = GABARITS.primandco.tvaDetail(pages); return d.length ? somme(d, 'base') : null; },
       tvaMontant: (pages) => { const d = GABARITS.primandco.tvaDetail(pages); return d.length ? somme(d, 'montant') : null; },
       htMarchandise: (pages) => { const L = toutes(pages); const i = L.findIndex(t => /TOTAL COLIS\s+TOTAL HT/.test(t)); if (i < 0) return null; const v = MS(L[i + 1] || ''); return v.length > 1 ? v[1] : null; },
-      lignes: (pages) => lignesPar(pages, /^(?:\*+)?(\d{6})\s{2,}(-?\d+)\s{2,}(.+?)\s{2,}(-?[\d.]+(?:\s{2,}-?[\d.]+)+)$/, (m) => { const v = m[4].trim().split(/\s{2,}/).map(M).filter(x => x != null); if (v.length < 3) return null; const [q, pu, mt] = v.slice(-3); return { ref: m[1], designation: m[3].trim(), qte: q, unite: v.length >= 5 ? 'kg' : 'pièce', colis: M(m[2]), pu, montant: mt }; })
+      lignes: (pages) => lignesPar(pages, /^(?:\*+)?(\d{6})\s{2,}(-?\d+)[\s|]{2,}(.+?)\s{2,}(-?[\d.]+(?:\s{2,}-?[\d.]+)+)(?:\s*\|)?$/, (m) => { const v = m[4].trim().split(/\s{2,}/).map(M).filter(x => x != null); if (v.length < 3) return null; const [q, pu, mt] = v.slice(-3); return { ref: m[1], designation: m[3].trim(), qte: q, unite: v.length >= 5 ? 'kg' : 'pièce', colis: M(m[2]), pu, montant: mt }; })
     },
 
     /* ---------- Tendriade (veau) — facture EDC ---------- */
+    /* Bon de valorisation Tendriade (scanné) : prix indicatifs, la facture fait foi et cite son n° → rapproché, sans entrer en stock. */
+    tendriade_bl: {
+      nom: 'Tendriade', texte: /^(?=[\s\S]*BON DE VALORISATION)(?=[\s\S]*(?:TENDRIADE|CHATEAUBOURG))/i, type: 'bl',
+      numero: /N[°º]\s*b\s*\.?\s*l[^\d\n]{0,25}(\d{7})\b/i, date: /Date de Livraison[^\d\n]{0,25}(\d{2}\/\d{2}\/\d{4})/i
+    },
     tendriade: {
+      bls: /\b(\d{7})\s+\d{2}\/\d{2}\/\d{2}\s+N[°º] Ident TVA/g,   // le BL que cette facture règle
       nom: 'Tendriade', email: /tendriade\.fr$/i, texte: /TENDRIADE/,
       numero: /^(\d{6,8})\s+\d{1,2}\/\d{1,2}\/\d{2}\s+\d+\s+[A-Z]/m,
       date: /^\d{6,8}\s+(\d{1,2}\/\d{1,2}\/\d{2})\s+\d+\s+[A-Z]/m,
@@ -4220,12 +4255,36 @@ const GABARITS = (() => {
     },
 
     /* ---------- Matanza (Belgique, viande) ---------- */
+    /* Bon de livraison Matanza (« Note d'envoie vente », scanné) : articles et poids nets, sans prix. La facture cite son n° (VERK-…).
+       Selon l'inclinaison du scan, les nombres sont lus à côté ou au-dessus de l'article : on les remet en face dans l'ordre,
+       et seulement si le compte y est (autant de poids que d'articles, somme = total imprimé) ; sinon aucune ligne, jamais une ligne fausse. */
+    matanza_bl: {
+      nom: 'Matanza', texte: /^(?![\s\S]*(?:FASN-|[àa] payer \[EUR\]))(?=[\s\S]*matanza)(?=[\s\S]*NOTE D.ENVOIE? VENTE)/i, type: 'bl',
+      numero: (p, t) => { const m = t.match(/VERK\s*-\s*(\d{10})\b/) || t.match(/VERK\s*-\s*(\d[\d ]{9,11}\d)/); const n = m ? m[1].replace(/\D/g, '') : ''; return n.length === 10 ? 'VERK-' + n : ''; },
+      date: /Date de livraison\s*:?\s*(\d{2}-\d{2}-\d{4})/i,
+      lignes: (pages) => lignesBlMatanza(pages)
+    },
     matanza: {
+      bls: /(VERK-\d{10})/g,   // « Note d'envoie: VERK-2026013028 » : le BL que cette facture règle
       nom: 'Matanza', email: /matanza\.be$/i, texte: /FASN-\d+[\s\S]*Total [àa] payer \[EUR\]/,
       numero: /N[°º] document:\s+(FASN-\d+)/, date: /Date de facture:\s+(\d{2}-\d{2}-\d{4})/, echeance: /Date d'expiration:\s+(\d{2}-\d{2}-\d{4})/,
       ht: /Base totale de TVA:\s*(-?[\d.]*\d,\d{2})/, tvaMontant: /TVA totale:\s*(-?[\d.]*\d,\d{2})/, ttc: /Total [àa] payer \[EUR\]\s*:\s*(-?[\d.]*\d,\d{2})/, htMarchandise: /Biens et services nets:\s*(-?[\d.]*\d,\d{2})/,
       tvaDetail: (p, t) => { const par = {}; for (const m of t.matchAll(/^(\d+[.,]\d)%\s{2,}(-?[\d.]*\d,\d{2})\s{2,}(-?[\d.]*\d,\d{2})$/gm)) { const k = M(m[1]); const o = par[k] || (par[k] = { taux: k, base: 0, montant: 0 }); o.base = r2(o.base + M(m[2])); o.montant = r2(o.montant + M(m[3])); } return Object.values(par); },
       lignes: (pages) => lignesPar(pages, /^(\d+\.\d{3})\s{2,}(.+?)\s{2,}(-?[\d.]*\d,\d{2})(?:\s{2,}(-?[\d.]*\d,\d{2}))?(?:\s{2,}(-?[\d.]*\d,\d{2}))?\s{2,}(\d+,\d{3})\/(\w+)\s{2,}(\d+)%\s{2,}(-?[\d.]*\d,\d{2})$/, (m) => ({ ref: m[1], designation: m[2].trim(), qte: /kg/i.test(m[7]) && m[4] ? M(m[4]) : M(m[3]), unite: /kg/i.test(m[7]) ? 'kg' : 'pièce', colis: M(m[3]), pu: M(m[6]), montant: M(m[9]) }))
+    },
+
+    /* ---------- Ken Verplancken Meat (agneau) : bon de livraison écrit à la main ; n°, poids et date sont à compléter à la main ---------- */
+    verplancken_bl: {
+      nom: 'Ken Verplancken', texte: /^(?=[\s\S]*Verplancken)(?=[\s\S]*(?:Leveringsbon|Bon de livraison))(?![\s\S]*(?:FACTURE|FACTUUR))/i, type: 'bl',
+      numero: /Bon de livraison\s*N?\s*[°ºo]\s*(\d{3,6})\b/i
+    },
+
+    verplancken: {
+      nom: 'Ken Verplancken', texte: /VERPLANCKEN MEAT[\s\S]*Uw referentie/i,
+      bls: /Uw referentie\s*:\s*(\d{3,6})/g,   // le n° écrit à la main sur le bon de livraison
+      numero: /FACTURE\s*:\s*(?:VFV\/)?(\d{6,})/i, date: /Datum\s*:\s*(\d{2}\/\d{2}\/\d{4})/i, echeance: /Te betalen voor\s*:\s*(\d{2}\/\d{2}\/\d{4})/i,
+      ttc: { ligne: /TOTAAL TE BETALEN\s*:/i }, ht: { ligne: /Bedrag Excl\. BTW/i, memeLigne: true }, tvaMontant: { ligne: /Bedrag BTW/i, memeLigne: true },
+      lignes: (pages) => lignesPar(pages, /^(.+?)\s{2,}(\d[\d ]*,\d{2})\s{2,}(\d+,\d{2})\s{2,}(\d[\d ]*,\d{2})\s*(?:\*|\d+\s*%?)?$/, (m) => ({ ref: '', designation: m[1].trim(), qte: M(m[2]), unite: 'kg', pu: M(m[3]), montant: M(m[4]) }))
     },
 
     /* ---------- Omer Ameloot & Zonen (Belgique, viande) ---------- */
@@ -4520,12 +4579,13 @@ async function reserverOcr(f) {   // un seul appareil fait l'OCR d'une facture (
   } catch (e) { return false; }
 }
 async function prevenirScanLu(f, patch) {
-  const n = Object.assign({}, f, patch); const four = n.fournisseur || 'fournisseur à préciser';
+  const n = Object.assign({}, f, patch, Store.get('factures', f.id) || {}); const four = n.fournisseur || 'fournisseur à préciser';
+  const g = n.ecarte === 'doublon' ? Store.get('factures', n.doublonDe) : null;
   const quoi = n.type === 'bl' ? 'Bon de livraison scanné' : n.type === 'avoir' ? 'Avoir scanné' : 'Facture scannée';
-  const titre = `${quoi} ${n.lu === 'ok' ? (n.type === 'bl' ? 'lu' : 'lue') : 'à vérifier'} : ${four}`;
+  const titre = g ? `Doublon rangé : ${four}` : `${quoi} ${n.lu === 'ok' ? (n.type === 'bl' ? 'lu' : 'lue') : 'à vérifier'} : ${four}`;
   const nl = Array.isArray(n.lignes) ? n.lignes.length : 0; const ar = aRelier(n);
-  const msg = [n.numero ? 'n° ' + n.numero : '', n.ttc != null ? fmtMoney(n.ttc) + ' TTC' : (n.type === 'bl' ? 'sans prix (la facture suivra)' : 'montant non lu'), nl ? nl + ' ligne' + (nl > 1 ? 's' : '') : 'lignes non lues', ar ? ar + ' à relier à vos produits' : (nl ? 'toutes reliées' : '')].filter(Boolean).join(' · ');
-  try { await fetch('https://ntfy.sh', { method: 'POST', body: JSON.stringify({ topic: NTFY_FACTURES, title: titre, message: msg, priority: 4, tags: [n.lu === 'ok' ? 'white_check_mark' : 'warning'], click: location.href.split('#')[0] + '#factures' }) }); } catch (e) { }
+  const msg = g ? `Le scan${n.numero ? ' n° ' + n.numero : ''} est le même que ${Doublons.nom(g)} : une seule est gardée` : [n.numero ? 'n° ' + n.numero : '', n.ttc != null ? fmtMoney(n.ttc) + ' TTC' : (n.type === 'bl' ? 'sans prix (la facture suivra)' : 'montant non lu'), nl ? nl + ' ligne' + (nl > 1 ? 's' : '') : 'lignes non lues', ar ? ar + ' à relier à vos produits' : (nl ? 'toutes reliées' : '')].filter(Boolean).join(' · ');
+  try { await fetch('https://ntfy.sh', { method: 'POST', body: JSON.stringify({ topic: NTFY_FACTURES, title: titre, message: msg, priority: 4, tags: [g || n.lu === 'ok' ? 'white_check_mark' : 'warning'], click: location.href.split('#')[0] + '#factures' }) }); } catch (e) { }
 }
 async function prevenirScanEcarte(f, r) {   // document scanné qui n'est ni une facture ni un BL : Adam est prévenu, rien n'est compté
   const msg = `${r.note || 'pas une facture'} · le document reste visible dans « mis de côté » (bouton « C'est bien une facture » si l'appli se trompe)`;
@@ -4611,7 +4671,7 @@ async function lireFacture(f) {
   }
   const r = FactEngine.lire(GABARITS, pages, { email: f.mail && f.mail.email, sujet: f.mail && f.mail.sujet, nom: f.pdf && f.pdf.nom, force: !!f.force, source: f.source, scan: !!f.scan });
   if (r.lu === 'ignore') {   // avoir, relevé, relance, liste de prix, document administratif… : ni facture ni bon de livraison → mis de côté (jamais effacé, on peut toujours le revoir)
-    await Store.patch('factures', f.id, Object.assign({ lu: 'ignore', ecarte: r.nature || 'autre', luNote: r.note || 'pas une facture', luLe: new Date().toISOString(), luVersion: GABARITS_VERSION }, ocr ? { ocr: true, ocrPar: null, ocrLe: null } : {}));
+    await Store.patch('factures', f.id, Object.assign({ lu: 'ignore', ecarte: f.ecarte === 'doublon' ? 'doublon' : r.nature || 'autre', luNote: r.note || 'pas une facture', luLe: new Date().toISOString(), luVersion: GABARITS_VERSION }, ocr ? { ocr: true, ocrPar: null, ocrLe: null } : {}));
     try { await Store.fb.collection(FACT_TXT).doc(f.id).set(Object.assign({ t: FactEngine.texteDe(pages).slice(0, 300000), pages: pages.length, le: new Date().toISOString() }, ocr ? { ocr: true, v: OCR_VERSION, p: pagesOcrCompactes(pages).slice(0, 900000) } : {})); } catch (e) { }
     toast(`Mis de côté : ${f.fournisseur || 'document'} (${r.note || 'pas une facture'})`);
     if (ocr && !f.ocr) prevenirScanEcarte(f, r);
@@ -4619,7 +4679,8 @@ async function lireFacture(f) {
   }
   const patch = { lu: r.lu, luLe: new Date().toISOString(), luVersion: GABARITS_VERSION };
   if (ocr) { patch.ocr = true; patch.ocrPar = null; patch.ocrLe = null; patch.ocrRot = pages.map(pg => pg.rot || 0); patch.ocrConf = Math.round(pages.reduce((a, pg) => a + (pg.conf || 0), 0) / Math.max(1, pages.length)); }
-  if (f.ecarte) patch.ecarte = null;
+  if (f.ecarte && f.ecarte !== 'doublon') patch.ecarte = null;   // un doublon reste rangé avec sa facture, même relu
+  patch.empreinte = FactEngine.empreinte(FactEngine.texteDe(pages));
   for (const k of ['numero', 'date', 'echeance', 'fournisseur', 'gabarit', 'type']) if (r[k]) patch[k] = r[k];
   if (f.corrige && f.type && f.type !== patch.type && !r.gabarit) patch.type = f.type;   // type choisi à la main (sans gabarit connu) : on le respecte
   const regle = f.source === 'mail' && f.mail ? regleFacture(f.mail.email, f.mail.sujet) : null;
@@ -4635,35 +4696,123 @@ async function lireFacture(f) {
   if (!patch.echeance && !f.echeance && patch.date && patch.type !== 'bl' && GABARITS[patch.gabarit] && GABARITS[patch.gabarit].delai != null) patch.echeance = addDays(patch.date, GABARITS[patch.gabarit].delai);
   try { await Store.fb.collection(FACT_TXT).doc(f.id).set(Object.assign({ t: FactEngine.texteDe(pages).slice(0, 300000), pages: pages.length, le: patch.luLe }, ocr ? { ocr: true, v: OCR_VERSION, p: pagesOcrCompactes(pages).slice(0, 900000) } : {})); } catch (e) { }
   await Store.patch('factures', f.id, patch);
+  await Doublons.chercher(f.id);
   if (ocr && !f.ocr) prevenirScanLu(f, patch);   // le téléphone d'Adam est prévenu du résultat
-  await dedoublonner(Object.assign({}, f, patch));
 }
-function cleFacture(f) {
-  const brut = String(f.numero || '').trim();
-  if (brut.length < 3 || !/\d/.test(brut)) return '';   // numéro douteux : jamais de suppression
-  const n = brut.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, '');
-  const four = String(f.gabarit || f.fournisseur || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return n && four ? four + '|' + (f.type === 'avoir' ? 'A' : f.type === 'bl' ? 'B' : '') + n : '';   // un BL et une facture peuvent porter le même numéro : jamais confondus
-}
-async function dedoublonner(f) {
-  const k = cleFacture(f); if (!k) return;
-  // doublon seulement si : même fournisseur, même numéro ET même montant TTC (sinon on ne touche à rien)
-  const memeMontant = (a, b) => num(a.ttc) != null && num(b.ttc) != null && Math.abs(num(a.ttc) - num(b.ttc)) < 0.02;
-  const autres = Store.all('factures').filter(x => x.id !== f.id && cleFacture(x) === k && memeMontant(x, f));
-  if (!autres.length) return;
-  const rang = x => x.source === 'mail' ? 0 : x.source === 'scan' ? 1 : 2;
-  const tous = [f, ...autres].sort((a, b) => rang(a) - rang(b) || String(a.cree || '').localeCompare(String(b.cree || '')));
-  const garder = tous[0];
-  for (const x of tous.slice(1)) {
-    const patch = {};
-    if (x.statut === 'payee' && garder.statut !== 'payee') { patch.statut = 'payee'; patch.payeeLe = x.payeeLe || todayStr(); }
-    if (x.note && !garder.note) patch.note = x.note;
-    if (x.photo && !garder.photo) patch.photo = x.photo;
-    if (Object.keys(patch).length) await Store.patch('factures', garder.id, patch);
-    await FactPdf.remove(x); await Store.remove('factures', x.id);
+/* ===================== Doublons : le même papier scanné à la boutique et reçu par mail =====================
+   À chaque document lu, corrigé ou relié, il est comparé aux autres documents du même fournisseur :
+   1. même numéro ; 2. la facture cite le n° du bon de livraison ; 3. mêmes poids, au gramme près, à des dates proches.
+   Sûr → un seul reste dans la liste : la facture, avec ses prix. L'autre est retiré des listes et des totaux, mais son scan reste joint
+   à la facture (les lots et DLC du bon servent en cas de contrôle) et tout peut être défait. Pas sûr → la question est posée à l'écran. */
+const Doublons = {
+  _t: 0, _vu: '', possibles: [],
+  four: f => slugRef(String(f.gabarit || '').replace(/_bl$/, '') || f.fournisseur),
+  numero: f => { const b = String(f.numero || '').trim(); return b.length < 3 || !/\d/.test(b) ? '' : b.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, ''); },   // numéro douteux : ignoré
+  aPrix: f => num(f.ttc) != null || num(f.ht) != null || (Array.isArray(f.lignes) && f.lignes.some(l => num(l.montant) != null)),
+  nom: f => `${f.type === 'bl' ? 'le bon de livraison' : 'la facture'}${f.fournisseur ? ' ' + f.fournisseur : ''}${f.numero ? ' n° ' + f.numero : ''}`,
+  comparable: f => !!f && !f.ecarte && (f.type === 'facture' || f.type === 'bl') && (!f.pdf || !!f.corrige || f.lu === 'ok' || f.lu === 'a_verifier') && factAutorisee(f),
+  poids: f => [...new Set((Array.isArray(f.lignes) ? f.lignes : []).map(l => num(l.qte)).filter(q => q > 0 && Math.abs(q - Math.round(q)) > 0.001))],
+  communs(a, b) {   // combien de poids de a se retrouvent sur b
+    const A = this.poids(a), B = [...this.poids(b), ...((b.empreinte && b.empreinte.q) || [])];
+    return { n: A.filter(x => B.some(y => Math.abs(x - y) < 0.0051)).length, sur: A.length };
+  },
+  cite(fac, bl) {   // la facture porte-t-elle le n° du bon de livraison ?
+    const n = this.numero(bl); if (fac.type !== 'facture' || bl.type !== 'bl' || n.length < 3) return false;
+    if (Array.isArray(fac.bls) && fac.bls.some(x => this.numero({ numero: x }) === n)) return true;
+    const c = n.replace(/\D/g, '').replace(/^0+/, ''); return c.length >= 6 && !!(fac.empreinte && (fac.empreinte.n || []).includes(c));
+  },
+  /* → null (rien à voir), ou { sur: true/false, raison } */
+  comparer(a, b) {
+    if ((a.pasDoublon || []).includes(b.id) || (b.pasDoublon || []).includes(a.id)) return null;
+    const fa = this.four(a), fb = this.four(b); if (!fa || fa !== fb) return null;
+    const na = this.numero(a), nb = this.numero(b), memeNum = !!na && na === nb;
+    const jours = a.date && b.date ? joursEntre(a.date, b.date) : 999;
+    const ta = num(a.ttc), tb = num(b.ttc), memeTtc = ta != null && tb != null && Math.abs(ta - tb) < 0.02, autreTtc = ta != null && tb != null && !memeTtc;
+    const ab = this.communs(a, b), ba = this.communs(b, a), c = ab.n / (ab.sur || 1) >= ba.n / (ba.sur || 1) ? ab : ba, part = c.sur ? c.n / c.sur : 0;
+    const poidsSurs = c.n >= 3 && part >= 0.75 || c.n === 2 && part === 1 && jours <= 10;
+    const memeType = a.type === b.type;
+    // deux documents du même type déjà comptés en stock : à trancher à la main
+    const ok = raison => ({ sur: !(memeType && a.stock && a.stock.fait && b.stock && b.stock.fait), raison });
+    if (memeNum && jours <= 45) {
+      if (memeTtc || poidsSurs) return ok('même numéro');
+      if (autreTtc || (ab.sur >= 2 && ba.sur >= 2 && part < 0.3)) return { sur: false, raison: 'même numéro, mais contenu différent' };
+      return ok('même numéro');
+    }
+    if (!memeType && jours <= 60 && (this.cite(a, b) || this.cite(b, a))) return ok('la facture cite ce bon de livraison');
+    if (jours > 31) return null;
+    if (memeType && na && nb) return null;   // deux numéros bien lus et différents : deux livraisons
+    if (poidsSurs) return ok('mêmes poids');
+    if (memeTtc && ta > 0 && jours <= 10) return { sur: false, raison: 'même montant' };
+    if (c.n >= 1 && part === 1 && jours <= 10) return { sur: false, raison: 'même poids' };
+    const ecart = Math.abs(new Date(a.cree || 0) - new Date(b.cree || 0));
+    if (memeType && a.scan && b.scan && !na && !nb && ecart < 45 * 60000) return { sur: false, raison: 'scannés coup sur coup, numéro illisible' };
+    return null;
+  },
+  /* [celui qu'on garde, l'autre] : la facture avant le bon, avec prix avant sans prix, reçue par mail avant scannée */
+  trier(a, b) {
+    const note = f => [f.type === 'facture' ? 1 : 0, this.aPrix(f) ? 1 : 0, f.source === 'mail' ? 1 : 0, f.stock && f.stock.fait ? 1 : 0, f.lu === 'ok' || f.corrige ? 1 : 0, Array.isArray(f.lignes) ? f.lignes.length : 0];
+    const x = note(a), y = note(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i] ? [a, b] : [b, a];
+    return String(a.cree || '') + a.id <= String(b.cree || '') + b.id ? [a, b] : [b, a];
+  },
+  async ranger(garder, perdu, raison, manuel) {
+    garder = Store.get('factures', garder.id); perdu = Store.get('factures', perdu.id); if (!garder || !perdu || garder.ecarte || perdu.ecarte) return false;
+    const p = {};
+    if (perdu.type === 'facture' && garder.type === 'facture' && perdu.statut === 'payee' && garder.statut !== 'payee') { p.statut = 'payee'; p.payeeLe = perdu.payeeLe || todayStr(); }
+    if (perdu.note && !garder.note) p.note = perdu.note;
+    if (perdu.photo && !garder.photo) p.photo = perdu.photo;
+    if (Object.keys(p).length) await Store.patch('factures', garder.id, p);
+    const stockDouble = garder.type === perdu.type && garder.stock && garder.stock.fait && perdu.stock && perdu.stock.fait;
+    await Store.patch('factures', perdu.id, { ecarte: 'doublon', doublonDe: garder.id, doublonRaison: raison, doublonLe: new Date().toISOString() });
+    for (const x of this.de(perdu.id)) await Store.patch('factures', x.id, { doublonDe: garder.id });
+    if (stockDouble) await retirerStock(perdu.id);   // compté deux fois : on retire une des deux entrées
+    toast(`Doublon retiré (${raison}) : on garde ${this.nom(garder)}${this.aPrix(garder) ? ', avec ses prix' : ''}`, 'ok', manuel ? 4000 : 7000);
+    return true;
+  },
+  async separer(a, b) {   // « ce n'est pas la même » : chacun redevient un document à part, et la question n'est plus posée
+    const A = Store.get('factures', a), B = Store.get('factures', b); if (!A || !B) return;
+    const rendre = (x, autre) => Object.assign({ pasDoublon: [...new Set([...(x.pasDoublon || []), autre])] }, x.ecarte === 'doublon' && x.doublonDe === autre ? { ecarte: null, doublonDe: null } : {});
+    await Store.patch('factures', a, rendre(A, b)); await Store.patch('factures', b, rendre(B, a));
+    toast('Noté : ce sont deux documents différents', 'ok');
+  },
+  de: id => Store.all('factures').filter(f => f.ecarte === 'doublon' && f.doublonDe === id),
+  async chercher(id) {   // un document vient d'être lu : on le compare à tous les autres (avant toute entrée en stock)
+    if (window.FORCE_GESTION) return;
+    for (let tour = 0; tour < 20; tour++) {
+      const f = Store.get('factures', id); if (!this.comparable(f)) return;
+      const x = Store.all('factures').find(e => { if (e.id === id || !this.comparable(e)) return false; const r = this.comparer(f, e); return r && r.sur; });
+      if (!x) return;
+      const [g, p] = this.trier(f, x); if (!(await this.ranger(g, p, this.comparer(f, x).raison))) return;
+    }
+  },
+  planifier() { clearTimeout(this._t); this._t = setTimeout(() => this.balayer(), 2500); },
+  async balayer() {   // vérification de toute la liste, dès que quelque chose a changé (n° corrigé à la main, nouvelle facture…)
+    const L = Store.all('factures').filter(f => this.comparable(f));
+    const vu = L.map(f => [f.id, f.type, f.numero, f.date, f.ttc, f.fournisseur, f.luLe, (f.pasDoublon || []).length, f.stock && f.stock.fait ? 1 : 0].join('|')).join('\n'); if (vu === this._vu) return; this._vu = vu;
+    const groupes = new Map(); for (const f of L) { const k = this.four(f); if (k) { if (!groupes.has(k)) groupes.set(k, []); groupes.get(k).push(f); } }
+    const doutes = [], surs = [];
+    for (const g of groupes.values()) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { const r = this.comparer(g[i], g[j]); if (r) (r.sur ? surs : doutes).push({ a: g[i].id, b: g[j].id, raison: r.raison }); }
+    if (!window.FORCE_GESTION) for (const { a, b, raison } of surs) { const A = Store.get('factures', a), B = Store.get('factures', b); if (A && B && !A.ecarte && !B.ecarte) { const [g, p] = this.trier(A, B); await this.ranger(g, p, raison); } }
+    const avant = JSON.stringify(this.possibles); this.possibles = doutes; if (JSON.stringify(doutes) !== avant) Store.notify('factures');
+  },
+  /* ---------- écran ---------- */
+  ligne(f) { return `<b>${esc(f.type === 'bl' ? 'Bon de livraison' : 'Facture')}</b>${f.numero ? ' n° ' + esc(f.numero) : ''} · ${esc(fmtDate(f.date))} · ${f.ttc != null ? esc(fmtMoney(num(f.ttc))) : 'sans prix'} · ${f.source === 'mail' ? 'reçu par mail' : f.source === 'scan' ? 'scanné' : 'saisi'}${f.pdf ? ` <button class="btn btn-sm" data-act="pdfview" data-id="${esc(f.id)}">Voir</button>` : ''}`; },
+  carte() {
+    const P = this.possibles.map(p => ({ p, a: Store.get('factures', p.a), b: Store.get('factures', p.b) })).filter(x => x.a && x.b && !x.a.ecarte && !x.b.ecarte); if (!P.length) return '';
+    return `<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Est-ce la même facture ?</h2></div><div class="list">${P.slice(0, 5).map(({ p, a, b }) => `<div class="list-item" style="flex-wrap:wrap"><div class="main" style="min-width:260px"><div class="title">${esc(a.fournisseur || 'Fournisseur ?')}</div><div class="sub" style="display:grid;gap:6px;margin-top:4px"><span>${this.ligne(a)}</span><span>${this.ligne(b)}</span><span>${esc(p.raison)}</span></div></div><button class="btn btn-dark" data-act="doubleoui" data-a="${esc(a.id)}" data-b="${esc(b.id)}">Oui, n'en garder qu'une</button><button class="btn" data-act="doublenon" data-a="${esc(a.id)}" data-b="${esc(b.id)}">Non</button></div>`).join('')}</div></div>`;
+  },
+  pastille(f) {
+    const n = this.de(f.id).length;
+    return (n ? ` · <span class="pill pill-neutral">${n} doublon${n > 1 ? 's' : ''} retiré${n > 1 ? 's' : ''}</span>` : '') + (f.scan && !this.aPrix(f) && (f.lu === 'ok' || f.lu === 'a_verifier') ? ' · <span class="pill pill-warn">prix en attente</span>' : '');
+  },
+  joints(f) {
+    const L = f.ecarte === 'doublon' ? [Store.get('factures', f.doublonDe)].filter(Boolean) : this.de(f.id); if (!L.length) return '';
+    return `<div class="card-sub"><div class="eyebrow">${f.ecarte === 'doublon' ? 'Retiré de la liste : même document que' : 'Doublons retirés (le scan est gardé ici)'}</div><div class="list">${L.map(x => `<div class="list-item" style="flex-wrap:wrap"><div class="main"><div class="sub">${this.ligne(x)}</div></div><button class="btn btn-sm" data-act="doublenon" data-a="${esc(f.id)}" data-b="${esc(x.id)}">Ce n'est pas la même</button></div>`).join('')}</div></div>`;
+  },
+  ouvrir() {
+    const L = Store.all('factures').filter(f => f.ecarte === 'doublon').sort((a, b) => String(b.doublonLe || '').localeCompare(String(a.doublonLe || ''))); if (!L.length) { closeModal(); return; }
+    openModal({ title: 'Doublons retirés', body: `<p class="help">Le même papier était là deux fois. Il ne compte plus dans la liste, les totaux ni le stock. Son scan est gardé avec la facture.</p><div class="list">${L.map(f => { const g = Store.get('factures', f.doublonDe); return `<div class="list-item" style="flex-wrap:wrap"><div class="main" style="min-width:260px"><div class="title">${esc(f.fournisseur || '')}</div><div class="sub" style="display:grid;gap:6px;margin-top:4px"><span>${this.ligne(f)}</span><span>${g ? 'Gardé : ' + this.ligne(g) : ''}</span><span>${esc(f.doublonRaison || '')}</span></div></div>${g ? `<button class="btn btn-sm" data-act="doublenon" data-a="${esc(f.id)}" data-b="${esc(g.id)}">Ce n'est pas la même</button>` : ''}</div>`; }).join('')}</div>`, footer: `<button class="btn btn-primary" data-close="1">Fermer</button>` });
   }
-  toast(`Doublon retiré : ${garder.fournisseur || 'facture'} n° ${garder.numero}`, 'ok');
-}
+};
 async function importerPdfs(files) {
   if (!factEnLigne()) { toast('Il faut être connecté à la base pour ajouter des PDF', 'err'); return; }
   let n = 0, deja = 0;
@@ -4680,13 +4829,13 @@ async function importerPdfs(files) {
   toast(n ? `${n} PDF ajouté${n > 1 ? 's' : ''}, lecture en cours…` : deja ? 'Ces PDF sont déjà dans l\'appli' : 'Aucun PDF', n ? 'ok' : '');
   FactLecture.planifier();
 }
-Store.onChange(c => { if (c === 'factures') setTimeout(() => FactLecture.planifier(), 300); });
+Store.onChange(c => { if (c === 'factures') { setTimeout(() => FactLecture.planifier(), 300); Doublons.planifier(); } });
 setInterval(() => FactLecture.planifier(), 20000);
 
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '6559ceb29d';
+const APP_VERSION = 'c359df372c';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -4774,6 +4923,7 @@ function ouvrirFacture(id) {
     ${tvaD.length ? `<div class="card-sub"><div class="eyebrow">Détail TVA</div><table class="table"><thead><tr><th>Taux</th><th class="right">Base HT</th><th class="right">TVA</th></tr></thead><tbody>${tvaD.map(t => `<tr><td>${esc(String(t.taux).replace('.', ','))} %</td><td class="right num">${esc(fmtMoney(t.base))}</td><td class="right num">${esc(fmtMoney(t.montant))}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${lignes.length ? `<div class="card-sub"><div class="eyebrow">Lignes ${f.type === 'bl' ? 'du bon de livraison' : 'de la facture'} (${lignes.length})${f.lignesOk === false ? ' · <span class="pill pill-warn">total à vérifier</span>' : ''}${aRelier(f) ? ` · <span class="pill pill-warn">${aRelier(f)} à relier à vos produits</span>` : ' · <span class="pill pill-ok">toutes reliées à vos produits</span>'}</div><div class="table-wrap"><table class="table"><thead><tr><th>Réf.</th><th>Désignation</th><th class="right">Qté</th><th class="right">PU HT</th><th class="right">Montant</th><th>Chez nous</th></tr></thead><tbody>${lignes.map((l, i) => `<tr><td class="muted">${esc(l.ref || '')}</td><td>${esc(l.designation || '')}</td><td class="right num">${esc(l.qte != null ? fmtQty(l.qte) : '')}${l.unite ? ' ' + esc(l.unite) : ''}${l.pieces && l.unite === 'kg' ? ` <small class="muted">(${esc(String(l.pieces))} p.)</small>` : ''}</td><td class="right num">${esc(l.pu != null ? fmtMoney(l.pu) : '')}</td><td class="right num">${esc(l.montant != null ? fmtMoney(l.montant) : '')}</td><td>${lienLigne(f, l, i)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     ${f.stock && f.stock.fait ? `<div class="notice" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span><b>✓ Entrée en stock</b> le ${esc(fmtDateTime(f.stock.le))} : ${esc((f.stock.lignes || []).map(x => { const p = Store.get('produits', x.produitId); return x.entre === false ? `${p ? p.name : 'produit'} ${fmtQty(x.qte)} ${UNIT_NAME[x.unite] || x.unite} (déjà compté par ${jumeauLibelle(x.jumeau)})` : `${p ? p.name : 'produit'} +${fmtQty(x.qte)} ${UNIT_NAME[x.unite] || x.unite}${x.achatHT != null ? ' à ' + fmtMoney(x.achatHT) + ' HT' : ''}${x.jumeau ? ' (prix de ' + jumeauLibelle(x.jumeau) + ')' : ''}`; }).join(' · '))}</span><button class="btn btn-sm" data-act="factdestock" data-id="${esc(id)}" style="margin-left:auto">Annuler l'entrée</button></div>` : stockPossible(f) ? `<button class="btn btn-xl btn-primary" data-act="factstock" data-id="${esc(id)}">📦 Mettre en stock</button>` : ''}
+    ${Doublons.joints(f)}
     ${f.mail ? `<p class="help">Mail : « ${esc(f.mail.sujet || '')} » de ${esc(f.mail.de || '')}</p>` : ''}
   </div>`;
   openModal({ title: `${f.fournisseur || 'Facture'}${f.numero ? ' · n° ' + f.numero : ''}`, body, footer: `${f.pdf ? `<button class="btn btn-xl" data-act="pdfview" data-id="${esc(id)}">📄 Voir le PDF</button>` : ''}${f.pdf ? `<button class="btn" data-act="factrelire" data-id="${esc(id)}">↻ Relire</button>` : ''}<button class="btn" data-act="editfact" data-id="${esc(id)}">${I.pencil} Corriger</button><button class="btn btn-primary" data-close="1">Fermer</button>` });
@@ -4880,8 +5030,8 @@ const joursEntre = (a, b) => Math.abs((new Date((a || '') + 'T12:00:00Z') - new 
 function jumeauLigne(f, x, pris) {
   if (f.type !== 'bl' && f.type !== 'facture') return null;
   const autre = f.type === 'bl' ? 'facture' : 'bl'; const four = slugRef(f.fournisseur); const d0 = f.date || todayStr();
-  const cite = e => (Array.isArray(f.bls) && e.numero && f.bls.map(String).includes(String(e.numero))) || (Array.isArray(e.bls) && f.numero && e.bls.map(String).includes(String(f.numero)));
-  const cands = Store.all('factures').filter(e => e.id !== f.id && e.type === autre && !e.ecarte && slugRef(e.fournisseur) === four && e.stock && e.stock.fait && Array.isArray(e.stock.lignes) && (cite(e) || joursEntre(e.date || d0, d0) <= 25))
+  const cite = e => e.doublonDe === f.id || (Array.isArray(f.bls) && e.numero && f.bls.map(String).includes(String(e.numero))) || (Array.isArray(e.bls) && f.numero && e.bls.map(String).includes(String(f.numero)));
+  const cands = Store.all('factures').filter(e => e.id !== f.id && (e.ecarte === 'doublon' ? e.doublonDe === f.id : e.type === autre && !e.ecarte && slugRef(e.fournisseur) === four) && e.stock && e.stock.fait && Array.isArray(e.stock.lignes) && (cite(e) || joursEntre(e.date || d0, d0) <= 25))
     .sort((a, b) => (cite(b) ? 1 : 0) - (cite(a) ? 1 : 0) || joursEntre(a.date || d0, d0) - joursEntre(b.date || d0, d0));
   for (const e of cands) for (let j = 0; j < e.stock.lignes.length; j++) {
     const y = e.stock.lignes[j]; const k = e.id + ':' + j;
@@ -4956,9 +5106,8 @@ async function mettreEnStock(id, manuel) {
   toast(parts.join(' · ') || 'Rien à entrer', 'ok', 7000);
   return true;
 }
-async function annulerStock(id) {
+async function retirerStock(id) {
   const f = Store.get('factures', id); if (!f || !f.stock || !f.stock.fait) return;
-  if (!(await confirmDialog(`Retirer du stock les quantités de ce ${f.type === 'bl' ? 'bon de livraison' : 'document'} ?`, { ok: 'Retirer', danger: true }))) { ouvrirFacture(id); return; }
   for (const x of (f.stock.lignes || [])) {
     if (x.entre === false) continue;   // cette ligne n'avait pas été comptée (déjà entrée par le BL ou la facture jumelle)
     const st = Store.get('stock', x.produitId);
@@ -4967,6 +5116,11 @@ async function annulerStock(id) {
   }
   await dejumeler(id);
   await Store.set('factures', id, Object.assign({}, Store.get('factures', id) || f, { stock: null }));
+}
+async function annulerStock(id) {
+  const f = Store.get('factures', id); if (!f || !f.stock || !f.stock.fait) return;
+  if (!(await confirmDialog(`Retirer du stock les quantités de ce ${f.type === 'bl' ? 'bon de livraison' : 'document'} ?`, { ok: 'Retirer', danger: true }))) { ouvrirFacture(id); return; }
+  await retirerStock(id);
   toast('Quantités retirées du stock'); ouvrirFacture(id);
 }
 
@@ -4974,7 +5128,7 @@ async function annulerStock(id) {
 Object.assign(FactOpts, { q: '' });
 Views.factures = function () {
   const t = todayStr(); const tous = Store.all('factures');
-  const ecartes = tous.filter(f => f.ecarte); let all = tous.filter(f => !f.ecarte && factAutorisee(f));   // avoirs, relevés… mis de côté : jamais dans la liste
+  const ecartes = tous.filter(f => f.ecarte && f.ecarte !== 'doublon'); const nbDoubles = tous.filter(f => f.ecarte === 'doublon').length; let all = tous.filter(f => !f.ecarte && factAutorisee(f));   // avoirs, relevés… mis de côté : jamais dans la liste
   const month = t.slice(0, 7);
   const estF = f => f.type === 'facture';
   const totalMois = all.filter(f => estF(f) && (f.date || '').startsWith(month)).reduce((s, f) => s + (num(f.ttc) || 0), 0);
@@ -4987,18 +5141,20 @@ Views.factures = function () {
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.cree || '').localeCompare(String(a.cree || '')));
   const lu = f => (f.ocr ? '<span class="pill pill-neutral" title="PDF image lu par reconnaissance de caractères">scanné</span> ' : '') + (f.lu === 'a_lire' ? '<span class="pill pill-info">lecture…</span>' : f.lu === 'ocr' ? '<span class="pill pill-info">lecture du scan…</span>' : f.lu === 'a_verifier' ? '<span class="pill pill-warn">à vérifier</span>' : f.lu === 'erreur' ? '<span class="pill pill-crit">illisible</span>' : f.lu === 'scan' ? '<span class="pill pill-crit">scan illisible</span>' : '');
   const item = f => { const late = estF(f) && f.statut !== 'payee' && f.echeance && f.echeance <= t; const thumb = f.photo ? `<img class="photo-thumb" src="${esc(f.photo.startsWith('data:') ? f.photo : '/_blob/' + f.photo)}" alt="" data-act="viewphoto" data-id="${f.id}" style="cursor:zoom-in">` : `<span class="photo-thumb fact-ico" data-act="${f.pdf ? 'pdfview' : 'factopen'}" data-id="${f.id}">${f.pdf ? '📄' : I.receipt}</span>`;
-    return `<div class="list-item fact-item">${thumb}<div class="main" data-act="factopen" data-id="${f.id}" style="cursor:pointer"><div class="title"><span class="pill ${f.type === 'facture' ? 'pill-info' : f.type === 'avoir' ? 'pill-ok' : 'pill-neutral'}">${f.type === 'facture' ? 'Facture' : f.type === 'avoir' ? 'Avoir' : 'BL'}</span> ${esc(f.fournisseur || 'Fournisseur ?')}${f.numero ? ` <span class="muted">n° ${esc(f.numero)}</span>` : ''} ${f.source === 'mail' ? '<span title="reçue par mail">📧</span>' : ''} ${lu(f)}</div><div class="sub">${esc(fmtDate(f.date))}${f.ttc != null ? ` · <b>${esc(fmtMoney(num(f.ttc)))}</b> TTC` : ''}${f.ht != null ? ` · ${esc(fmtMoney(num(f.ht)))} HT` : ''}${f.echeance && estF(f) ? ` · échéance ${esc(fmtDate(f.echeance))}` : ''}${Array.isArray(f.lignes) && f.lignes.length ? ` · ${f.lignes.length} ligne${f.lignes.length > 1 ? 's' : ''}` : ''}${aRelier(f) ? ` · <span class="pill pill-warn">${aRelier(f)} à relier</span>` : f.stock && f.stock.fait ? ' · <span class="pill pill-ok">en stock</span>' : ''}${f.note ? ' · ' + esc(f.note) : ''}</div></div>${estF(f) ? `<span class="pill ${f.statut === 'payee' ? 'pill-ok' : late ? 'pill-crit' : 'pill-warn'}">${f.statut === 'payee' ? 'Payée' : late ? 'Échue' : 'À payer'}</span>${f.statut !== 'payee' ? `<button class="btn btn-sm btn-dark" data-act="factpayee" data-id="${f.id}">✓ Payée</button>` : ''}` : ''}<button class="icon-btn" data-act="editfact" data-id="${f.id}" aria-label="Modifier">${I.pencil}</button></div>`; };
+    return `<div class="list-item fact-item">${thumb}<div class="main" data-act="factopen" data-id="${f.id}" style="cursor:pointer"><div class="title"><span class="pill ${f.type === 'facture' ? 'pill-info' : f.type === 'avoir' ? 'pill-ok' : 'pill-neutral'}">${f.type === 'facture' ? 'Facture' : f.type === 'avoir' ? 'Avoir' : 'BL'}</span> ${esc(f.fournisseur || 'Fournisseur ?')}${f.numero ? ` <span class="muted">n° ${esc(f.numero)}</span>` : ''} ${f.source === 'mail' ? '<span title="reçue par mail">📧</span>' : ''} ${lu(f)}</div><div class="sub">${esc(fmtDate(f.date))}${f.ttc != null ? ` · <b>${esc(fmtMoney(num(f.ttc)))}</b> TTC` : ''}${f.ht != null ? ` · ${esc(fmtMoney(num(f.ht)))} HT` : ''}${f.echeance && estF(f) ? ` · échéance ${esc(fmtDate(f.echeance))}` : ''}${Array.isArray(f.lignes) && f.lignes.length ? ` · ${f.lignes.length} ligne${f.lignes.length > 1 ? 's' : ''}` : ''}${aRelier(f) ? ` · <span class="pill pill-warn">${aRelier(f)} à relier</span>` : f.stock && f.stock.fait ? ' · <span class="pill pill-ok">en stock</span>' : ''}${Doublons.pastille(f)}${f.note ? ' · ' + esc(f.note) : ''}</div></div>${estF(f) ? `<span class="pill ${f.statut === 'payee' ? 'pill-ok' : late ? 'pill-crit' : 'pill-warn'}">${f.statut === 'payee' ? 'Payée' : late ? 'Échue' : 'À payer'}</span>${f.statut !== 'payee' ? `<button class="btn btn-sm btn-dark" data-act="factpayee" data-id="${f.id}">✓ Payée</button>` : ''}` : ''}<button class="icon-btn" data-act="editfact" data-id="${f.id}" aria-label="Modifier">${I.pencil}</button></div>`; };
   return `
   <div class="page-head"><div><div class="eyebrow">Fournisseurs</div><h1>Factures & bons de livraison</h1><p class="lead">Les factures reçues par mail arrivent toutes seules, montants lus automatiquement.</p></div>
     <div class="toolbar"><button class="btn btn-xl" data-act="factpdf">📄 Ajouter des PDF</button><button class="btn btn-xl" data-act="newfact" data-type="bl">${I.camera} Bon de livraison</button><button class="btn btn-xl btn-primary" data-act="newfact" data-type="facture">${I.camera} Facture</button></div></div>
   <div class="stats"><div class="stat"><span class="v num">${esc(fmtMoney(totalMois))}</span><span class="k">factures du mois (TTC)</span></div><div class="stat ${aPayer ? 'alert' : ''}"><span class="v num">${esc(fmtMoney(aPayer))}</span><span class="k">reste à payer</span></div><div class="stat ${echues ? 'alert' : ''}"><span class="v num">${echues}</span><span class="k">factures échues</span></div><div class="stat ${aVerif ? 'alert' : ''}" data-act="facttype" data-v="verif" style="cursor:pointer"><span class="v num">${aVerif}</span><span class="k">à vérifier</span></div></div>
+  ${Doublons.carte()}
   <div class="card"><div class="card-head" style="flex-wrap:wrap;gap:10px"><div class="seg"><button class="${FactOpts.type === 'tous' ? 'on' : ''}" data-act="facttype" data-v="tous">Tout</button><button class="${FactOpts.type === 'facture' ? 'on' : ''}" data-act="facttype" data-v="facture">Factures</button><button class="${FactOpts.type === 'avoir' ? 'on' : ''}" data-act="facttype" data-v="avoir">Avoirs</button><button class="${FactOpts.type === 'bl' ? 'on' : ''}" data-act="facttype" data-v="bl">BL</button><button class="${FactOpts.type === 'verif' ? 'on' : ''}" data-act="facttype" data-v="verif">À vérifier</button></div><div class="seg"><button class="${FactOpts.statut === 'tous' ? 'on' : ''}" data-act="factstatut" data-v="tous">Tous statuts</button><button class="${FactOpts.statut === 'a_payer' ? 'on' : ''}" data-act="factstatut" data-v="a_payer">À payer</button><button class="${FactOpts.statut === 'payee' ? 'on' : ''}" data-act="factstatut" data-v="payee">Payées</button></div><input class="input" type="search" id="fact-search" placeholder="Rechercher fournisseur, n°…" value="${esc(FactOpts.q || '')}" data-on="factsearch" style="max-width:260px"></div>
   ${list.length ? `<div class="list">${list.map(item).join('')}</div>` : `<div class="empty"><strong>Aucune facture pour l'instant.</strong><span>Les factures reçues par mail à partir du 31 octobre 2026 arriveront ici toutes seules.</span></div>`}
-  ${ecartes.length ? `<p class="help" style="margin:14px 0 0"><button class="btn btn-sm" data-act="factecartes">${ecartes.length} document${ecartes.length > 1 ? 's' : ''} mis de côté (pas une facture) — voir</button></p>` : ''}</div>`;
+  ${ecartes.length ? `<p class="help" style="margin:14px 0 0"><button class="btn btn-sm" data-act="factecartes">${ecartes.length} document${ecartes.length > 1 ? 's' : ''} mis de côté (pas une facture) — voir</button></p>` : ''}
+  ${nbDoubles ? `<p class="help" style="margin:14px 0 0"><button class="btn btn-sm" data-act="factdoubles">${nbDoubles} doublon${nbDoubles > 1 ? 's' : ''} retiré${nbDoubles > 1 ? 's' : ''} — voir</button></p>` : ''}</div>`;
 };
 const ECARTE_LIBELLE = { avoir: 'Avoir', releve: 'Relevé de compte', relance: 'Relance / rappel', tarif: 'Liste de prix', bl: 'Bon de livraison', commande: 'Devis / commande', inconnu: 'Document non reconnu', autre: 'Pas une facture' };
 function ouvrirEcartes() {
-  const L = Store.all('factures').filter(f => f.ecarte).sort((a, b) => String(b.cree || '').localeCompare(String(a.cree || '')));
+  const L = Store.all('factures').filter(f => f.ecarte && f.ecarte !== 'doublon').sort((a, b) => String(b.cree || '').localeCompare(String(a.cree || '')));
   if (!L.length) { closeModal(); return; }
   openModal({ title: 'Documents mis de côté', body: `<p class="help">Reçus par mail ou scannés, mais ce ne sont ni des factures ni des bons de livraison (relevés, relances, avoirs, documents administratifs, documents non reconnus…) : ils ne comptent nulle part. Si l'un d'eux est quand même une facture ou un bon de livraison, touchez « C'est une facture ».</p><div class="list">${L.map(f => `<div class="list-item"><span class="photo-thumb fact-ico" data-act="pdfview" data-id="${f.id}">📄</span><div class="main"><div class="title"><span class="pill pill-neutral">${esc(ECARTE_LIBELLE[f.ecarte] || 'Pas une facture')}</span> ${esc(f.fournisseur || '')}${f.numero ? ` <span class="muted">n° ${esc(f.numero)}</span>` : ''}</div><div class="sub">${esc(f.mail && f.mail.date ? 'reçu le ' + fmtDate(f.mail.date.slice(0, 10)) : fmtDate(f.date))}${f.mail && f.mail.sujet ? ' · ' + esc(f.mail.sujet) : ''}</div></div><button class="btn btn-sm" data-act="pdfview" data-id="${f.id}">Voir</button><button class="btn btn-sm btn-dark" data-act="factforcer" data-id="${f.id}">C'est une facture</button></div>`).join('')}</div>`, footer: `<button class="btn btn-primary" data-close="1">Fermer</button>` });
 }
@@ -5015,6 +5171,9 @@ Object.assign(Actions, {
   pdfview: el => voirPdf(el.dataset.id),
   pdfshare: el => partagerPdf(el.dataset.id),
   factecartes: () => ouvrirEcartes(),
+  factdoubles: () => Doublons.ouvrir(),
+  doubleoui: async el => { const a = Store.get('factures', el.dataset.a), b = Store.get('factures', el.dataset.b); if (a && b) { const [g, p] = Doublons.trier(a, b); await Doublons.ranger(g, p, 'confirmé à la main', true); } },
+  doublenon: async el => { await Doublons.separer(el.dataset.a, el.dataset.b); closeModal(); },
   factforcer: async el => { const id = el.dataset.id; await Store.patch('factures', id, { ecarte: null, force: true, lu: 'a_lire' }); toast('Remis dans les factures, lecture…', 'ok'); ouvrirEcartes(); FactLecture.planifier(); },
   factrelire: async el => { const id = el.dataset.id; await Store.patch('factures', id, { lu: 'a_lire' }); closeModal(); toast('Relecture…'); FactLecture.planifier(); },
   delfact: async el => { if (await confirmDialog('Supprimer ce document ?', { danger: true, ok: 'Supprimer' })) { const f = Store.get('factures', el.dataset.id); if (f) await FactPdf.remove(f); await Store.remove('factures', el.dataset.id); closeModal(); } }

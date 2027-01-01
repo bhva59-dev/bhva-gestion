@@ -123,3 +123,11 @@ L'API publique d'Hexagonia n'envoie pas de SMS : l'envoi passe par l'extension C
 - `pilote.js` dépend de l'écran d'Hexagonia relevé le 30 déc. 2026. « Faire un essai sans envoyer » le vérifie et laisse un brouillon dans Hexagonia.
 
 **Menu** : une rubrique de `ROUTES` avec `sous: 'prix'` se range sous sa rubrique mère, derrière une flèche (`lienRubriques`), sur PC comme sur la page d'accueil des tablettes et téléphones. Après une modification de `extension-sms/`, augmenter `version` dans son `manifest.json` et refaire le zip : l'extension du PC ne se met pas à jour toute seule.
+
+### Factures scannées et doublons (1er janv. 2027)
+
+- **Entrées.** Le robot `robot/Robot-Factures-BHVA.gs` prend les PDF des mails et ceux du dossier Drive « Scanner BHVA » (le scanner y dépose tout seul), puis l'appli les lit. Il n'a pas été modifié.
+- **Doublons** (`Doublons` dans `index.html`). Chaque document lu est comparé aux autres du même fournisseur avant d'entrer en stock, puis toute la liste est revue à chaque changement. Doublon sûr : même numéro, facture qui cite le numéro du bon, ou mêmes poids. Cas douteux : carte « Est-ce la même facture ? ».
+- **Ce qui reste.** La facture avant le bon, avec prix avant sans prix, reçue par mail avant scannée. L'autre n'est pas effacé : `ecarte: 'doublon'`, `doublonDe`, `doublonRaison` ; il sort de la liste, des totaux et du stock, et son scan reste joint à la facture gardée. « Ce n'est pas la même » le rétablit (`pasDoublon`).
+- **Limites.** Bons Ken Verplancken manuscrits : numéro à taper. Factures Ken Verplancken : le mail contient un lien et non un PDF, le robot ne les prend pas.
+- `GABARITS_VERSION` passé à 12 : les documents non corrigés à la main sont relus automatiquement.
