@@ -12,8 +12,7 @@ jobs:
         run: |
           Get-Content "$env:LOCALAPPDATA\BHVA-Impression\installation.txt"
           reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run
-          Get-PrinterDriver | Format-Table Name
-          Enable-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Features -NoRestart -ErrorAction Continue | Out-Null
+          if(-not (Get-Process BHVA-Impression -ErrorAction SilentlyContinue)){ 'relance'; Start-Process "$env:LOCALAPPDATA\BHVA-Impression\BHVA-Impression.exe" }
           $drv = (Get-PrinterDriver | Where-Object Name -match 'Print to PDF' | Select-Object -First 1).Name
           Add-PrinterPort -Name C:\hp.pdf; Add-PrinterPort -Name C:\br.pdf
           Add-PrinterPort -Name IP_mort -PrinterHostAddress 192.0.2.1
