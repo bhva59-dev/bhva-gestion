@@ -2168,7 +2168,7 @@ function traceLabelHTML(d, W, H, taille) {
     <div class="th"><b>${esc(d.shop.nom || 'Boucherie')}</b><span>${esc([d.shop.adresse, d.shop.tel].filter(Boolean).join(' · '))}</span></div>
     ${d.titre && d.titre !== 'FABRICATION' ? `<div class="tt">${esc(d.titre)}</div>` : ''}
     <div class="tn">${esc(d.produit)}</div>
-    <div class="tk"><div><small>Code produit</small><b>${esc(d.code || '—')}</b></div><div><small>N° de lot</small><b>${esc(d.lot || '—')}</b></div></div>
+    <div class="tk"><div><small>Code produit</small><b>${esc(d.code || '—')}</b></div><div><small>N° de lot</small><b${String(d.lot || '').length <= 12 ? ' style="white-space:nowrap"' : ''}>${esc(d.lot || '—')}</b></div></div>
     <div class="tr">
       ${d.espece ? `<div><span>Espèce</span><b>${esc(d.espece)}</b></div>` : ''}
       ${d.origine ? `<div><span>Origine</span><b>${esc(d.origine)}</b></div>` : ''}
@@ -5130,7 +5130,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '455ff17fcd';
+const APP_VERSION = '700488f9e1';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
