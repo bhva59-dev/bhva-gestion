@@ -1754,20 +1754,22 @@ function scaledSheet(html, W, H, targetW) { const k = targetW / (W * MM2PX); ret
 async function ensureFonts() { try { await Promise.all([document.fonts.load('1em Anton'), document.fonts.load('700 1em Archivo'), document.fonts.load('400 1em Archivo')]); await document.fonts.ready; } catch (e) { } }
 function showBusy(msg) { let el = $('#busy-overlay'); if (!el) { el = document.createElement('div'); el.id = 'busy-overlay'; el.className = 'busy-overlay'; document.body.appendChild(el); } el.innerHTML = `<div class="spin"></div><div id="busy-msg">${esc(msg)}</div>`; }
 function hideBusy() { const el = $('#busy-overlay'); if (el) el.remove(); }
-async function rendrePages(pages, scale, suite) {
+let _rendu = Promise.resolve();   // #print-root ne sert qu'à un rendu à la fois
+function rendrePages(pages, scale, suite, discret = false) { const p = _rendu.then(() => rendreTout(pages, scale, suite, discret)); _rendu = p.catch(() => { }); return p; }
+async function rendreTout(pages, scale, suite, discret) {
   /* pages : [{html, w, h}] en mm, rendues une par une en image ; suite(canvas, page) reçoit chaque image */
   if (!window.html2canvas) throw new Error('Les composants d\'impression ne sont pas chargés (connexion internet nécessaire).');
   await ensureFonts();
   const root = $('#print-root'); root.innerHTML = '';
-  showBusy('Préparation…');
+  if (discret) root.style.left = '-20000px'; else showBusy('Préparation…');   // hors de l'écran : rien ne clignote sur l'appli
   try {
     for (let i = 0; i < pages.length; i++) {
-      const pg = pages[i]; const m = $('#busy-msg'); if (m) m.textContent = `Préparation… page ${i + 1} / ${pages.length}`;
+      const pg = pages[i]; const m = discret ? null : $('#busy-msg'); if (m) m.textContent = `Préparation… page ${i + 1} / ${pages.length}`;
       root.innerHTML = pg.html; const el = root.firstElementChild;
       await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
       suite(await html2canvas(el, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, width: Math.round(pg.w * MM2PX), height: Math.round(pg.h * MM2PX), windowWidth: Math.max(window.innerWidth, Math.round(pg.w * MM2PX) + 40), windowHeight: Math.max(window.innerHeight, Math.round(pg.h * MM2PX) + 40) }), pg);
     }
-  } finally { root.innerHTML = ''; hideBusy(); }
+  } finally { root.innerHTML = ''; root.style.left = ''; if (!discret) hideBusy(); }
 }
 async function pagesToPdf(pages, { quality = 0.92, scale = 3 } = {}) {
   /* chaque page devient une page PDF à ses dimensions exactes (jamais une A4 sur le rouleau) */
@@ -1807,8 +1809,15 @@ const ImprPC = {
   },
   imprimante(role) { const n = this.lire()[role]; return n && (!this.noms || this.noms.includes(n)) ? n : this.deviner(role, this.noms || []); },
   /* vrai : c'est fait. faux : programme absent, on retombe sur la fenêtre de Chrome. Erreur : rien n'est parti (ou c'est à vérifier). */
+  role(pages) { return Math.min(pages[0].w, pages[0].h) <= 110 ? 'brother' : 'hp'; },
+  /* le voile ne reste qu'un instant (le temps de voir que l'appui est pris) ; tout le reste se fait derrière, l'appli reste utilisable */
+  VOILE: 700,
+  voile(role) {
+    showBusy(role === 'hp' ? 'Impression lancée sur la HP' : 'Impression lancée sur la Brother'); const el = $('#busy-overlay');
+    setTimeout(() => { if (el.isConnected) el.remove(); document.querySelectorAll('button[data-label]:disabled').forEach(b => busy(b, false)); }, this.VOILE);
+  },
   async imprimer(pages) {
-    const role = Math.min(pages[0].w, pages[0].h) <= 110 ? 'brother' : 'hp';
+    const role = this.role(pages); this.voile(role);
     try { await this.etat(4000); } catch (e) { toast('Le programme d\'impression de ce PC ne répond pas : choisissez l\'imprimante dans la fenêtre.', 'err', 6000); return false; }
     const nom = this.imprimante(role);
     if (!nom) { toast(`${role === 'hp' ? 'La HP' : 'La Brother'} n'est pas dans la liste de Windows : choisissez l'imprimante dans la fenêtre.`, 'err', 6000); return false; }
@@ -1820,15 +1829,19 @@ const ImprPC = {
       const plus = marge(pg); let canvas = rendu;
       if (plus) { canvas = document.createElement('canvas'); canvas.width = rendu.width; canvas.height = Math.round(rendu.height * (pg.h + plus) / pg.h); const c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height); c.drawImage(rendu, 0, 0); }
       images.push({ w: pg.w, h: pg.h + plus, image: canvas.toDataURL(role === 'brother' ? 'image/png' : 'image/jpeg', 0.95).split(',')[1] });
-    });
-    showBusy(role === 'hp' ? 'Impression sur la HP…' : 'Impression sur la Brother…');
+    }, true);
     let d;
     try {
       const r = await fetch(this.URL + '/imprimer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: crypto.randomUUID(), imprimante: nom, pages: images }), signal: AbortSignal.timeout(120000) });
       if (!r.ok) throw new Error('réponse ' + r.status); d = await r.json();
     } catch (e) { d = { ok: false, message: 'Le programme d\'impression s\'est arrêté en route. Regardez si c\'est sorti de l\'imprimante avant de recommencer.' }; }
-    finally { hideBusy(); }
-    if (!d.ok) { openModal({ title: role === 'hp' ? 'La HP n\'a pas imprimé' : 'L\'étiqueteuse n\'a pas imprimé', narrow: true, body: `<p>${esc(d.message)}</p>`, footer: '<button class="btn btn-primary" data-close="1">J\'ai compris</button>' }); throw new Error('impression non faite'); }
+    if (!d.ok) {
+      const titre = role === 'hp' ? 'La HP n\'a pas imprimé' : 'L\'étiqueteuse n\'a pas imprimé';
+      /* une fenêtre est déjà ouverte (saisie en cours) : on ne la ferme pas, le message reste longtemps en bas */
+      if (_modal) toast(titre + ' : ' + d.message, 'err', 15000);
+      else openModal({ title: titre, narrow: true, body: `<p>${esc(d.message)}</p>`, footer: '<button class="btn btn-primary" data-close="1">J\'ai compris</button>' });
+      const e = new Error('impression non faite'); e.dit = true; throw e;
+    }
     toast(role === 'hp' ? 'Envoyé sur la HP' : 'Envoyé sur la Brother', 'ok');
     return true;
   },
@@ -1893,15 +1906,15 @@ async function directPrint(pages, pageSize, name) {
 function busy(btn, on, label) { if (!btn || btn.tagName !== 'BUTTON') return; if (on) { btn.dataset.label = btn.innerHTML; btn.innerHTML = label || 'Préparation…'; btn.disabled = true; } else { btn.innerHTML = btn.dataset.label || btn.innerHTML; btn.disabled = false; } }
 
 async function printPriceSheets(mode, btn) {
-  const sheets = buildSheets(PriceQueue.items);
+  const sheets = buildSheets(PriceQueue.items); const nb = PriceQueue.hp().reduce((s, x) => s + x.copies, 0);
   if (!sheets.length) { toast('Aucune feuille à imprimer sur la HP.'); return; }
   const pages = sheets.map((sh, i) => { const F = FORMATS[sh.format]; const land = F.orient === 'landscape'; return { html: sheetHTML(sh, i), w: land ? 297 : 210, h: land ? 210 : 297 }; });
   busy(btn, true, 'Préparation…');
   try {
     if (mode === 'direct') await directPrint(pages, null, `affiches-HP-${todayStr()}.pdf`);
     else { const blob = await pagesToPdf(pages); await deliverPdf(blob, `affiches-HP-${todayStr()}.pdf`); }
-    await logJournal({ type: 'prix', detail: `${PriceQueue.hp().reduce((s, x) => s + x.copies, 0)} affiche(s) prix sur ${sheets.length} feuille(s) A4 (HP)` });
-  } catch (e) { console.error(e); toast('Échec : ' + e.message, 'err', 6000); }
+    await logJournal({ type: 'prix', detail: `${nb} affiche(s) prix sur ${sheets.length} feuille(s) A4 (HP)` });
+  } catch (e) { console.error(e); if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
   busy(btn, false);
 }
 async function printPriceBrother(mode, btn) {
@@ -1912,7 +1925,7 @@ async function printPriceBrother(mode, btn) {
     if (mode === 'direct') await directPrint(pages, { w: W, h: H }, `etiquettes-Brother-${todayStr()}.pdf`);
     else { const blob = await pagesToPdf(pages, { scale: 4, quality: 0.95 }); await deliverPdf(blob, `etiquettes-Brother-${todayStr()}.pdf`); }
     await logJournal({ type: 'prix', detail: `${pages.length} étiquette(s) prix 62 × ${H} mm (Brother)` });
-  } catch (e) { console.error(e); toast('Échec : ' + e.message, 'err', 6000); }
+  } catch (e) { console.error(e); if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
   busy(btn, false);
 }
 
@@ -2118,7 +2131,7 @@ async function evoPrint() {
     <table style="width:100%;border-collapse:collapse;margin-top:6mm;font-size:10.5pt"><thead><tr style="border-bottom:1px solid #111"><th style="text-align:left;padding:2mm 1mm">Date</th><th style="text-align:right;padding:2mm 1mm">Avant</th><th style="text-align:right;padding:2mm 1mm">Après</th><th style="text-align:right;padding:2mm 1mm">Écart</th></tr></thead><tbody>${changes.slice(0, 40).map(c => `<tr style="border-bottom:1px solid #ddd"><td style="padding:1.6mm 1mm">${esc(fmtDateTime(c.t))}</td><td style="text-align:right;padding:1.6mm 1mm">${fmtMoney(c.de)}</td><td style="text-align:right;padding:1.6mm 1mm;font-weight:700">${fmtMoney(c.a)}</td><td style="text-align:right;padding:1.6mm 1mm">${(c.a - c.de) >= 0 ? '+' : '−'}${fmtMoney(Math.abs(c.a - c.de))}</td></tr>`).join('') || '<tr><td colspan="4" style="padding:4mm;color:#777">Aucun changement sur la période.</td></tr>'}</tbody></table>
   </div>`;
   const pages = [{ html, w: 210, h: 297 }];
-  try { if (canDirectPrint()) await directPrint(pages, null, `evolution-${todayStr()}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `evolution-${todayStr()}.pdf`); } } catch (e) { toast('Échec : ' + e.message, 'err', 6000); }
+  try { if (canDirectPrint()) await directPrint(pages, null, `evolution-${todayStr()}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `evolution-${todayStr()}.pdf`); } } catch (e) { if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
 }
 
 /* ===================== application à part : PRIX BHVA GESTION (#gestion) ===================== */
@@ -2281,15 +2294,16 @@ function tracePages(items) {
 const deuxPossible = (W, H) => Math.max(W, H) >= 96 && Math.min(W, H) >= 50;
 async function printTraceLabels(mode, btn) {
   await ensureFonts();
-  const { pages, W, H, petites } = tracePages(TraceQueue.items);
+  const envoyes = TraceQueue.items.map(it => Object.assign({}, it));
+  const { pages, W, H, petites } = tracePages(envoyes);
   if (!pages.length) { toast('Aucune étiquette de traçabilité à imprimer.'); return; }
   if (petites && !(await confirmDialog('Le rouleau réglé est trop petit pour toutes les mentions : elles seront écrites en dessous de la taille minimale. Il faut le rouleau 62 × 100 mm.', { ok: 'Imprimer quand même' }))) return;
   busy(btn, true, 'Préparation…');
   try {
     if (mode === 'direct') await directPrint(pages, { w: W, h: H }, `etiquettes-tracabilite-${todayStr()}.pdf`);
     else { const blob = await pagesToPdf(pages, { scale: 4, quality: 0.95 }); await deliverPdf(blob, `etiquettes-tracabilite-${todayStr()}.pdf`); }
-    for (const it of TraceQueue.items) { const d = traceLabelData(it.type, it.refId, it.bq); if (d) await logJournal({ type: 'trace', lot: d.lot, produit: d.ls ? `${d.produit} (${fmtPoids(d.b.poids)}, ${fmtMoney(d.b.prix)})` : d.produit, code: d.code, copies: it.copies }); if (it.type === 'fabrication') { const f = Store.get('fabrications', it.refId); if (f) await Store.patch('fabrications', it.refId, { etiquettes: (f.etiquettes || 0) + it.copies }); } }
-  } catch (e) { console.error(e); toast('Échec : ' + e.message, 'err', 6000); }
+    for (const it of envoyes) { const d = traceLabelData(it.type, it.refId, it.bq); if (d) await logJournal({ type: 'trace', lot: d.lot, produit: d.ls ? `${d.produit} (${fmtPoids(d.b.poids)}, ${fmtMoney(d.b.prix)})` : d.produit, code: d.code, copies: it.copies }); if (it.type === 'fabrication') { const f = Store.get('fabrications', it.refId); if (f) await Store.patch('fabrications', it.refId, { etiquettes: (f.etiquettes || 0) + it.copies }); } }
+  } catch (e) { console.error(e); if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
   busy(btn, false);
 }
 
@@ -2640,7 +2654,7 @@ async function exportRegistrePdf(btn) {
   for (let i = 0; i < recs.length; i += per) { n++; const rows = recs.slice(i, i + per); pages.push({ w: 210, h: 297, html: `<div class="sheet docpage" style="width:210mm;height:297mm;display:block">${head('Registre des réceptions', n, total)}<table><thead><tr><th>Date</th><th>Produit</th><th>Espèce</th><th>Origine</th><th>Fournisseur</th><th>Lot</th><th>Estampille</th><th>DLC</th><th>Qté</th><th>BL</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.produit)}</td><td>${esc(ESPECE_LABEL[r.espece] || r.espece)}</td><td>${esc(origineText(r.origine, r.espece))}</td><td>${esc(r.fournisseur)}</td><td>${esc(r.lotFournisseur)}</td><td>${esc(r.estampille || '')}</td><td>${esc(fmtDate(r.dlc))}</td><td>${r.qte ? esc(fmtQty(r.qte) + ' ' + r.unite) : ''}</td><td>${esc(r.numBL || '')}</td></tr>`).join('')}</tbody></table></div>` }); }
   for (let i = 0; i < fabs.length; i += per) { n++; const rows = fabs.slice(i, i + per); pages.push({ w: 210, h: 297, html: `<div class="sheet docpage" style="width:210mm;height:297mm;display:block">${head('Registre des fabrications', n, total)}<table><thead><tr><th>Date</th><th>N° lot</th><th>Code</th><th>Produit</th><th>Viandes utilisées (produit · fournisseur · lot · origine)</th><th>DLC</th><th>Qté</th><th>Étiq.</th></tr></thead><tbody>${rows.map(f => `<tr><td>${esc(fmtDate(f.date))}</td><td>${esc(f.lot)}</td><td>${esc(f.recetteCode || '')}</td><td>${esc(f.produitNom)}${f.allergenes ? `<br><small>All. : ${esc(f.allergenes)}</small>` : ''}</td><td>${(f.ingredients || []).map(i => esc([i.produit, i.fournisseur, 'lot ' + i.lotFournisseur, i.origineTxt].filter(Boolean).join(' · '))).join('<br>')}</td><td>${esc(fmtDate(f.dlc))}</td><td>${f.qte ? esc(fmtQty(f.qte) + ' ' + f.unite) : ''}</td><td>${f.etiquettes || 0}</td></tr>`).join('')}</tbody></table></div>` }); }
   busy(btn, true, 'Préparation du registre…');
-  try { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `registre-tracabilite-${todayStr()}.pdf`); } catch (e) { toast('Échec : ' + e.message, 'err', 6000); }
+  try { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `registre-tracabilite-${todayStr()}.pdf`); } catch (e) { if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
   busy(btn, false);
 }
 function exportRegistreCsv() {
@@ -2721,7 +2735,7 @@ async function printOrdersSheet(btn) {
   const per = 9; const pages = []; const total = Math.ceil(list.length / per);
   for (let i = 0; i < list.length; i += per) { const rows = list.slice(i, i + per); pages.push({ w: 210, h: 297, html: `<div class="sheet docpage" style="width:210mm;height:297mm;display:block"><div class="dh"><div><h1>Commandes du ${esc(fmtDate(t, 'long'))}</h1><div>${esc(s.nom || '')}</div></div><div style="text-align:right">${list.length} commande${list.length > 1 ? 's' : ''}<br>page ${pages.length + 1} / ${total}</div></div>${rows.map(c => `<div class="ord"><div class="t"><span>${esc(c.heure || '—')} · ${esc(c.client)}${c.tel ? ' · ' + esc(c.tel) : ''}</span><span>☐ préparée ☐ retirée</span></div><div class="x">${esc(c.texte)}</div></div>`).join('')}</div>` }); }
   busy(btn, true, 'Préparation…');
-  try { if (canDirectPrint()) await directPrint(pages, null, `commandes-${t}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `commandes-${t}.pdf`); } } catch (e) { toast('Échec : ' + e.message, 'err', 6000); }
+  try { if (canDirectPrint()) await directPrint(pages, null, `commandes-${t}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `commandes-${t}.pdf`); } } catch (e) { if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
   busy(btn, false);
 }
 
@@ -3948,7 +3962,7 @@ async function tempPrint() {
     <table style="width:100%;border-collapse:collapse;font-size:inherit;line-height:inherit"><thead><tr><th rowspan="2" style="${td}text-align:left">Date</th>${eqs.map(e => `<th colspan="2" style="${td}">${esc(e.nom)}<br><span style="font-weight:400;color:#555">${degTxt(e.min)} à ${degTxt(e.max)} °C</span></th>`).join('')}<th rowspan="2" style="${td}text-align:left">Relevé par</th></tr><tr>${eqs.map(() => `<th style="${td}font-weight:600">Matin</th><th style="${td}font-weight:600">Soir</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table>
     <div style="display:flex;justify-content:space-between;gap:10mm;margin-top:3mm;font-size:8pt;color:#333"><div>Températures en °C. * en rouge gras : hors de la plage attendue. « sondes » : relevé automatique des sondes (matin à partir de 10 h, soir à partir de 19 h).</div><div style="white-space:nowrap">Visa du responsable : ____________________</div></div></div>`;
   const pages = [{ html, w: 297, h: 210 }];
-  try { if (canDirectPrint()) await directPrint(pages, null, `fiche-temperatures-${mois}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `fiche-temperatures-${mois}.pdf`); } } catch (e) { toast('Échec : ' + e.message, 'err', 6000); }
+  try { if (canDirectPrint()) await directPrint(pages, null, `fiche-temperatures-${mois}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2.2 }); await deliverPdf(blob, `fiche-temperatures-${mois}.pdf`); } } catch (e) { if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
 }
 
 /* ===================== TRAÇABILITÉ SIMPLIFIÉE (photos d'étiquettes) =====================
@@ -4044,7 +4058,7 @@ async function tracePhotoPrint() {
   const per = 6; const pages = [];
   for (let i = 0; i < list.length; i += per) { const chunk = list.slice(i, i + per);
     pages.push({ w: 210, h: 297, html: `<div class="sheet" style="width:210mm;height:297mm;padding:12mm;box-sizing:border-box;display:block;font-family:Archivo,Arial,sans-serif;color:#111"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:3mm;margin-bottom:5mm;font-size:9pt"><div><b>${esc(s.nom || 'BHVA')}</b> · traçabilité simplifiée · du ${esc(fmtDate(PhotoOpts.from))} au ${esc(fmtDate(PhotoOpts.to))}</div><div>page ${pages.length + 1} / ${Math.ceil(list.length / per)}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm">${chunk.map((p, j) => `<div style="border:1px solid #ccc;padding:2mm"><img src="${fulls[i + j]}" style="width:100%;height:70mm;object-fit:contain;display:block"><div style="font-size:9pt;margin-top:1.5mm"><b>${esc(fmtDateTime(p.t))}</b>${p.note ? ' · ' + esc(p.note) : ''}</div></div>`).join('')}</div></div>` }); }
-  try { if (canDirectPrint()) await directPrint(pages, null, `tracabilite-photos-${todayStr()}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2 }); await deliverPdf(blob, `tracabilite-photos-${todayStr()}.pdf`); } } catch (e) { toast('Échec : ' + e.message, 'err', 6000); }
+  try { if (canDirectPrint()) await directPrint(pages, null, `tracabilite-photos-${todayStr()}.pdf`); else { const blob = await pagesToPdf(pages, { scale: 2 }); await deliverPdf(blob, `tracabilite-photos-${todayStr()}.pdf`); } } catch (e) { if (!e.dit) toast('Échec : ' + e.message, 'err', 6000); }
 }
 
 /* ===================== MESSAGES VOCAUX (Prix BHVA → comptoir) ===================== */
@@ -5205,7 +5219,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'da944c69e7';
+const APP_VERSION = '792d64d70c';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
