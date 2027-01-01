@@ -20,7 +20,7 @@ jobs:
           Add-Printer -Name "Brother QL-820NWB" -DriverName $drv -PortName C:\br.pdf
           Add-Printer -Name "Brother eteinte" -DriverName $drv -PortName IP_mort
           Add-Type -AssemblyName System.Drawing
-          function Img($w,$h,$t){ $b=New-Object Drawing.Bitmap ([int]($w*8)),([int]($h*8)); $g=[Drawing.Graphics]::FromImage($b); $g.Clear('White'); $g.DrawRectangle((New-Object Drawing.Pen 'Black',8),32,32,$w*8-64,$h*8-64); $g.DrawString($t,(New-Object Drawing.Font 'Arial',60),'Black',60,60); $m=New-Object IO.MemoryStream; $b.Save($m,'Png'); [Convert]::ToBase64String($m.ToArray()) }
+          function Img($w,$h,$t){ $b=New-Object Drawing.Bitmap ([int]($w*8)),([int]($h*8)); $g=[Drawing.Graphics]::FromImage($b); $g.Clear('White'); $g.DrawRectangle((New-Object Drawing.Pen 'Black',8),32,32,$w*8-64,$h*8-64); $g.DrawString($t,(New-Object Drawing.Font 'Arial',60),[Drawing.Brushes]::Black,[single]60,[single]60); $m=New-Object IO.MemoryStream; $b.Save($m,'Png'); [Convert]::ToBase64String($m.ToArray()) }
           $H=@{Origin='https://bhva59-dev.github.io'}; $U='http://127.0.0.1:18259'
           "ETAT " + (Invoke-WebRequest "$U/etat" -Headers $H).Content
           function Imp($n,$p){ $s=Get-Date; $r=Invoke-WebRequest "$U/imprimer" -Method Post -Headers $H -ContentType 'application/json' -TimeoutSec 90 -Body (@{id=[guid]::NewGuid().ToString();imprimante=$n;pages=@($p)}|ConvertTo-Json -Depth 5); "IMP $n $([int]((Get-Date)-$s).TotalSeconds)s " + $r.Content }
