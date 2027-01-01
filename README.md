@@ -159,5 +159,6 @@ Une page web ne peut pas choisir l'imprimante : sur le PC, un petit programme, �
 - **Programme.** `Installer-BHVA-Impression.cmd` contient à la fois l'installation et le source C# ; il est compilé sur le PC par le compilateur fourni avec Windows, rangé dans `%LOCALAPPDATA%\BHVA-Impression`, et démarre avec Windows. Fins de ligne Windows (CRLF) obligatoires. Pour l'enlever : supprimer ce dossier et la valeur « BHVA Impression » de `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 - **Échange.** `http://127.0.0.1:18259` : `GET /etat` (liste des imprimantes), `POST /imprimer` (pages en images, tailles en mm). Il n'écoute que sur le PC et ne répond qu'à `https://bhva59-dev.github.io`.
 - **Dans l'appli.** Objet `ImprPC`, appelé par `directPrint` : Réglages → « Imprimantes de ce PC », par appareil (`cbx:impr`). Programme absent : on retombe sur la fenêtre de Chrome.
+- **Rouleau.** « Continu 62 mm » par défaut (celui de la boutique) : en 62 × 100 ou 62 × 29, 2 mm de blanc sont ajoutés, sinon le pilote Brother choisit le format prédécoupé et rien ne sort. Réglable sur la même carte.
 - **Imprimante éteinte ou déconnectée.** La demande est retirée de la file de Windows et un message le dit : rien ne sort en double plus tard.
 - Après une modification, augmenter `VERSION`, lancer `tools/build.py` (refait le zip) et réinstaller sur le PC.

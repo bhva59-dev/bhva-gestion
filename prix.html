@@ -1799,6 +1799,7 @@ const ImprPC = {
   windows() { return /Windows/.test(navigator.userAgent) && !isArtifact() && !window.FORCE_GESTION; },
   lire() { try { return JSON.parse(localStorage.getItem('cbx:impr')) || {}; } catch (e) { return {}; } },
   ecrire(o) { try { localStorage.setItem('cbx:impr', JSON.stringify(Object.assign(this.lire(), o))); } catch (e) { } },
+  continu() { return this.lire().rouleau !== 'decoupe'; },
   actif() { return this.windows() && this.lire().actif === true; },
   async etat(ms) { const r = await fetch(this.URL + '/etat', { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('réponse ' + r.status); const d = await r.json(); this.noms = d.imprimantes || []; return d; },
   deviner(role, noms) {
@@ -1812,8 +1813,15 @@ const ImprPC = {
     try { await this.etat(4000); } catch (e) { toast('Le programme d\'impression de ce PC ne répond pas : choisissez l\'imprimante dans la fenêtre.', 'err', 6000); return false; }
     const nom = this.imprimante(role);
     if (!nom) { toast(`${role === 'hp' ? 'La HP' : 'La Brother'} n'est pas dans la liste de Windows : choisissez l'imprimante dans la fenêtre.`, 'err', 6000); return false; }
+    /* rouleau continu : demandé en 62 × 100 ou 62 × 29, le pilote Brother prend le format « prédécoupé » et l'étiqueteuse refuse.
+       On ajoute 2 mm de blanc en bas : la taille n'est plus celle d'une étiquette prédécoupée. */
+    const marge = pg => role === 'brother' && this.continu() && pg.w === 62 && [29, 100].some(h => Math.abs(pg.h - h) < 1.5) ? 2 : 0;
     const images = [];
-    await rendrePages(pages, role === 'brother' ? 6.25 : 3.125, (canvas, pg) => images.push({ w: pg.w, h: pg.h, image: canvas.toDataURL(role === 'brother' ? 'image/png' : 'image/jpeg', 0.95).split(',')[1] }));
+    await rendrePages(pages, role === 'brother' ? 6.25 : 3.125, (rendu, pg) => {
+      const plus = marge(pg); let canvas = rendu;
+      if (plus) { canvas = document.createElement('canvas'); canvas.width = rendu.width; canvas.height = Math.round(rendu.height * (pg.h + plus) / pg.h); const c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height); c.drawImage(rendu, 0, 0); }
+      images.push({ w: pg.w, h: pg.h + plus, image: canvas.toDataURL(role === 'brother' ? 'image/png' : 'image/jpeg', 0.95).split(',')[1] });
+    });
     showBusy(role === 'hp' ? 'Impression sur la HP…' : 'Impression sur la Brother…');
     let d;
     try {
@@ -1848,6 +1856,7 @@ const ImprPC = {
     return `<div class="card card-pad stack"><h2>Imprimantes de ce PC</h2><p class="help"><span class="pill pill-ok">Relié</span> L'impression part directement, sans fenêtre.</p>
       <div class="field"><label>Affiches de prix et documents A4</label>${choix('hp')}</div>
       <div class="field"><label>Étiquettes (traçabilité et prix 62 mm)</label>${choix('brother')}</div>
+      <div class="field"><label>Rouleau dans l'étiqueteuse</label><select class="input" data-on="imprrouleau"><option value="continu" ${this.continu() ? 'selected' : ''}>Continu 62 mm (l'étiqueteuse coupe)</option><option value="decoupe" ${this.continu() ? '' : 'selected'}>Étiquettes prédécoupées</option></select></div>
       <div class="row"><button class="btn" data-act="impressai" data-v="hp">${I.print} Essai A4</button><button class="btn" data-act="impressai" data-v="brother">${I.print} Essai étiquette</button></div>
       <div class="row"><button class="btn btn-sm" data-act="imprrelier">Rechercher les imprimantes</button><button class="btn btn-sm" data-act="imprarret">Revenir à la fenêtre d'impression</button></div></div>`;
   }
@@ -5197,7 +5206,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '82b8a70031';
+const APP_VERSION = 'da944c69e7';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -6324,6 +6333,7 @@ Object.assign(Actions, {
 });
 Object.assign(Inputs, {
   imprhp: el => ImprPC.ecrire({ hp: el.value }),
+  imprrouleau: el => ImprPC.ecrire({ rouleau: el.value }),
   imprbrother: el => ImprPC.ecrire({ brother: el.value }),
   optposte: el => { LS.set('poste', el.checked); render(); },
   optpave: el => { LS.set('pave', el.checked ? null : false); if (!el.checked) Pave.fermer(); },
