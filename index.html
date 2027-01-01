@@ -605,6 +605,22 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .photo-cell .icon-btn{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.92)}
 .photo-cap{font-size:.8rem;padding:6px 8px;color:var(--fg-2);display:flex;align-items:center;justify-content:space-between;gap:6px}.photo-cap .icon-btn{position:static;width:36px;height:36px;flex:none}
 .tp-badge{position:absolute;left:6px;top:6px;padding:4px 10px;border-radius:999px;font:700 .78rem Inter,sans-serif;border:0}.tp-badge.up{background:#fff3cd;color:#7a5b00}.tp-badge.ok{background:rgba(6,118,71,.92);color:#fff}.tp-badge.err{background:#b42318;color:#fff;min-height:36px}
+/* étiquettes à la chaîne (caméra) */
+.chaine{position:fixed;inset:0;z-index:200;background:#14161c;color:#fff;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom))}
+.ch-haut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ch-haut h2{margin-right:auto;font-size:1.5rem}.ch-haut select{max-width:280px;width:auto}
+.chaine .btn:not(.btn-primary){background:#2a2e38;color:#fff;border-color:#4a5060}
+.ch-corps{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.ch-vue{--ton:#5b6272;position:relative;min-height:0;display:flex;flex-direction:column;border:6px solid var(--ton);border-radius:16px;overflow:hidden;background:#000}
+.ch-vue[data-etat="vue"]{--ton:#e0a100}.ch-vue[data-etat="prise"]{--ton:#1f9d55}.ch-vue[data-etat="panne"],.ch-vue[data-etat="rate"]{--ton:#c21f2b}
+.ch-image{flex:1;min-height:0;overflow:hidden}.ch-image video{width:100%;height:100%;object-fit:contain;display:block}
+.ch-msg{background:var(--ton);padding:14px 18px;font-size:1.7rem;font-weight:800;text-align:center;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}.ch-vue[data-etat="vue"] .ch-msg{color:#111}.ch-vue[data-etat="panne"] .ch-msg{font-size:1.2rem}
+.ch-vue.eclair::after{content:"";position:absolute;inset:0;background:#fff;pointer-events:none;animation:ch-eclair .28s ease-out both}@keyframes ch-eclair{from{opacity:.75}to{opacity:0}}
+.ch-cote{min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.ch-compte{padding-top:6px;display:flex;align-items:baseline;gap:10px}.ch-compte strong{font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}.ch-compte span{font-size:1.1rem}
+.ch-derniere{display:flex;flex-direction:column;gap:8px}.ch-derniere img{width:100%;max-height:38vh;object-fit:contain;background:#000;border-radius:10px}.ch-derniere p{font-size:1.05rem;color:#d5d9e2}
+.ch-bande{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ch-bande figure{margin:0}.ch-bande img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.ch-bande figcaption{font-size:.8rem;color:#d5d9e2;text-align:center}
+.chaine .ch-cote>.btn{margin-top:auto;flex:none}
+@media (max-width:820px){.ch-corps{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.ch-cote{flex-direction:row;flex-wrap:wrap;align-items:center}.ch-derniere img{max-height:16vh}.ch-derniere{flex:1;min-width:140px}.ch-bande{display:none}.ch-msg{font-size:1.2rem}.chaine .ch-cote>.btn{margin:0}}
 .voice-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
 .voice-btn{width:110px;height:110px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(22,59,220,.35)}
 .voice-btn svg{width:48px;height:48px}
@@ -1878,9 +1894,9 @@ const ImprPC = {
       <div class="row"><button class="btn btn-sm" data-act="imprrelier">Rechercher les imprimantes</button><button class="btn btn-sm" data-act="imprarret">Revenir à la fenêtre d'impression</button></div></div>`;
   }
 };
-/* Balance du PC (KERN FCB + câble USB KUP-03, vu par Windows comme un port série) : Chrome la lit lui-même, sans programme à installer.
-   On lui demande « SI » (protocole KCP) cinq fois par seconde, seulement pendant qu'une fenêtre de pesée est ouverte.
-   Les balances qui envoient leur poids toutes seules (« ST,GS,  0.520kg ») sont comprises aussi. Réglé par appareil. */
+/* Balance du PC, vue par Windows comme un port série : Chrome la lit lui-même, sans programme à installer, seulement pendant
+   qu'une fenêtre de pesée est ouverte. Trois langages, reconnus tout seuls : Gram ZFOC-30 RS (05 → 06, 11 → poids),
+   KERN (« SI »), et les balances qui envoient leur poids toutes seules (« ST,GS,  0.520kg »). Réglé par appareil. */
 const Balance = {
   MIN: 0.1,          // en dessous de 100 g, cette balance n'a pas le droit de servir à vendre
   CALME: 500,        // le même poids stable pendant ce temps (ms) avant d'être pris
@@ -1896,6 +1912,14 @@ const Balance = {
     else { if (/^OL\b/i.test(t)) return { trop: true }; m = /^(ST|US)\s*,\s*(?:NT|GS)\s*,?\s*([+-]?)\s*(\d+(?:\.\d+)?)\s*([a-z]+)$/i.exec(t); if (!m) return null; stable = m[1].toUpperCase() === 'ST'; }
     if (m[3] == null) return null; const u = m[4].toLowerCase(); if (u !== 'kg' && u !== 'g') return { unite: true };
     return { kg: Math.round((m[2] === '-' ? -1 : 1) * Number(m[3]) * (u === 'g' ? 1 : 1000)) / 1000, stable };
+  },
+  /* trame Gram : 01 02 état signe poids unité contrôle 03 04 ; le contrôle est le XOR de tout ce qui va de l'état à l'unité */
+  trame(t) {
+    const m = /^\x01\x02(([SUF])([ -])([\d. ]{5,6})([ A-Za-z]{1,2}))([\s\S])\x03\x04$/.exec(t); if (!m) return null;
+    let x = 0; for (const c of m[1]) x ^= c.charCodeAt(0); if (x !== m[6].charCodeAt(0)) return null;
+    if (m[2] === 'F') return { erreur: true }; const n = m[4].trim(), u = m[5].trim().toLowerCase(); if (!/^\d+(\.\d+)?$/.test(n)) return null;
+    if (u !== 'kg' && u !== 'g') return { unite: true };
+    return { kg: Math.round((m[3] === '-' ? -1 : 1) * Number(n) * (u === 'g' ? 1 : 1000)) / 1000, stable: m[2] === 'S' };
   },
   bande() { return this.active() ? '<div class="balance" id="balance" role="status"></div>' : ''; },
   /* ecrire(kg) remplit la case ; deja : elle est déjà remplie, on n'y touche pas sans qu'on le demande */
@@ -1926,16 +1950,23 @@ const Balance = {
     }
   },
   async ecouter(port, moi) {
-    const plume = port.writable.getWriter(); const lecteur = this.lecteur = port.readable.getReader(); const dec = new TextDecoder(); let reste = '', libre = true; this.vu = Date.now();
+    const plume = port.writable.getWriter(); const lecteur = this.lecteur = port.readable.getReader(); let reste = '', libre = true, demande = 0, essais = 0; this.vu = Date.now();
+    const dire = octets => { libre = false; plume.write(new Uint8Array(octets)).then(() => { libre = true; }, () => { }); };
+    let langue = (this.reglage() || {}).l || '';   // vide : pas encore reconnue, on essaie l'une puis l'autre
+    const lu = (m, l) => { if (!m || this.tour !== moi) return; demande = 0; if (l !== langue) { langue = l; const c = this.reglage(); if (c) this.ranger(Object.assign(c, { l })); } this.recevoir(m); };
     const horloge = setInterval(() => {
-      if (libre) { libre = false; plume.write(new TextEncoder().encode('SI\r\n')).then(() => { libre = true; }, () => { }); }
-      if (Date.now() - this.vu > 1500 && this.etat !== 'muette') { this.etat = 'muette'; this.mesure = null; this.dessiner(); }
+      const t = Date.now(); if (t - this.vu > 1500 && this.etat !== 'muette') { this.etat = 'muette'; this.mesure = null; this.dessiner(); }
+      if (t - this.vu > 3000) langue = '';         // autre balance branchée sur le même câble
+      if (!libre || (demande && t - demande < 600)) return; demande = t;
+      if ((langue || (essais++ % 2 ? 'kern' : 'gram')) === 'gram') dire([5]); else dire([83, 73, 13, 10]);   // « SI »
     }, 200);
     try {
       while (this.tour === moi) {
         const { value, done } = await lecteur.read(); if (done) break;
-        const l = (reste + dec.decode(value, { stream: true })).split(/[\r\n]+/); reste = l.pop().slice(-200);
-        for (const x of l) { const m = this.comprendre(x); if (m && this.tour === moi) this.recevoir(m); }
+        reste = (reste + String.fromCharCode(...value)).slice(-400);
+        for (let f; (f = /\x01\x02[\s\S]{8,11}?\x03\x04/.exec(reste));) { lu(this.trame(f[0]), 'gram'); reste = reste.slice(f.index + f[0].length); }
+        if (/^[^\x01]*\x06/.test(reste)) { reste = reste.replace(/^[^\x01]*\x06/, ''); dire([17]); }
+        if (!reste.includes('\x01')) { const l = reste.split(/[\r\n]+/); reste = l.pop(); for (const x of l) lu(this.comprendre(x), 'kern'); }
       }
     } finally {
       clearInterval(horloge); this.lecteur = null; try { lecteur.releaseLock(); } catch (e) { }
@@ -1943,8 +1974,8 @@ const Balance = {
     }
   },
   recevoir(m) {
-    const t = Date.now(); this.vu = t; this.etat = m.trop ? 'trop' : m.unite ? 'unite' : '';
-    if (m.trop || m.unite) { this.mesure = null; this.dessiner(); return; }
+    const t = Date.now(); this.vu = t; this.etat = m.trop ? 'trop' : m.unite ? 'unite' : m.erreur ? 'erreur' : '';
+    if (this.etat) { this.mesure = null; this.dessiner(); return; }
     if (!this.mesure || this.mesure.kg !== m.kg || !this.mesure.stable || !m.stable) this.depuis = t;
     this.mesure = m;
     if (m.kg < this.MIN) { if (this.phase === 'vide') this.phase = 'pret'; else if (this.phase === 'pose') this.phase = 'garde'; }
@@ -1956,6 +1987,7 @@ const Balance = {
     if (this.etat === 'absente') { mot = 'Balance débranchée, éteinte, ou déjà utilisée dans un autre onglet. Le poids peut se taper à la main.'; ton = 'non'; }
     else if (this.etat === 'muette') { mot = 'La balance ne répond pas : vérifiez qu\'elle est allumée. Le poids peut se taper à la main.'; ton = 'non'; }
     else if (this.etat === 'trop') { mot = 'Trop lourd pour la balance.'; ton = 'non'; }
+    else if (this.etat === 'erreur') { mot = 'La balance signale un problème : regardez son écran.'; ton = 'non'; }
     else if (this.etat === 'unite') { mot = 'Remettez la balance en kg ou en g.'; ton = 'non'; }
     else if (!m) mot = 'Connexion à la balance…';
     else if (this.phase === 'garde') { mot = this.pris != null ? `Poids pris : ${fmtPoids(this.pris)}` : 'Le poids de la case est gardé.'; if (this.pris != null) ton = 'oui'; }
@@ -2418,7 +2450,7 @@ async function printTraceLabels(mode, btn) {
 
 Views.trace = function () {
   const tab = TraceOpts.tab; const s = Store.settings(); const total = TraceQueue.total();
-  const tabs = [['photos', '📷 Suivi simplifié'], ['lots', 'Lots & étiquettes'], ['receptions', 'Réceptions'], ['etiquettes', `Étiquettes 62 mm${total ? ` (${total})` : ''}`], ['registre', 'Registre & historique']];
+  const tabs = [['photos', '📷 Traçabilité simplifiée'], ['lots', 'Lots & étiquettes'], ['receptions', 'Réceptions'], ['etiquettes', `Étiquettes 62 mm${total ? ` (${total})` : ''}`], ['registre', 'Registre & historique']];
   let body = '';
   if (tab === 'photos') body = tracePhotosTab(); else if (tab === 'lots') body = traceLotsTab(); else if (tab === 'receptions') body = traceReceptionsTab(); else if (tab === 'etiquettes') body = traceLabelsTab(); else body = traceRegistreTab();
   return `
@@ -3594,6 +3626,7 @@ const Inputs = {
   evosearch: el => { EvoOpts.q = el.value; render(); },
   tempval: el => { const v = num(el.value); TempOpts.vals[el.dataset.id] = v == null ? '' : v; render(); },
   tempdate: el => { TempOpts.date = el.value || todayStr(); TempOpts.vals = {}; render(); },
+  chcam: el => { CamChaine.choisir(el.value); },
   tphotofrom: el => { PhotoOpts.from = el.value || addDays(todayStr(), -14); render(); },
   tphototo: el => { PhotoOpts.to = el.value || todayStr(); render(); },
   tphotoq: el => { PhotoOpts.q = el.value; render(); },
@@ -4152,8 +4185,8 @@ function tracePhotosTab() {
   const badge = id => { const s = TP.state[id]; return s === 'up' ? '<span class="tp-badge up">envoi…</span>' : s === 'err' ? `<button class="tp-badge err" data-act="tphotoretry" data-id="${id}">Réessayer</button>` : '<span class="tp-badge ok">✓</span>'; };
   return `
   <div class="card card-pad stack">
-    <div><h2 style="margin:0">Suivi de traçabilité simplifié</h2><p class="help">Une photo de l'étiquette ou de la feuille de traçabilité : elle est enregistrée tout de suite, avec la date et l'heure. Même sans réseau, elle part dès que la connexion revient.</p></div>
-    <div class="photo-drop"><button class="btn btn-xl btn-primary" data-act="tphotocapture">${I.camera} Prendre en photo</button><button class="btn btn-xl" data-act="tphotopick">${I.upload} Choisir des photos</button></div>
+    <div><h2 style="margin:0">Traçabilité simplifiée</h2><p class="help">Une photo de l'étiquette ou de la feuille de traçabilité : elle est enregistrée tout de suite, avec la date et l'heure. Même sans réseau, elle part dès que la connexion revient.</p></div>
+    <div class="photo-drop">${CamChaine.possible() ? `<button class="btn btn-xl btn-primary" data-act="chaine">${I.camera} Étiquettes à la chaîne</button>` : ''}<button class="btn btn-xl ${CamChaine.possible() ? '' : 'btn-primary'}" data-act="tphotocapture">${I.camera} Prendre en photo</button><button class="btn btn-xl" data-act="tphotopick">${I.upload} Choisir des photos</button></div>
   </div>
   <div class="card card-pad stack" style="margin-top:14px">
     <div class="spread" style="flex-wrap:wrap;gap:10px"><h2 style="margin:0">Historique de traçabilité <span class="muted" style="font-weight:500;font-size:1rem">· ${list.length} photo${list.length > 1 ? 's' : ''}${TP.loading ? ' · chargement…' : ''}</span></h2><div class="row" style="gap:8px;flex-wrap:wrap"><input class="input" type="date" value="${PhotoOpts.from}" data-on="tphotofrom" style="max-width:170px"><span>→</span><input class="input" type="date" value="${PhotoOpts.to}" data-on="tphototo" style="max-width:170px"><input class="input" placeholder="Note…" value="${esc(PhotoOpts.q)}" data-on="tphotoq" style="max-width:160px"><button class="btn btn-sm" data-act="tphotoprint" ${list.length ? '' : 'disabled'}>${I.print} Imprimer la période</button></div></div>
@@ -5334,7 +5367,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '4101c937e1';
+const APP_VERSION = 'a0e269bb10';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -6937,6 +6970,189 @@ Object.assign(Inputs, {
   Alarm.stop = function (...a) { const r = fin.apply(this, a); if (Coran.suspendu) { Coran.suspendu = false; if (Coran.son) Coran.son.play().catch(() => { }); } return r; }; }
 /* pas de rechargement automatique (nouvelle version) au milieu d'une lecture ou d'un téléchargement */
 { const calme = MiseAJour.calme; MiseAJour.calme = function () { return !Coran.joue() && !Coran.enCours.size && calme.call(this); }; }
+
+/* ===================== ÉTIQUETTES À LA CHAÎNE (caméra USB, photo automatique) =====================
+   On passe les étiquettes une par une devant la caméra : dès qu'une étiquette est posée et nette, la photo est prise,
+   recadrée sur l'étiquette, datée (jour et heure écrits dessus) et enregistrée par TP.save, avec un bip.
+   Comment l'appli sait qu'il y a une nouvelle étiquette : elle compare l'image à celle de la place vide (« fond »).
+   Dans le doute elle reprend une photo : mieux vaut une photo en double qu'une étiquette oubliée. */
+const CamChaine = {
+  el: null, flux: null, video: null, minuterie: 0, essai: 0,
+  PAS: 55,              // une image analysée toutes les 55 ms
+  L: 96, LF: 480,       // largeur de l'image d'analyse, et de l'image fine (netteté)
+  PRESENT: .012,        // part de l'image qui doit changer pour dire « il y a une étiquette »
+  possible() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
+  lire() { return LS.get('camchaine', {}) || {}; },
+  ecrire(o) { LS.set('camchaine', Object.assign(this.lire(), o)); },
+
+  async ouvrir() {
+    if (this.el) return;
+    if (!this.possible()) { toast('Ce navigateur ne donne pas accès à la caméra. Ouvrez l\'appli dans Chrome.', 'err', 6000); return; }
+    this.prises = []; this.retour = document.activeElement;
+    const d = document.createElement('div'); d.className = 'chaine'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Étiquettes à la chaîne');
+    d.innerHTML = `<div class="ch-haut"><h2>Étiquettes à la chaîne</h2><select class="input" id="ch-cam" data-on="chcam" aria-label="Caméra" hidden></select><button class="btn" data-act="chtourner">Tourner l'image</button><button class="btn" data-act="chvide">La place est vide</button><button class="btn btn-primary btn-lg" data-act="chfermer">${I.check} Terminer</button></div>
+      <div class="ch-corps"><div class="ch-vue" data-etat="attente"><div class="ch-image"><video autoplay playsinline muted></video></div><div class="ch-msg" role="status" aria-live="polite"></div></div>
+      <div class="ch-cote"><div class="ch-compte"><strong>0</strong><span>photo prise</span></div><div class="ch-derniere"></div><div class="ch-bande"></div><button class="btn btn-xl" data-act="chmain">${I.camera} Prendre maintenant</button></div></div>`;
+    document.body.appendChild(d); document.body.style.overflow = 'hidden'; this.el = d; this.video = d.querySelector('video');
+    this.touche = e => { if (e.key === 'Escape' && !_modal && !Alarm.el) this.fermer(); }; document.addEventListener('keydown', this.touche);
+    this.peindre(); await this.allumer();
+  },
+  fermer() {
+    if (!this.el) return;
+    this.eteindre(); document.removeEventListener('keydown', this.touche); this.el.remove(); this.el = null; this.video = null; document.body.style.overflow = '';
+    const n = this.prises.length; if (n) toast(n > 1 ? `${n} photos d'étiquettes prises` : '1 photo d\'étiquette prise', 'ok', 3000);
+    if (this.retour && this.retour.isConnected) { try { this.retour.focus({ preventScroll: true }); } catch (e) { } }
+    render();
+  },
+  eteindre() { this.essai++; clearTimeout(this.minuterie); if (this.flux) this.flux.getTracks().forEach(t => { t.onended = null; t.stop(); }); this.flux = null; },
+
+  async allumer() {
+    this.eteindre(); const essai = this.essai; this.etat = 'panne'; this.dire('attente', 'Ouverture de la caméra…');
+    const taille = { width: { ideal: 3840 }, height: { ideal: 2160 } }; const voulue = this.lire().id;
+    let flux = null;
+    try {
+      try { flux = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign(voulue ? { deviceId: { exact: voulue } } : { facingMode: 'environment' }, taille) }); }
+      catch (e) { if (!voulue || !/Overconstrained|NotFound/.test(e.name)) throw e; flux = await navigator.mediaDevices.getUserMedia({ audio: false, video: taille }); }   // caméra choisie débranchée : on prend l'autre
+      if (essai !== this.essai) { flux.getTracks().forEach(t => t.stop()); return; }
+      this.flux = flux; const piste = flux.getVideoTracks()[0];
+      piste.onended = () => { this.eteindre(); this.panne('La caméra a été débranchée.'); };
+      try { await piste.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) { }
+      this.video.srcObject = flux; await this.video.play();
+      if (essai !== this.essai) return;
+      await this.listerCameras(piste); this.tourner(0); this.placeVide(); this.boucle(essai);
+    } catch (e) {
+      if (essai !== this.essai) return; this.eteindre();
+      this.panne(e.name === 'NotAllowedError' ? 'La caméra est bloquée. Cliquez sur l\'icône à gauche de l\'adresse, en haut, et autorisez la caméra.' : e.name === 'NotFoundError' ? 'Aucune caméra trouvée. Branchez-la sur une prise USB du PC.' : e.name === 'NotReadableError' ? 'La caméra est déjà utilisée par un autre programme. Fermez-le, puis réessayez.' : 'La caméra ne répond pas (' + (e.message || e.name) + ').');
+    }
+  },
+  panne(txt) { this.etat = 'panne'; this.dire('panne', txt, '<button class="btn btn-lg" data-act="chreessayer">Réessayer</button>'); },
+  async listerCameras(piste) {
+    const s = this.el.querySelector('#ch-cam'); const l = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === 'videoinput'); const id = (piste.getSettings() || {}).deviceId;
+    if (!this.el) return; s.hidden = l.length < 2; s.innerHTML = l.map((c, i) => `<option value="${esc(c.deviceId)}" ${c.deviceId === id ? 'selected' : ''}>${esc((c.label || 'Caméra ' + (i + 1)).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, ''))}</option>`).join('');
+  },
+  choisir(id) { this.ecrire({ id }); return this.allumer(); },
+  tourner(plus) { const a = ((this.lire().angle || 0) + plus) % 360; if (plus) this.ecrire({ angle: a }); this.angle = a; if (this.video) this.video.style.transform = a % 180 ? `rotate(${a}deg) scale(${Math.min(this.video.videoHeight / this.video.videoWidth || 1, 1)})` : `rotate(${a}deg)`; },
+
+  /* ---------- analyse ---------- */
+  placeVide() { if (this.etat === 'panne' && !this.flux) return; this.etat = 'fond'; this.fond = null; this.prec = null; this.calmes = 0; this.dire('attente', 'Laissez la place vide un instant…'); },
+  toile(nom, w, h) { const c = this[nom] || (this[nom] = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c.getContext('2d', { willReadFrequently: true }); },
+  gris(ctx, w, h) { const d = ctx.getImageData(0, 0, w, h).data; const g = new Float32Array(w * h); for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; return g; },
+  /* part de l'image qui a changé ; un changement général de lumière (réglage automatique de la caméra) est retiré */
+  ecart(a, b, seuil) {
+    const n = a.length; const t = new Float32Array(n); for (let i = 0; i < n; i++) t[i] = a[i] - b[i];
+    let m = Float32Array.from(t).sort()[n >> 1]; if (Math.abs(m) > 35) m = 0;
+    let c = 0; for (let i = 0; i < n; i++) if (Math.abs(t[i] - m) > seuil) c++;
+    return { part: c / n, t, m };
+  },
+  nettete(g, w, h) { let s = 0; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; const l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]; s += l * l; } return s / (w * h); },
+  boucle(essai) {
+    if (essai !== this.essai || !this.el) return;
+    try { if (this.video.videoWidth && !this.video.paused) this.regarder(); } catch (e) { console.error('chaîne', e); }
+    this.minuterie = setTimeout(() => this.boucle(essai), this.PAS);
+  },
+  regarder() {
+    const v = this.video, W = this.LF, H = Math.round(W * v.videoHeight / v.videoWidth), w = this.L, h = Math.round(w * H / W);
+    const f = this.toile('_fine', W, H); f.drawImage(v, 0, 0, W, H);
+    const p = this.toile('_petite', w, h); p.imageSmoothingQuality = 'high'; p.drawImage(this._fine, 0, 0, w, h);
+    const img = this.gris(p, w, h); const bouge = !this.prec || this.prec.length !== img.length || this.ecart(img, this.prec, 35).part > .006; this.prec = img;   // une étiquette tenue à la main tremble un peu : c'est permis
+    this.calmes = bouge ? 0 : this.calmes + 1;
+    if (this.etat === 'fond') { if (this.calmes >= 10) { this.fond = img; this.pret(); } return; }
+    if (!this.fond || this.fond.length !== img.length) { this.placeVide(); return; }
+    const vide = this.ecart(img, this.fond, 16).part < this.PRESENT;
+
+    if (this.etat === 'prise') {          // la photo est faite : on attend que l'étiquette parte ou soit remplacée
+      if (vide) { if (this.calmes >= 1) this.pret(); return; }
+      if (this.ecart(img, this.ref, 16).part > Math.max(.03, this.surface * .4)) { this.etat = 'libre'; this.remplacee = true; this.netPrec = 0; }
+      else if (this.calmes >= 3) { this.ref = img; this.refFine = this.gris(f, W, H); }   // l'étiquette a fini de se poser
+      return;
+    }
+    if (vide) {
+      if (this.calmes >= 4) { if (this.remplacee && !this.vu) this.pret(); for (let i = 0; i < img.length; i++) this.fond[i] += (img[i] - this.fond[i]) * .05; }   // la lumière du jour change doucement
+      if (this.vu) {
+        /* quelque chose est passé sans être photographié : on le dit, une étiquette ne doit jamais être manquée en silence */
+        const rate = this.remplacee ? this.pose >= 4 : Date.now() - this.vuA > 200; this.pret();
+        if (rate) { this.bip(true); this.dire('rate', 'Trop vite, pas de photo. Repassez l\'étiquette'); }
+      }
+      return;
+    }
+    if (!this.vu) { this.vu = true; this.vuA = Date.now(); this.pose = 0; if (!this.remplacee) this.dire('vue', 'Ne bougez plus…'); }
+    this.pose = Math.max(this.pose, this.calmes); if (this.remplacee && this.calmes === 4) this.dire('vue', 'Ne bougez plus…');
+    if (this.calmes < (this.remplacee ? 11 : 3)) { this.netPrec = 0; this.tours = 0; return; }
+    /* immobile : on laisse la caméra finir sa mise au point (la netteté ne monte plus), 1,5 s au plus */
+    const fine = this.gris(f, W, H);
+    if (this.remplacee && this.ecart(fine, this.refFine, 30).part < .003) { this.etat = 'prise'; this.vu = false; this.dire('prise', 'Photo prise. Étiquette suivante'); return; }   // juste une main qui est passée : c'est la même, pas bougée
+    const net = this.nettete(fine, W, H); this.tours++;
+    if (this.tours < 3 || (net > this.netPrec * 1.04 && this.tours < 27)) { this.netPrec = Math.max(net, this.netPrec); return; }
+    this.prendre(img, fine);
+  },
+  pret() { this.etat = 'libre'; this.remplacee = false; this.vu = false; this.netPrec = 0; this.tours = 0; this.dire('attente', 'Passez une étiquette'); },
+
+  /* ---------- photo ---------- */
+  /* rectangle de l'étiquette dans l'image (en parts de 0 à 1), avec une marge ; toute l'image si on n'est pas sûr */
+  cadre(img) {
+    const w = this.L, h = img.length / w; const tout = { x: 0, y: 0, l: 1, h: 1 }; if (!this.fond || this.fond.length !== img.length) return tout;
+    const { t, m } = this.ecart(img, this.fond, 12); const on = i => Math.abs(t[i] - m) > 12;
+    let x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!on(i) || (on(i - 1) + on(i + 1) + on(i - w) + on(i + w)) < 2) continue; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 - x0 < 6 || y1 - y0 < 6) return tout;
+    const mx = 3 + (x1 - x0) * .06, my = 3 + (y1 - y0) * .06; x0 = Math.max(0, x0 - mx); y0 = Math.max(0, y0 - my); x1 = Math.min(w, x1 + 1 + mx); y1 = Math.min(h, y1 + 1 + my);
+    return { x: x0 / w, y: y0 / h, l: (x1 - x0) / w, h: (y1 - y0) / h };
+  },
+  /* la photo recadrée, tournée si besoin, avec le jour et l'heure écrits dessous */
+  composer(c, quand) {
+    const v = this.video, sx = c.x * v.videoWidth, sy = c.y * v.videoHeight, sl = c.l * v.videoWidth, sh = c.h * v.videoHeight;
+    const k = Math.min(1, 1400 / Math.max(sl, sh)), l = Math.round(sl * k), h = Math.round(sh * k), couche = this.angle % 180 !== 0;
+    const L = couche ? h : l, H = couche ? l : h, texte = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(quand) + ' à ' + new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(quand);
+    const t = document.createElement('canvas'); const x = t.getContext('2d'); let corps = Math.max(14, Math.round(Math.max(L, H) * .032)); const police = () => `700 ${corps}px Archivo, Arial, sans-serif`;
+    x.font = police(); const place = L * .95; const large = x.measureText(texte).width; if (large > place) corps = Math.max(10, Math.floor(corps * place / large));
+    const bande = Math.round(corps * 1.9); t.width = L; t.height = H + bande;
+    x.save(); x.translate(L / 2, H / 2); x.rotate(this.angle * Math.PI / 180); x.imageSmoothingQuality = 'high'; x.drawImage(v, sx, sy, sl, sh, -l / 2, -h / 2, l, h); x.restore();
+    x.fillStyle = '#111'; x.fillRect(0, H, L, bande); x.fillStyle = '#fff'; x.font = police(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(texte, L / 2, H + bande / 2, place);
+    let q = .68, full = t.toDataURL('image/jpeg', q); while (full.length > 700000 && q > .3) { q -= .1; full = t.toDataURL('image/jpeg', q); }   // une fiche de la base ne dépasse pas 1 Mo
+    const r = Math.min(1, 260 / Math.max(L, H)), m = document.createElement('canvas'); m.width = Math.max(1, Math.round(L * r)); m.height = Math.max(1, Math.round(H * r)); const mx = m.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(t, 0, 0, L, H, 0, 0, m.width, m.height);
+    return { full, thumb: m.toDataURL('image/jpeg', .6) };
+  },
+  prendre(img, fine) {
+    const quand = new Date(); const { full, thumb } = this.composer(this.cadre(img), quand);
+    this.etat = 'prise'; this.vu = false; this.remplacee = false; this.ref = img; this.refFine = fine; this.surface = this.fond ? this.ecart(img, this.fond, 16).part : 0;
+    if (PhotoOpts.to < todayStr()) { PhotoOpts.to = todayStr(); TP.key = ''; }
+    const id = 'tp-' + uid(); this.prises.unshift({ id, full, thumb, t: quand.toISOString() }); this.prises.slice(7).forEach(p => { p.full = ''; });
+    TP.save({ id, t: quand.toISOString(), date: todayStr(), note: '', thumb }, full);
+    this.bip(); this.dire('prise', 'Photo prise. Étiquette suivante'); this.peindre();
+    const vue = this.el.querySelector('.ch-vue'); vue.classList.remove('eclair'); void vue.offsetWidth; vue.classList.add('eclair');
+  },
+  aLaMain() {
+    if (!this.flux || !this.video.videoWidth || !this._petite) { toast('La caméra n\'est pas prête', 'err'); return; }
+    this.prendre(this.gris(this._petite.getContext('2d'), this._petite.width, this._petite.height), this.gris(this._fine.getContext('2d'), this._fine.width, this._fine.height));
+    if (!this.fond) this.placeVide();
+  },
+  retirer(el) {
+    const p = this.prises[0]; if (!p) return;
+    if (el.dataset.sur !== p.id) { el.dataset.sur = p.id; el.textContent = 'Toucher encore pour la retirer'; return; }
+    this.prises.shift(); TP.remove(p.id); this.peindre();
+  },
+  bip(grave) {
+    try {
+      if (!Alarm.ctx) Alarm.ctx = new (window.AudioContext || window.webkitAudioContext)(); const c = Alarm.ctx; if (c.state === 'suspended') c.resume();
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = 'square'; o.frequency.value = grave ? 260 : 1900; const fin = grave ? .4 : .09; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .008); g.gain.setValueAtTime(.35, t + fin); g.gain.exponentialRampToValueAtTime(.0001, t + fin + .03); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + fin + .04);
+    } catch (e) { }
+  },
+
+  /* ---------- affichage ---------- */
+  dire(etat, txt, plus = '') { if (!this.el) return; this.el.querySelector('.ch-vue').dataset.etat = etat; this.el.querySelector('.ch-msg').innerHTML = `<span>${esc(txt)}</span>${plus}`; },
+  peindre() {
+    const n = this.prises.length, p = this.prises[0], e = this.el; if (!e) return;
+    e.querySelector('.ch-compte').innerHTML = `<strong>${n}</strong><span>${n > 1 ? 'photos prises' : 'photo prise'}</span>`;
+    e.querySelector('.ch-derniere').innerHTML = p ? `<img src="${esc(p.full || p.thumb)}" alt="Dernière photo prise"><button class="btn" data-act="chretirer">${I.trash} Retirer cette photo</button>` : '<p>Posez la caméra au-dessus d\'un fond sombre et uni. Passez une étiquette, attendez le bip, passez la suivante.</p>';
+    e.querySelector('.ch-bande').innerHTML = this.prises.slice(1, 7).map(x => `<figure><img src="${esc(x.thumb)}" alt=""><figcaption>${esc(new Date(x.t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }))}</figcaption></figure>`).join('');
+  }
+};
+Object.assign(Actions, {
+  chaine: () => CamChaine.ouvrir(), chfermer: () => CamChaine.fermer(), chvide: () => CamChaine.placeVide(), chtourner: () => CamChaine.tourner(90),
+  chmain: () => CamChaine.aLaMain(), chretirer: el => CamChaine.retirer(el), chreessayer: () => CamChaine.allumer()
+});
+/* pas de rechargement automatique (nouvelle version) pendant qu'on passe des étiquettes */
+{ const calme = MiseAJour.calme; MiseAJour.calme = function () { return !CamChaine.el && calme.call(this); }; }
 </script>
 </body>
 </html>

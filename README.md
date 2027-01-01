@@ -167,6 +167,16 @@ Une page web ne peut pas choisir l'imprimante : sur le PC, un petit programme, �
 
 Objet `Balance` : sur le PC (Chrome, Web Serial), le poids s'affiche en direct en haut de « Nouveau lot fabriqué » et de « Libre-service avec prix », et remplit la case du poids. Rien ne s'affiche tant qu'aucune balance n'est reliée (Réglages → « Balance de ce PC », par appareil, `cbx:balance`).
 
-- **Matériel visé.** KERN FCB 30K-3DM homologuée + câble USB KUP-03 (port COM virtuel, 9600 bauds, 8N1). Protocole KCP : `SI` toutes les 200 ms, réponse `S S` (stable) ou `S D` (instable). Le format `ST,GS,…` (Baxtran) est lu aussi. **Pas encore essayé sur une vraie balance.**
+- **Matériel visé.** Gram ZFOC-30 RS (certifiée) + câble USB-RS232, 9600 bauds, 8N1 : on envoie `05`, elle répond `06`, on envoie `11`, elle renvoie une trame `01 02 … 03 04` avec contrôle XOR (notice MU_ZFOC_Protocol_RS). Aussi : KERN FCB + KUP-03 (`SI` → `S S` ou `S D`) et les balances qui envoient `ST,GS,…` toutes seules. Le langage est reconnu tout seul puis retenu. **Pas encore essayé sur une vraie balance.**
 - **Prise du poids.** Poids stable pendant une demi-seconde, 100 g au minimum. Une fois le produit retiré, le poids est gardé ; un poids tapé à la main n'est jamais remplacé. Libre-service : la balance remplit la dernière ligne, et après « Une barquette d'un autre poids » il faut retirer le produit précédent. Enregistrer est refusé tant que le poids bouge.
 - **Règle.** Poids qui sert à vendre : balance homologuée (CE M), vérification chaque année pour des produits emballés à l'avance, carnet métrologique. L'appli ne le vérifie pas.
+
+### Étiquettes à la chaîne (1er janv. 2027)
+
+Traçabilité → « Traçabilité simplifiée » (ancien « Suivi simplifié ») → « Étiquettes à la chaîne » (objet `CamChaine`, styles `.chaine` et `.ch-*`). On passe les étiquettes des viandes une par une devant une caméra USB : bip, la photo est prise et enregistrée seule par `TP.save` (collections `tracephotos` et `tracephotos_full`, inchangées).
+
+- **Détection.** À l'ouverture, l'appli mémorise la place vide, puis compare l'image toutes les 55 ms. Étiquette présente, immobile et nette : photo. Elle attend ensuite que l'étiquette parte ou soit remplacée. Dans le doute, elle reprend une photo plutôt que d'en manquer une.
+- **Étiquette manquée.** Passée trop vite : son grave et bandeau rouge « Repassez l'étiquette ».
+- **Photo.** Recadrée sur l'étiquette, 1400 px au plus, jour et heure écrits dans l'image.
+- **Réglages.** Caméra (s'il y en a plusieurs) et sens de l'image, gardés par appareil (`camchaine`). « La place est vide » refait la référence si la caméra ou la table a bougé. Fond sombre et uni conseillé.
+- **Vérification.** Chrome avec une fausse caméra (`--use-file-for-fake-video-capture`), sur un compte vierge. Seuils à revoir avec la vraie caméra (IPEVO V4K).
