@@ -162,3 +162,13 @@ Une page web ne peut pas choisir l'imprimante : sur le PC, un petit programme, �
 - **Rouleau.** « Continu 62 mm » par défaut (celui de la boutique) : en 62 × 100 ou 62 × 29, 2 mm de blanc sont ajoutés, sinon le pilote Brother choisit le format prédécoupé et rien ne sort. Réglable sur la même carte.
 - **Imprimante éteinte ou déconnectée.** La demande est retirée de la file de Windows et un message le dit : rien ne sort en double plus tard.
 - Après une modification, augmenter `VERSION`, lancer `tools/build.py` (refait le zip) et réinstaller sur le PC.
+
+### Étiquettes à la chaîne (1er janv. 2027)
+
+Traçabilité → « Traçabilité simplifiée » (ancien « Suivi simplifié ») → « Étiquettes à la chaîne » (objet `CamChaine`, styles `.chaine` et `.ch-*`). On passe les étiquettes des viandes une par une devant une caméra USB : bip, la photo est prise et enregistrée seule par `TP.save` (collections `tracephotos` et `tracephotos_full`, inchangées).
+
+- **Détection.** À l'ouverture, l'appli mémorise la place vide, puis compare l'image toutes les 55 ms. Étiquette présente, immobile et nette : photo. Elle attend ensuite que l'étiquette parte ou soit remplacée. Dans le doute, elle reprend une photo plutôt que d'en manquer une.
+- **Étiquette manquée.** Passée trop vite : son grave et bandeau rouge « Repassez l'étiquette ».
+- **Photo.** Recadrée sur l'étiquette, 1400 px au plus, jour et heure écrits dans l'image.
+- **Réglages.** Caméra (s'il y en a plusieurs) et sens de l'image, gardés par appareil (`camchaine`). « La place est vide » refait la référence si la caméra ou la table a bougé. Fond sombre et uni conseillé.
+- **Vérification.** Chrome avec une fausse caméra (`--use-file-for-fake-video-capture`), sur un compte vierge. Seuils à revoir avec la vraie caméra (IPEVO V4K).
