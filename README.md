@@ -162,3 +162,11 @@ Une page web ne peut pas choisir l'imprimante : sur le PC, un petit programme, �
 - **Rouleau.** « Continu 62 mm » par défaut (celui de la boutique) : en 62 × 100 ou 62 × 29, 2 mm de blanc sont ajoutés, sinon le pilote Brother choisit le format prédécoupé et rien ne sort. Réglable sur la même carte.
 - **Imprimante éteinte ou déconnectée.** La demande est retirée de la file de Windows et un message le dit : rien ne sort en double plus tard.
 - Après une modification, augmenter `VERSION`, lancer `tools/build.py` (refait le zip) et réinstaller sur le PC.
+
+### Balance reliée à la traçabilité (1er janv. 2027)
+
+Objet `Balance` : sur le PC (Chrome, Web Serial), le poids s'affiche en direct en haut de « Nouveau lot fabriqué » et de « Libre-service avec prix », et remplit la case du poids. Rien ne s'affiche tant qu'aucune balance n'est reliée (Réglages → « Balance de ce PC », par appareil, `cbx:balance`).
+
+- **Matériel visé.** KERN FCB 30K-3DM homologuée + câble USB KUP-03 (port COM virtuel, 9600 bauds, 8N1). Protocole KCP : `SI` toutes les 200 ms, réponse `S S` (stable) ou `S D` (instable). Le format `ST,GS,…` (Baxtran) est lu aussi. **Pas encore essayé sur une vraie balance.**
+- **Prise du poids.** Poids stable pendant une demi-seconde, 100 g au minimum. Une fois le produit retiré, le poids est gardé ; un poids tapé à la main n'est jamais remplacé. Libre-service : la balance remplit la dernière ligne, et après « Une barquette d'un autre poids » il faut retirer le produit précédent. Enregistrer est refusé tant que le poids bouge.
+- **Règle.** Poids qui sert à vendre : balance homologuée (CE M), vérification chaque année pour des produits emballés à l'avance, carnet métrologique. L'appli ne le vérifie pas.
