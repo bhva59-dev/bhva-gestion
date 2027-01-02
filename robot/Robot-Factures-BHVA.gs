@@ -78,6 +78,7 @@ const MAILS_FACTURES = [
   { f: 'Detru', q: 'detru@skynet.be', de: /^detru@skynet\.be$/i, sujet: /^Facture \d+ de [\d\/]+\s*$/i, pdf: /^Facture_\d+\.pdf$/i },
   { f: 'Mimram', q: 'noreply@ramaut.be', de: /^noreply@ramaut\.be$/i, sujet: /^Facture Mimram n/i, pdf: /^V .*\.pdf$/i },
   { f: 'Bladna', q: 'bladna.food@hotmail.com', de: /^bladna\.food@hotmail\.com$/i, sujet: /^FACTURE BLADNA/i, pdf: /^Factures?.*\.pdf$/i },
+  { f: 'Nogeka', q: 'nogekafood@hotmail.com', de: /^nogekafood@hotmail\.com$/i, sujet: /^factures?\b.*nogeka/i, pdf: /^Factures?.*\.pdf$/i },
   { f: 'Ace Packaging', q: 'clients@acepackaging.be', de: /^clients@acepackaging\.be$/i, sujet: /^Facture Ace Packaging - \d+/i, pdf: /^INV-[\d-]+\.pdf$/i },
   { f: 'Fulfiller', q: 'serviceclient@fulfiller.com', de: /^serviceclient@fulfiller\.com$/i, sujet: /^Facture pour votre commande/i, pdf: /^Facture-INV.*\.pdf$/i },
   { f: 'Elis', q: 'salesadminsgroup.elis@esker.com', de: /^salesadminsgroup\.elis@esker\.com$/i, sujet: /^ELIS NORD - Nouvelle facture/i, pdf: /^Facture [\d-]+\.pdf$/i },

@@ -178,3 +178,7 @@ Traçabilité → « Traçabilité simplifiée » (ancien « Suivi simplifié »
 - **Code de « Factures & BL »** (`CodeFact` dans `index.html`). Choisi dans Réglages, gardé dans la base (`reglages/boucherie.codeFactures`) et jamais dans le dépôt, qui est public. Demandé à chaque entrée dans la rubrique et après 10 minutes sans activité ; 5 erreurs = 30 s d'attente. C'est un rideau pour le comptoir, pas une protection des données.
 - **Dix expéditeurs ajoutés** à `MAILS_FACTURES`, dans l'appli **et** dans le robot (le robot se recolle à la main dans Apps Script) : OfficeEasy, Ghistelinck, Detru, Mimram, Bladna, Ace Packaging, Fulfiller, Elis, La Fourniture Nantaise, Hexagonia (nouvelle adresse). Gabarits d'en-tête et de totaux, sans lignes, donc sans entrée en stock. Elis : PDF sans texte, montant à taper.
 - **Non pris** : Nogeka (17 factures dans un seul PDF).
+
+**Nogeka (2 janv. 2027)** : ce fournisseur envoie plusieurs factures dans un seul PDF. Le gabarit porte `lot` (n° lu sur chaque page) ;
+`separerLot` crée une fiche par facture (`tranche: { de, pages }`, identifiant `<pdf>_p<page>`), le PDF n'est rangé qu'une fois et la fiche
+d'origine est mise de côté (`ecarte: 'lot'`). Supprimer une facture séparée ne supprime pas le PDF et ne la fait pas revenir.

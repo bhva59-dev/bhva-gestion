@@ -4786,6 +4786,12 @@ const GABARITS = (() => {
       numero: /^(FA\d{6,})\s+\d{2}\/\d{2}\/\d{4}/m, date: /^FA\d{6,}\s+(\d{2}\/\d{2}\/\d{4})/m, echeance: /^FA\d{6,}\s+\d{2}\/\d{2}\/\d{4}\s+\S+\s+(\d{2}\/\d{2}\/\d{4})/m,
       ht: /Total HT Net\s+([\d  ]*\d,\d{2})/, tvaMontant: /Total TVA\s+([\d  ]*\d,\d{2})/, ttc: /Total TTC\s+([\d  ]*\d,\d{2})/
     },
+    nogeka: {   // un seul PDF pour plusieurs factures : « lot » donne le n° écrit sur chaque page, l'appli fait une fiche par facture
+      nom: 'Nogeka', email: /^nogekafood@hotmail\.com$/i, texte: /SARL NOGEKA EXOTIC FOOD/i, lot: /\b(FA\d{8})\b/,
+      numero: /^(FA\d{8})\s+\d{2}\/\d{2}\/\d{4}/m, date: /^FA\d{8}\s+(\d{2}\/\d{2}\/\d{4})/m, echeance: /^FA\d{8}\s+\d{2}\/\d{2}\/\d{4}\s+\S+\s+(\d{2}\/\d{2}\/\d{4})/m,
+      ht: /Total HT\s+([\d  ]*\d,\d{2})\s*$/m, tvaMontant: /Total TVA\s+([\d  ]*\d,\d{2})\s*$/m, ttc: /Total TTC\s+([\d  ]*\d,\d{2})\s*$/m,
+      statut: (p, t) => /^Solde dû\s+0,00/m.test(t) ? 'payee' : ''
+    },
 
     /* ---------- Fournisseurs hors marchandise ---------- */
     hexagonia: {
@@ -4881,6 +4887,7 @@ const MAILS_FACTURES = [
   { f: 'Detru', q: 'detru@skynet.be', de: /^detru@skynet\.be$/i, sujet: /^Facture \d+ de [\d\/]+\s*$/i, pdf: /^Facture_\d+\.pdf$/i },
   { f: 'Mimram', q: 'noreply@ramaut.be', de: /^noreply@ramaut\.be$/i, sujet: /^Facture Mimram n/i, pdf: /^V .*\.pdf$/i },
   { f: 'Bladna', q: 'bladna.food@hotmail.com', de: /^bladna\.food@hotmail\.com$/i, sujet: /^FACTURE BLADNA/i, pdf: /^Factures?.*\.pdf$/i },
+  { f: 'Nogeka', q: 'nogekafood@hotmail.com', de: /^nogekafood@hotmail\.com$/i, sujet: /^factures?\b.*nogeka/i, pdf: /^Factures?.*\.pdf$/i },
   { f: 'Ace Packaging', q: 'clients@acepackaging.be', de: /^clients@acepackaging\.be$/i, sujet: /^Facture Ace Packaging - \d+/i, pdf: /^INV-[\d-]+\.pdf$/i },
   { f: 'Fulfiller', q: 'serviceclient@fulfiller.com', de: /^serviceclient@fulfiller\.com$/i, sujet: /^Facture pour votre commande/i, pdf: /^Facture-INV.*\.pdf$/i },
   { f: 'Elis', q: 'salesadminsgroup.elis@esker.com', de: /^salesadminsgroup\.elis@esker\.com$/i, sujet: /^ELIS NORD - Nouvelle facture/i, pdf: /^Facture [\d-]+\.pdf$/i },
@@ -5061,6 +5068,7 @@ async function prevenirScanEcarte(f, r) {   // document scanné qui n'est ni une
 const FactPdf = {
   cache: new Map(),
   async get(f) {
+    if (f.tranche && f.tranche.de) return this.get({ id: f.tranche.de, pdf: f.pdf });   // facture tirée d'un PDF groupé : le fichier est rangé une seule fois
     if (this.cache.has(f.id)) return this.cache.get(f.id);
     if (!factEnLigne()) throw new Error('Base non connectée');
     const n = (f.pdf && f.pdf.n) || 1;
@@ -5077,7 +5085,8 @@ const FactPdf = {
   async remove(f) {
     if (!factEnLigne() || !f.pdf) return;
     const n = f.pdf.n || 1; const b = Store.fb.batch();
-    for (let k = 0; k < n; k++) b.delete(Store.fb.collection(FACT_PDF).doc(f.id + '_' + k));
+    const partage = (f.tranche && f.tranche.de) || Store.all('factures').some(x => x.tranche && x.tranche.de === f.id);   // PDF groupé : il sert encore aux autres factures
+    if (!partage) for (let k = 0; k < n; k++) b.delete(Store.fb.collection(FACT_PDF).doc(f.id + '_' + k));
     b.delete(Store.fb.collection(FACT_TXT).doc(f.id));
     try { await b.commit(); } catch (e) { }
     this.cache.delete(f.id);
@@ -5117,6 +5126,20 @@ function factAutorisee(f) {
 /* Plus aucun effacement automatique (une ancienne version restée ouverte sur un appareil avait effacé la facture Tendriade) :
    un document qui ne correspond pas à la liste est seulement caché de l'écran, les données restent intactes. */
 async function nettoyerFactures() { }
+/* Un PDF qui contient plusieurs factures (Nogeka) : une fiche par facture, chacune avec ses pages ; le PDF groupé est mis de côté */
+async function separerLot(f, pages) {
+  const g = GABARITS[FactEngine.reconnaitre(GABARITS, (f.mail && f.mail.email) || '', FactEngine.texteDe(pages))]; if (!g || !g.lot) return false;
+  const lots = [];
+  pages.forEach((pg, i) => { const no = (FactEngine.texteDe([pg]).match(g.lot) || [])[1] || ''; const d = lots[lots.length - 1]; if (d && (!no || no === d.no)) d.pages.push(i); else lots.push({ no, pages: [i] }); });
+  if (lots.length < 2) return false;
+  if (!f.decoupe || f.force) for (const l of lots) {   // déjà séparé : une facture supprimée à la main ne revient pas
+    const id = f.id + '_p' + (l.pages[0] + 1); if (Store.get('factures', id)) continue;
+    await Store.set('factures', id, Object.assign({ type: 'facture', fournisseur: g.nom, numero: l.no, date: f.date || todayStr(), echeance: '', ht: null, tva: null, ttc: null, statut: 'a_payer', note: '', photo: '', source: f.source, lu: 'a_lire', tranche: { de: f.id, pages: l.pages }, pdf: f.pdf, cree: f.cree || new Date().toISOString() }, f.mail ? { mail: f.mail } : {}));
+  }
+  await Store.patch('factures', f.id, { lu: 'ignore', ecarte: 'lot', decoupe: lots.length, force: false, luNote: lots.length + ' factures séparées', luLe: new Date().toISOString(), luVersion: GABARITS_VERSION });
+  setTimeout(() => FactLecture.planifier(), 300);
+  return true;
+}
 async function lireFacture(f) {
   if (!factAutorisee(f)) return;
   const lib = await chargerPdfJs();
@@ -5135,6 +5158,8 @@ async function lireFacture(f) {
       if (sansTexte(pages)) { await Store.patch('factures', f.id, { lu: 'scan', luNote: 'Scan illisible (page vide ou trop floue)', luLe: new Date().toISOString(), luVersion: GABARITS_VERSION }); return; }
     }
   }
+  if (!f.tranche && !ocr && await separerLot(f, pages)) return;
+  if (f.tranche && Array.isArray(f.tranche.pages)) pages = f.tranche.pages.map(i => pages[i]).filter(Boolean);
   const r = FactEngine.lire(GABARITS, pages, { email: f.mail && f.mail.email, sujet: f.mail && f.mail.sujet, nom: f.pdf && f.pdf.nom, force: !!f.force, source: f.source, scan: !!f.scan });
   if (r.lu === 'ignore') {   // avoir, relevé, relance, liste de prix, document administratif… : ni facture ni bon de livraison → mis de côté (jamais effacé, on peut toujours le revoir)
     await Store.patch('factures', f.id, Object.assign({ lu: 'ignore', ecarte: f.ecarte === 'doublon' ? 'doublon' : r.nature || 'autre', luNote: r.note || 'pas une facture', luLe: new Date().toISOString(), luVersion: GABARITS_VERSION }, ocr ? { ocr: true, ocrPar: null, ocrLe: null } : {}));
@@ -5301,7 +5326,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = '7b6541e1a1';
+const APP_VERSION = 'b81b173d44';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -5357,6 +5382,7 @@ async function voirPdf(id) {
     const box = $('#pdf-view'); if (!box) return; box.innerHTML = '';
     const largeur = Math.min(box.clientWidth || 800, 1100);
     for (let p = 1; p <= doc.numPages; p++) {
+      if (f.tranche && f.tranche.pages && !f.tranche.pages.includes(p - 1)) continue;
       const page = await doc.getPage(p); const v1 = page.getViewport({ scale: 1 }); const k = largeur / v1.width; const dpr = Math.min(2, window.devicePixelRatio || 1);
       const vp = page.getViewport({ scale: k * dpr }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = (vp.width / dpr) + 'px'; c.className = 'pdf-page';
       box.appendChild(c); await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
@@ -5677,7 +5703,7 @@ const CodeFact = {
     if (/^\d$/.test(e.key)) { e.preventDefault(); CodeFact.touche(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); CodeFact.touche('eff'); }
   });
 }
-const ECARTE_LIBELLE = { avoir: 'Avoir', releve: 'Relevé de compte', relance: 'Relance / rappel', tarif: 'Liste de prix', bl: 'Bon de livraison', commande: 'Devis / commande', inconnu: 'Document non reconnu', autre: 'Pas une facture' };
+const ECARTE_LIBELLE = { lot: 'PDF groupé, déjà séparé', avoir: 'Avoir', releve: 'Relevé de compte', relance: 'Relance / rappel', tarif: 'Liste de prix', bl: 'Bon de livraison', commande: 'Devis / commande', inconnu: 'Document non reconnu', autre: 'Pas une facture' };
 function ouvrirEcartes() {
   const L = Store.all('factures').filter(f => f.ecarte && f.ecarte !== 'doublon').sort((a, b) => String(b.cree || '').localeCompare(String(a.cree || '')));
   if (!L.length) { closeModal(); return; }
