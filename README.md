@@ -172,3 +172,9 @@ Traçabilité → « Traçabilité simplifiée » (ancien « Suivi simplifié »
 - **Photo.** Recadrée sur l'étiquette, 1400 px au plus, jour et heure écrits dans l'image.
 - **Réglages.** Caméra (s'il y en a plusieurs) et sens de l'image, gardés par appareil (`camchaine`). « La place est vide » refait la référence si la caméra ou la table a bougé. Fond sombre et uni conseillé.
 - **Vérification.** Chrome avec une fausse caméra (`--use-file-for-fake-video-capture`), sur un compte vierge. Seuils à revoir avec la vraie caméra (IPEVO V4K).
+
+### Code d'accès et nouveaux fournisseurs (2 janv. 2027)
+
+- **Code de « Factures & BL »** (`CodeFact` dans `index.html`). Choisi dans Réglages, gardé dans la base (`reglages/boucherie.codeFactures`) et jamais dans le dépôt, qui est public. Demandé à chaque entrée dans la rubrique et après 10 minutes sans activité ; 5 erreurs = 30 s d'attente. C'est un rideau pour le comptoir, pas une protection des données.
+- **Dix expéditeurs ajoutés** à `MAILS_FACTURES`, dans l'appli **et** dans le robot (le robot se recolle à la main dans Apps Script) : OfficeEasy, Ghistelinck, Detru, Mimram, Bladna, Ace Packaging, Fulfiller, Elis, La Fourniture Nantaise, Hexagonia (nouvelle adresse). Gabarits d'en-tête et de totaux, sans lignes, donc sans entrée en stock. Elis : PDF sans texte, montant à taper.
+- **Non pris** : Nogeka (17 factures dans un seul PDF).

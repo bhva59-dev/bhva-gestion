@@ -1027,6 +1027,13 @@ body.poste .nav a:last-child{margin-top:auto}
 .fleche{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .fleche svg{width:20px;height:20px;transition:transform var(--t-base) var(--e-std)}
 .fleche.ouverte svg{transform:rotate(180deg)}
+.code-porte{max-width:400px;margin:6vh auto;text-align:center}
+.code-points{display:flex;gap:16px;justify-content:center;margin:22px 0 8px}
+.code-points i{width:18px;height:18px;border-radius:50%;border:2px solid var(--fg-3)}
+.code-points i.plein{background:var(--accent);border-color:var(--accent)}
+.code-msg{min-height:1.5em;margin:0 0 10px;color:var(--crit,#c0182b);font-weight:600}
+.code-pave{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.code-pave .btn{min-height:68px;font-size:1.6rem;justify-content:center}
 .nav .fleche.sur-active{color:var(--accent)}
 .rubriques .sous{background:rgba(255,255,255,.1)}
 body.poste .avec-sous{flex:0 1 80px;min-height:0}
@@ -2936,6 +2943,7 @@ Views.factures = function () {
   ${list.length ? `<div class="list">${list.map(f => { const late = f.type === 'facture' && f.statut !== 'payee' && f.echeance && f.echeance <= t; return `<div class="list-item">${f.photo ? `<img class="photo-thumb" src="${esc(f.photo.startsWith('data:') ? f.photo : '/_blob/' + f.photo)}" alt="" data-act="viewphoto" data-id="${f.id}" style="cursor:zoom-in">` : `<span class="photo-thumb" style="display:grid;place-items:center;color:var(--fg-3)">${I.receipt}</span>`}<div class="main"><div class="title"><span class="pill ${f.type === 'facture' ? 'pill-info' : 'pill-neutral'}">${f.type === 'facture' ? 'Facture' : 'BL'}</span> ${esc(f.fournisseur)}${f.numero ? ` <span class="muted">n° ${esc(f.numero)}</span>` : ''}</div><div class="sub">${esc(fmtDate(f.date))}${f.type === 'facture' ? ` · ${esc(fmtMoney(num(f.ttc)))} TTC` : ''}${f.echeance && f.type === 'facture' ? ` · échéance ${esc(fmtDate(f.echeance))}` : ''}${f.note ? ' · ' + esc(f.note) : ''}</div></div>${f.type === 'facture' ? `<span class="pill ${f.statut === 'payee' ? 'pill-ok' : late ? 'pill-crit' : 'pill-warn'}">${f.statut === 'payee' ? 'Payée' : late ? 'Échue' : 'À payer'}</span>${f.statut !== 'payee' ? `<button class="btn btn-sm btn-dark" data-act="factpayee" data-id="${f.id}">✓ Payée</button>` : ''}` : ''}<button class="icon-btn" data-act="editfact" data-id="${f.id}" aria-label="Modifier">${I.pencil}</button></div>`; }).join('')}</div>` : `<div class="empty"><strong>Aucun document ici.</strong><span>Ajoutez une facture ou un bon de livraison avec sa photo.</span></div>`}</div>`;
 };
 function openFactForm(id, type) {
+  if (!CodeFact.garde()) return;
   const f = id ? Store.get('factures', id) : { type: type || 'facture', fournisseur: '', numero: '', date: todayStr(), echeance: type === 'facture' ? addDays(todayStr(), 30) : '', ht: '', tva: 5.5, ttc: '', statut: 'a_payer', note: '', photo: '' };
   const recentF = Array.from(new Set(Store.all('factures').map(x => x.fournisseur).concat(Store.all('receptions').map(x => x.fournisseur)).filter(Boolean))).slice(0, 40);
   const canPhoto = !!Caps.assets || !isArtifact();
@@ -3253,7 +3261,7 @@ Views.reglages = function () {
       <p class="help">${ESPACE ? 'Ce compte vierge garde ses données sur cet appareil. Elles ne sont pas partagées avec vos autres appareils.' : Store.mode === 'firebase' ? '<span class="pill pill-ok">Connecté</span> Base partagée Firebase : iPad, téléphone et PC voient les mêmes données.' : Store.mode === 'db' ? 'Base partagée claude.ai.' : 'Pour l\'instant, les données restent sur cet appareil. Collez ici la configuration Firebase (donnée par Claude lors de la mise en place) pour partager les données entre l\'iPad, le téléphone et le PC.'}</p>
       ${ESPACE ? '' : Store.mode === 'firebase' ? `<button class="btn btn-danger btn-sm" data-act="fbdisconnect">Déconnecter cet appareil de la base</button>` : (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG) ? `<button class="btn btn-primary" data-act="fbreconnect">Reconnecter cet appareil à la base</button>` : `<textarea class="input" id="fb-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea><button class="btn btn-primary" data-act="fbconnect">Connecter la synchronisation</button>`}
     </div>
-    ${Acces.carte()}${ImprPC.carte()}${carteEcran()}
+    <!--code-factures-->${Acces.carte()}${ImprPC.carte()}${carteEcran()}
     <div class="card card-pad stack"><h2>Alertes et notifications</h2>
       <p class="help"><strong>Au comptoir</strong> : dès qu'un prix change depuis un autre appareil, l'écran passe en alerte jaune avec une sonnerie qui ne s'arrête que lorsqu'on appuie sur « OK, vu ». L'écran de l'iPad reste allumé tant que l'application est ouverte.</p>
       <p class="help"><strong>Sur les téléphones / iPad verrouillés</strong> : installez l'application gratuite <strong>ntfy</strong> (App Store / Play Store), ouvrez-la, « + » puis abonnez-vous au sujet ci-dessous. Chaque changement de prix arrive alors comme une vraie notification (son, écran verrouillé, réglable dans Réglages iOS → Notifications → ntfy).</p>
@@ -4733,6 +4741,51 @@ const GABARITS = (() => {
       statut: (p, t) => /Acompte vers/.test(t) ? 'payee' : ''
     },
 
+    /* ---------- Factures sans détail des lignes : en-tête et totaux seulement (2 janv. 2027) ---------- */
+    officeeasy: {
+      nom: 'OfficeEasy', email: /@officeeasy\.fr$/i, texte: /OfficeEasy[\s\S]*Facture/i,
+      numero: /Facture\s+(?:n[°º]\s*)?(OE-FA\d+)/i, date: /Date de facturation\s*:\s*(\d{2}\/\d{2}\/\d{4})/i,
+      ht: /Total HT\s*:\s*([\d  ]*\d,\d{2})\s*€/, tvaMontant: /TVA 20\s*%\s*:\s*([\d  ]*\d,\d{2})\s*€/, ttc: /Montant Total TTC\s*:\s*([\d  ]*\d,\d{2})\s*€/,
+      statut: (p, t) => /Carte bancaire/i.test(t) ? 'payee' : ''
+    },
+    ghistelinck: {
+      nom: 'Ghistelinck (garage)', email: /@ghistelinck\.fr$/i, texte: /Ghistelinck Lille/i,
+      numero: /N[°º] document\s+([A-Z]{2}\.\d{4}\.\d+)/, date: /Date facture\s+(\d{2}-\d{2}-\d{2})/, echeance: /Date d'[ée]ch[ée]ance\s+(\d{2}-\d{2}-\d{2})/,
+      ht: /^Montant de base.*\s([\d.]+,\d{2})\s*$/m, tvaMontant: /^TVA montant.*\s([\d.]+,\d{2})\s*$/m, ttc: /^Total EUR\s+([\d.]+,\d{2})/m
+    },
+    detru: {
+      nom: 'Detru', email: /^detru@skynet\.be$/i, texte: /Detru bv/i,
+      numero: /^(\d{6})\s+\d{2}\/\d{2}\/\d{4}\s+\d+\s+FR/m, date: /^\d{6}\s+(\d{2}\/\d{2}\/\d{4})\s+\d+\s+FR/m, echeance: /^DATE\s+(\d{2}\/\d{2}\/\d{4})\s+D'[ÉE]CH/m,
+      ht: /^TOTAL\s+([\d.]*\d,\d{2})\s/m, tvaMontant: (p, t) => { const m = t.match(/^TOTAL\s+([\d.]*\d,\d{2})\s.*?([\d.]*\d,\d{2})\s*EUR/m); return m ? Math.round((M(m[2]) - M(m[1])) * 100) / 100 : null; }, ttc: /^SOMME\s+€\s*([\d.]*\d,\d{2})/m
+    },
+    ace: {
+      nom: 'Ace Packaging', email: /@acepackaging\.be$/i, texte: /ACE Packaging NV/i,
+      numero: (p, t) => { const m = t.match(/N[°º] de fact\.\s+([\d.]+)/); return m ? m[1].replace(/\./g, '') : ''; }, date: /N[°º] de fact\.\s+[\d.]+\s+Date\s+(\d{1,2}\/\d{2}\/\d{4})/, echeance: /^(\d{1,2}\/\d{2}\/\d{4})\s+TOTAL TVA/m,
+      ht: /TOTAL hors TVA\s*:\s*([\d.]*\d,\d{2})/, tvaMontant: /TOTAL TVA\s*:\s*([\d.]*\d,\d{2})/, ttc: /A Payer\s*:\s*EUR\s+([\d.]*\d,\d{2})/
+    },
+    fulfiller: {
+      nom: 'Fulfiller', email: /^serviceclient@fulfiller\.com$/i, texte: /serviceclient@fulfiller\.com/i,
+      numero: /Facture #(INV\d+)/, date: /Date de la facture\s*:\s*(\d{1,2}\s+\S+\s+\d{4})/,
+      ht: /Sous-total \(HT\)\s*:\s*([\d  ]*\d,\d{2})/, tvaMontant: /^TVA 20%\s+([\d  ]*\d,\d{2})/m, ttc: /^Total \(TTC\)\s+([\d  ]*\d,\d{2})/m,
+      statut: (p, t) => /Carte bancaire/i.test(t) ? 'payee' : ''
+    },
+    nantaise: {
+      nom: 'La Fourniture Nantaise', email: /@scnantaise\.fr$/i, texte: /LA FOURNITURE NANTAISE/i,
+      numero: /Facture\s+(FA\d{4}-\d+)/, date: /Date facturation\s*:\s*(\d{2}\/\d{2}\/\d{4})/, echeance: /Date [ée]ch[ée]ance\s*:\s*(\d{2}\/\d{2}\/\d{4})/,
+      ht: /Total HT\s+([\d  ]*\d,\d{2})\s*$/m, tvaMontant: /Total TVA 20%\s+([\d  ]*\d,\d{2})/, ttc: /Total TTC\s+([\d  ]*\d,\d{2})/
+    },
+    mimram: {
+      nom: 'Mimram', email: /@ramaut\.be$/i, texte: /MIMRAM SPRL/i,
+      numero: /N[°º] document\s*:\s*(\d\w{2}\s*\d{6,})/, date: /Date facturation\s*:\s*(\d{2}\/\d{2}\/\d{4})/, echeance: /Date [ée]ch[ée]ance\s*:\s*(\d{2}\/\d{2}\/\d{4})/,
+      ht: /Total HTVA\s+([\d  .]*\d,\d{2})/, tvaMontant: /^TVA\s+([\d  .]*\d,\d{2})\s*€/m, ttc: /TOTAL A PAYER TTC\s+([\d  .]*\d,\d{2})/,
+      statut: (p, t) => /SOLDE A PAYER\s+0,00/.test(t) ? 'payee' : ''
+    },
+    bladna: {
+      nom: 'Bladna', email: /^bladna\.food@hotmail\.com$/i, texte: /SASU BLADNA/,
+      numero: /^(FA\d{6,})\s+\d{2}\/\d{2}\/\d{4}/m, date: /^FA\d{6,}\s+(\d{2}\/\d{2}\/\d{4})/m, echeance: /^FA\d{6,}\s+\d{2}\/\d{2}\/\d{4}\s+\S+\s+(\d{2}\/\d{2}\/\d{4})/m,
+      ht: /Total HT Net\s+([\d  ]*\d,\d{2})/, tvaMontant: /Total TVA\s+([\d  ]*\d,\d{2})/, ttc: /Total TTC\s+([\d  ]*\d,\d{2})/
+    },
+
     /* ---------- Fournisseurs hors marchandise ---------- */
     hexagonia: {
       nom: 'Hexagonia', texte: /Facture\s+Hexagonia/,
@@ -4820,7 +4873,18 @@ const MAILS_FACTURES = [
   { f: 'Shopify', q: 'billing@shopify.com', de: /^billing@shopify\.com$/i, sujet: /^Facture /i, pdf: /\.pdf$/i },
   { f: 'Praninter', q: 'praninter.fr', de: /@praninter\.fr$/i, sujet: /Facture client N\S* FC/i, pdf: /^FC\d+\.pdf$/i },
   { f: 'Seguard', q: 'seguard.fr', de: /@seguard\.fr$/i, sujet: /./, pdf: /^Facture_\d+_\d+\.pdf$/i },
-  { f: 'Hexagonia', q: 'adamibn.c@gmail.com', de: /^adamibn\.?c@gmail\.com$/i, sujet: /Hexagonia - (?:La|Ta) facture du/i, pdf: /^facture-[A-Z0-9]+-\d+\.pdf$/i }
+  { f: 'Hexagonia', q: 'adamibn.c@gmail.com', de: /^adamibn\.?c@gmail\.com$/i, sujet: /Hexagonia - (?:La|Ta) facture du/i, pdf: /^facture-[A-Z0-9]+-\d+\.pdf$/i },
+  // ajoutés le 02/01/2027 : vraies factures que la liste laissait de côté
+  { f: 'OfficeEasy', q: 'serviceclients@officeeasy.fr', de: /^serviceclients@officeeasy\.fr$/i, sujet: /^OfficeEasy\.fr : Facture de votre commande/i, pdf: /^OE-FA\d+\.pdf$/i },
+  { f: 'Ghistelinck (garage)', q: 'compta.clients@ghistelinck.fr', de: /^compta\.clients@ghistelinck\.fr$/i, sujet: /^Ghistelinck Lille s\.a\.s\. - Facture /i, pdf: /- Facture [A-Z]{2}\.\d+\.\d+\.pdf$/i },
+  { f: 'Detru', q: 'detru@skynet.be', de: /^detru@skynet\.be$/i, sujet: /^Facture \d+ de [\d\/]+\s*$/i, pdf: /^Facture_\d+\.pdf$/i },
+  { f: 'Mimram', q: 'noreply@ramaut.be', de: /^noreply@ramaut\.be$/i, sujet: /^Facture Mimram n/i, pdf: /^V .*\.pdf$/i },
+  { f: 'Bladna', q: 'bladna.food@hotmail.com', de: /^bladna\.food@hotmail\.com$/i, sujet: /^FACTURE BLADNA/i, pdf: /^Factures?.*\.pdf$/i },
+  { f: 'Ace Packaging', q: 'clients@acepackaging.be', de: /^clients@acepackaging\.be$/i, sujet: /^Facture Ace Packaging - \d+/i, pdf: /^INV-[\d-]+\.pdf$/i },
+  { f: 'Fulfiller', q: 'serviceclient@fulfiller.com', de: /^serviceclient@fulfiller\.com$/i, sujet: /^Facture pour votre commande/i, pdf: /^Facture-INV.*\.pdf$/i },
+  { f: 'Elis', q: 'salesadminsgroup.elis@esker.com', de: /^salesadminsgroup\.elis@esker\.com$/i, sujet: /^ELIS NORD - Nouvelle facture/i, pdf: /^Facture [\d-]+\.pdf$/i },
+  { f: 'La Fourniture Nantaise', q: 'contact@scnantaise.fr', de: /^contact@scnantaise\.fr$/i, sujet: /^Envoi de la facture FA/i, pdf: /^FA[\d-]+\.pdf$/i },
+  { f: 'Hexagonia', q: 'noreply@hexagonia.fr', de: /^noreply@hexagonia\.fr$/i, sujet: /^Hexagonia - (?:La|Ta) facture du/i, pdf: /^facture-[A-Z0-9]+-\d+\.pdf$/i }
 ];
 function regleFacture(email, sujet) {
   email = String(email || '').trim().toLowerCase(); sujet = String(sujet || '').trim();
@@ -5236,7 +5300,7 @@ setInterval(() => FactLecture.planifier(), 20000);
 /* ---------- mise à jour automatique ----------
    Quand une nouvelle version est publiée, chaque appareil (iPad du comptoir, téléphone) se recharge tout seul
    au premier moment calme : pas de fenêtre ouverte, pas de saisie en cours, pas d'alerte qui sonne, pas d'enregistrement. */
-const APP_VERSION = 'd5e81e759c';
+const APP_VERSION = '7b6541e1a1';
 const MiseAJour = {
   attente: null, _t: 0,
   async verifier() {
@@ -5305,6 +5369,7 @@ async function partagerPdf(id) {
 
 /* ---------- fiche détaillée ---------- */
 function ouvrirFacture(id) {
+  if (!CodeFact.garde()) return;
   const f = Store.get('factures', id); if (!f) return;
   const lignes = Array.isArray(f.lignes) ? f.lignes : [];
   const tvaD = Array.isArray(f.tvaDetail) ? f.tvaDetail : [];
@@ -5553,6 +5618,64 @@ Views.factures = function () {
   ${ecartes.length ? `<p class="help" style="margin:14px 0 0"><button class="btn btn-sm" data-act="factecartes">${ecartes.length} document${ecartes.length > 1 ? 's' : ''} mis de côté (pas une facture) — voir</button></p>` : ''}
   ${nbDoubles ? `<p class="help" style="margin:14px 0 0"><button class="btn btn-sm" data-act="factdoubles">${nbDoubles} doublon${nbDoubles > 1 ? 's' : ''} retiré${nbDoubles > 1 ? 's' : ''} — voir</button></p>` : ''}</div>`;
 };
+
+/* ===================== Code d'accès de « Factures & BL » (2 janv. 2027) =====================
+   Le code se choisit dans Réglages ; il est gardé dans la base de la boutique, jamais dans ce fichier (le dépôt est public).
+   Demandé à chaque entrée dans la rubrique, et de nouveau après 10 minutes sans rien toucher.
+   C'est un rideau pour le comptoir ; la vraie protection des données reste la liste des appareils autorisés. */
+const CodeFact = {
+  ouvert: false, saisi: '', rate: 0, bloque: 0, _act: Date.now(), message: '',
+  code() { return String(Store.settings().codeFactures || ''); },
+  ferme() { return !!this.code() && !this.ouvert && !window.FORCE_GESTION; },
+  fermer() { this.ouvert = false; this.saisi = ''; this.message = ''; },
+  garde() { if (!this.ferme()) return true; closeModal(); if (currentRoute() !== 'factures') location.hash = '#factures'; else render(); return false; },   // ouvrir une facture depuis un autre écran
+  touche(k) {
+    if (!this.ferme()) return;
+    const reste = Math.ceil((this.bloque - Date.now()) / 1000);
+    if (reste > 0) { this.saisi = ''; this.message = `Trop d'essais. Réessayez dans ${reste} s.`; this.maj(); return; }
+    if (k === 'eff') this.saisi = this.saisi.slice(0, -1); else if (/^\d$/.test(k)) this.saisi += k; else return;
+    this.message = '';
+    if (this.saisi.length >= this.code().length) {
+      if (this.saisi === this.code()) { this.ouvert = true; this.saisi = ''; this.rate = 0; this._act = Date.now(); render(); return; }
+      this.saisi = ''; this.rate++; this.message = 'Code faux, recommencez.';
+      if (this.rate >= 5) { this.rate = 0; this.bloque = Date.now() + 30000; this.message = 'Trop d\'essais. Réessayez dans 30 s.'; }
+    }
+    this.maj();
+  },
+  points() { return Array.from({ length: this.code().length }, (_, i) => `<i class="${i < this.saisi.length ? 'plein' : ''}"></i>`).join(''); },
+  maj() { const p = $('#code-points'), m = $('#code-msg'); if (p) p.innerHTML = this.points(); if (m) m.textContent = this.message; },
+  ecran() {
+    return `<div class="code-porte card card-pad"><h1>Factures & BL</h1><p class="lead">Tapez le code pour entrer.</p><div class="code-points" id="code-points">${this.points()}</div><p class="code-msg" id="code-msg" role="alert">${esc(this.message)}</p>
+      <div class="code-pave">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'eff'].map(k => k ? `<button type="button" class="btn" data-act="codetouche" data-k="${k}"${k === 'eff' ? ' aria-label="Effacer"' : ''}>${k === 'eff' ? '⌫' : k}</button>` : '<span></span>').join('')}</div></div>`;
+  },
+  carte() {
+    if (ESPACE || window.FORCE_GESTION) return '';
+    const a = !!this.code(), ch = (id, l) => `<div class="field"><label for="${id}">${l}</label><input class="input" id="${id}" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>`;
+    return `<div class="card card-pad stack"><h2>Code de « Factures & BL »</h2><p class="help">${a ? '<span class="pill pill-ok">Activé</span> Le code est demandé à chaque entrée dans la rubrique.' : '<span class="pill pill-neutral">Pas de code</span> Tout le monde peut ouvrir la rubrique.'} De 4 à 8 chiffres.</p><div class="form-grid">${a ? ch('code-ancien', 'Code actuel') : ''}${ch('code-nouveau', a ? 'Nouveau code (vide = enlever le code)' : 'Code choisi')}</div><div class="row"><button type="button" class="btn btn-primary" data-act="codeenregistrer">Enregistrer le code</button></div></div>`;
+  },
+  async enregistrer() {
+    const a = $('#code-ancien'), n = String(($('#code-nouveau') || {}).value || '').trim(), vieux = this.code();
+    if (vieux) {
+      const reste = Math.ceil((this.bloque - Date.now()) / 1000); if (reste > 0) { toast(`Trop d'essais. Réessayez dans ${reste} s.`, 'err'); return; }
+      if (!a || a.value.trim() !== vieux) { if (++this.rate >= 5) { this.rate = 0; this.bloque = Date.now() + 30000; } toast('Le code actuel est faux', 'err'); return; }
+    }
+    if (n ? !/^\d{4,8}$/.test(n) : !vieux) { toast('Le code doit avoir de 4 à 8 chiffres', 'err'); return; }
+    const p = Object.assign({}, Store.get('reglages', 'boucherie') || {}); delete p.id; p.codeFactures = n;
+    try { await Store.set('reglages', 'boucherie', p); this.fermer(); this.rate = 0; toast(n ? 'Code enregistré' : 'Code enlevé', 'ok'); render(); } catch (e) { }
+  }
+};
+{
+  const vue = Views.factures; Views.factures = () => CodeFact.ferme() ? CodeFact.ecran() : vue();
+  const reg = Views.reglages; Views.reglages = () => reg().replace('<!--code-factures-->', CodeFact.carte());
+  window.addEventListener('hashchange', () => { if (currentRoute() !== 'factures') CodeFact.fermer(); });
+  const vivant = () => { CodeFact._act = Date.now(); };
+  for (const e of ['pointerdown', 'keydown', 'wheel', 'touchmove']) document.addEventListener(e, vivant, { capture: true, passive: true });
+  setInterval(() => { if (CodeFact.ouvert && CodeFact.code() && Date.now() - CodeFact._act > 600000) { CodeFact.fermer(); if (currentRoute() === 'factures') { closeModal(); render(); } } }, 15000);
+  document.addEventListener('keydown', e => {
+    if (currentRoute() !== 'factures' || !CodeFact.ferme() || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return;
+    if (/^\d$/.test(e.key)) { e.preventDefault(); CodeFact.touche(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); CodeFact.touche('eff'); }
+  });
+}
 const ECARTE_LIBELLE = { avoir: 'Avoir', releve: 'Relevé de compte', relance: 'Relance / rappel', tarif: 'Liste de prix', bl: 'Bon de livraison', commande: 'Devis / commande', inconnu: 'Document non reconnu', autre: 'Pas une facture' };
 function ouvrirEcartes() {
   const L = Store.all('factures').filter(f => f.ecarte && f.ecarte !== 'doublon').sort((a, b) => String(b.cree || '').localeCompare(String(a.cree || '')));
@@ -5560,6 +5683,8 @@ function ouvrirEcartes() {
   openModal({ title: 'Documents mis de côté', body: `<p class="help">Reçus par mail ou scannés, mais ce ne sont ni des factures ni des bons de livraison (relevés, relances, avoirs, documents administratifs, documents non reconnus…) : ils ne comptent nulle part. Si l'un d'eux est quand même une facture ou un bon de livraison, touchez « C'est une facture ».</p><div class="list">${L.map(f => `<div class="list-item"><span class="photo-thumb fact-ico" data-act="pdfview" data-id="${f.id}">📄</span><div class="main"><div class="title"><span class="pill pill-neutral">${esc(ECARTE_LIBELLE[f.ecarte] || 'Pas une facture')}</span> ${esc(f.fournisseur || '')}${f.numero ? ` <span class="muted">n° ${esc(f.numero)}</span>` : ''}</div><div class="sub">${esc(f.mail && f.mail.date ? 'reçu le ' + fmtDate(f.mail.date.slice(0, 10)) : fmtDate(f.date))}${f.mail && f.mail.sujet ? ' · ' + esc(f.mail.sujet) : ''}</div></div><button class="btn btn-sm" data-act="pdfview" data-id="${f.id}">Voir</button><button class="btn btn-sm btn-dark" data-act="factforcer" data-id="${f.id}">C'est une facture</button></div>`).join('')}</div>`, footer: `<button class="btn btn-primary" data-close="1">Fermer</button>` });
 }
 Object.assign(Actions, {
+  codetouche: el => CodeFact.touche(el.dataset.k),
+  codeenregistrer: () => CodeFact.enregistrer(),
   factlier: el => ouvrirLiaison(el.dataset.id, +el.dataset.i),
   factstock: async el => { await mettreEnStock(el.dataset.id, true); ouvrirFacture(el.dataset.id); },
   factdestock: el => annulerStock(el.dataset.id),
@@ -5569,7 +5694,7 @@ Object.assign(Actions, {
   factdelier: async el => { const f = Store.get('factures', el.dataset.id); const l = f && Array.isArray(f.lignes) ? f.lignes[+el.dataset.i] : null; if (!l) return; await Store.remove('liaisons', cleLigne(f, l)); toast('Liaison défaite'); ouvrirFacture(el.dataset.id); },
   factpdf: () => $('#file-pdf').click(),
   factopen: el => ouvrirFacture(el.dataset.id),
-  pdfview: el => voirPdf(el.dataset.id),
+  pdfview: el => { if (CodeFact.garde()) voirPdf(el.dataset.id); },
   pdfshare: el => partagerPdf(el.dataset.id),
   factecartes: () => ouvrirEcartes(),
   factdoubles: () => Doublons.ouvrir(),

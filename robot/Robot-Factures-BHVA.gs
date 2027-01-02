@@ -72,6 +72,17 @@ const MAILS_FACTURES = [
   { f: 'Praninter', q: 'praninter.fr', de: /@praninter\.fr$/i, sujet: /Facture client N\S* FC/i, pdf: /^FC\d+\.pdf$/i },
   { f: 'Seguard', q: 'seguard.fr', de: /@seguard\.fr$/i, sujet: /./, pdf: /^Facture_\d+_\d+\.pdf$/i },
   { f: 'Hexagonia', q: 'adamibn.c@gmail.com', de: /^adamibn\.?c@gmail\.com$/i, sujet: /Hexagonia - (?:La|Ta) facture du/i, pdf: /^facture-[A-Z0-9]+-\d+\.pdf$/i },
+  // ajoutés le 02/01/2027 : vraies factures que la liste laissait de côté
+  { f: 'OfficeEasy', q: 'serviceclients@officeeasy.fr', de: /^serviceclients@officeeasy\.fr$/i, sujet: /^OfficeEasy\.fr : Facture de votre commande/i, pdf: /^OE-FA\d+\.pdf$/i },
+  { f: 'Ghistelinck (garage)', q: 'compta.clients@ghistelinck.fr', de: /^compta\.clients@ghistelinck\.fr$/i, sujet: /^Ghistelinck Lille s\.a\.s\. - Facture /i, pdf: /- Facture [A-Z]{2}\.\d+\.\d+\.pdf$/i },
+  { f: 'Detru', q: 'detru@skynet.be', de: /^detru@skynet\.be$/i, sujet: /^Facture \d+ de [\d\/]+\s*$/i, pdf: /^Facture_\d+\.pdf$/i },
+  { f: 'Mimram', q: 'noreply@ramaut.be', de: /^noreply@ramaut\.be$/i, sujet: /^Facture Mimram n/i, pdf: /^V .*\.pdf$/i },
+  { f: 'Bladna', q: 'bladna.food@hotmail.com', de: /^bladna\.food@hotmail\.com$/i, sujet: /^FACTURE BLADNA/i, pdf: /^Factures?.*\.pdf$/i },
+  { f: 'Ace Packaging', q: 'clients@acepackaging.be', de: /^clients@acepackaging\.be$/i, sujet: /^Facture Ace Packaging - \d+/i, pdf: /^INV-[\d-]+\.pdf$/i },
+  { f: 'Fulfiller', q: 'serviceclient@fulfiller.com', de: /^serviceclient@fulfiller\.com$/i, sujet: /^Facture pour votre commande/i, pdf: /^Facture-INV.*\.pdf$/i },
+  { f: 'Elis', q: 'salesadminsgroup.elis@esker.com', de: /^salesadminsgroup\.elis@esker\.com$/i, sujet: /^ELIS NORD - Nouvelle facture/i, pdf: /^Facture [\d-]+\.pdf$/i },
+  { f: 'La Fourniture Nantaise', q: 'contact@scnantaise.fr', de: /^contact@scnantaise\.fr$/i, sujet: /^Envoi de la facture FA/i, pdf: /^FA[\d-]+\.pdf$/i },
+  { f: 'Hexagonia', q: 'noreply@hexagonia.fr', de: /^noreply@hexagonia\.fr$/i, sujet: /^Hexagonia - (?:La|Ta) facture du/i, pdf: /^facture-[A-Z0-9]+-\d+\.pdf$/i },
   // le scanner Brother envoie ses PDF depuis la boîte de la boucherie vers elle-même (fournisseur reconnu ensuite par la lecture)
   { f: '', q: 'bhva59@gmail.com', de: /^bhva59@gmail\.com$/i, sujet: /./, pdf: /\.pdf$/i, scan: true }
 ];
